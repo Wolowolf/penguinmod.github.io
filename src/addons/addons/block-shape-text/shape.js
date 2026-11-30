@@ -186,12 +186,6 @@ export default async function ({ addon, console }) {
       BlockSvg.SHAPE_IN_SHAPE_PADDING[1][2] = 5 * GRID_UNIT * multiplier;
       BlockSvg.SHAPE_IN_SHAPE_PADDING[1][3] = 5 * GRID_UNIT * multiplier;
 
-      var originalDropdownObject = BlocklyInstance.FieldDropdown.prototype.positionArrow;
-      BlocklyInstance.FieldDropdown.prototype.positionArrow = function (x) {
-        this.arrowY_ = 11 * multiplier;
-        return originalDropdownObject.call(this, x);
-      };
-
       // Square corners with no corner commands (the "disabled" handler draws the editor's own)
       const r = (BlockSvg.CORNER_RADIUS = GRID_UNIT * cornerSize);
       const d = BlockSvg.DEFINE_HAT_CORNER_RADIUS;
