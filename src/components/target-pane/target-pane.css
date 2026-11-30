@@ -1,7 +1,7 @@
 @import "../../css/units.css";
 
 .target-pane {
-    /* Makes columns for the sprite library selector + and the stage selector */
+    /* desktop: the stage lives in the sprite selector's bottom bar, so the sprite selector fills the pane */
     display: flex;
     flex-direction: row;
     flex-grow: 1;
@@ -9,7 +9,7 @@
 
 .stage-selector-wrapper {
     display: flex;
-    flex-basis: 72px;
-    flex-shrink: 0;
+    flex-grow: 1;
+    min-width: 0;
 }
 

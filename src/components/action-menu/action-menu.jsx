@@ -102,6 +102,7 @@ class ActionMenu extends React.Component {
     render () {
         const {
             className,
+            flush,
             img: mainImg,
             title: mainTitle,
             moreButtons,
@@ -112,6 +113,7 @@ class ActionMenu extends React.Component {
         return (
             <div
                 className={classNames(styles.menuContainer, className, {
+                    [styles.flush]: flush,
                     [styles.expanded]: this.state.isOpen,
                     [styles.forceHidden]: this.state.forceHide
                 })}
@@ -192,6 +194,7 @@ class ActionMenu extends React.Component {
 
 ActionMenu.propTypes = {
     className: PropTypes.string,
+    flush: PropTypes.bool, // desktop: fills its square exactly (target pane's bottom bar)
     img: PropTypes.string,
     moreButtons: PropTypes.arrayOf(PropTypes.shape({
         img: PropTypes.string,

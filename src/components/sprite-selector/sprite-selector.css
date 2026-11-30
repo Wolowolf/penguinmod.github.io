@@ -2,9 +2,14 @@
 @import "../../css/units.css";
 @import "../../css/z-index.css";
 
+$bar-height: 2.75rem; /* the add buttons' size (action-menu.css) */
+
 .sprite-selector {
     flex-grow: 1;
     position: relative;
+    /* desktop: rows: sprite info, sprite list (takes what is left), bottom bar */
+    display: flex;
+    flex-direction: column;
     font-family: var(--pm-font, "Atkinson Hyperlegible Next", sans-serif);
     background-color: $ui-secondary;
     border-top-right-radius: $space;
@@ -45,7 +50,8 @@
               also introduces a new bug in Chrome when vertically resizing window down,
               then back up, introduces white space in the outside the page container.
     */
-    height: calc(100% - $sprite-info-height);
+    flex: 1 1 0;
+    min-height: 0;
     overflow-y: auto;
 }
 
@@ -62,17 +68,18 @@
     overflow: hidden;
 }
 
+/* desktop: bottom bar with the stage and the add buttons, one button high */
+.bar {
+    flex-shrink: 0;
+    box-sizing: border-box;
+    height: calc($bar-height + 1px);
+    display: flex;
+    flex-direction: row-reverse;
+    border-top: 1px solid $ui-edge;
+}
+
 .add-button {
-    position: absolute;
-    bottom: 0.75rem;
-}
-
-[dir="ltr"] .add-button {
-    right: 1rem;
-}
-
-[dir="rtl"] .add-button {
-    left: 1rem;
+    flex-shrink: 0;
 }
 
 .raised {

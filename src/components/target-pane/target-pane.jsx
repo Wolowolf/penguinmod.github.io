@@ -73,28 +73,32 @@ const TargetPane = ({
             onSelectSprite={onSelectSprite}
             onSpriteUpload={onSpriteUpload}
             onSurpriseSpriteClick={onSurpriseSpriteClick}
+            stageSelector={
+                /* desktop: the stage sits in the sprite selector's bottom bar; the paint-by-default
+                   addon tells the add-backdrop button apart by this wrapper */
+                <div className={styles.stageSelectorWrapper}>
+                    {stage.id && <StageSelector
+                        asset={
+                            stage.costume &&
+                            stage.costume.asset
+                        }
+                        backdropCount={stage.costumeCount}
+                        backdropIndex={stage.currentCostume}
+                        backdropName={stage.costume && stage.costume.name}
+                        id={stage.id}
+                        selected={stage.id === editingTarget}
+                        onSelect={onSelectSprite}
+                    />}
+                </div>
+            }
         />
-        <div className={styles.stageSelectorWrapper}>
-            {stage.id && <StageSelector
-                asset={
-                    stage.costume &&
-                    stage.costume.asset
-                }
-                backdropCount={stage.costumeCount}
-                id={stage.id}
-                selected={stage.id === editingTarget}
-                onSelect={onSelectSprite}
-            />}
-            <div>
-                {spriteLibraryVisible ? (
-                    <SpriteLibrary
-                        vm={vm}
-                        onActivateBlocksTab={onActivateBlocksTab}
-                        onRequestClose={onRequestCloseSpriteLibrary}
-                    />
-                ) : null}
-            </div>
-        </div>
+        {spriteLibraryVisible ? (
+            <SpriteLibrary
+                vm={vm}
+                onActivateBlocksTab={onActivateBlocksTab}
+                onRequestClose={onRequestCloseSpriteLibrary}
+            />
+        ) : null}
     </div>
 );
 
@@ -111,6 +115,7 @@ const spriteShape = PropTypes.shape({
         rotationCenterY: PropTypes.number
     }),
     costumeCount: PropTypes.number,
+    currentCostume: PropTypes.number,
     direction: PropTypes.number,
     id: PropTypes.string,
     name: PropTypes.string,

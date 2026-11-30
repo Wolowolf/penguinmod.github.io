@@ -40,6 +40,8 @@ const messages = defineMessages({
 const StageSelector = props => {
     const {
         backdropCount,
+        backdropIndex,
+        backdropName,
         containerRef,
         dragOver,
         fileInputRef,
@@ -71,7 +73,16 @@ const StageSelector = props => {
             onMouseLeave={onMouseLeave}
             {...componentProps}
         >
-            <div className={styles.header}>
+            {url ? (
+                <img
+                    className={styles.costumeCanvas}
+                    src={url}
+                />
+            ) : null}
+            <div
+                className={styles.header}
+                title={backdropName}
+            >
                 <div className={styles.headerTitle}>
                     <FormattedMessage
                         defaultMessage="Stage"
@@ -79,22 +90,21 @@ const StageSelector = props => {
                         id="gui.stageSelector.stage"
                     />
                 </div>
+                <div className={styles.info}>
+                    <FormattedMessage
+                        defaultMessage="Backdrop {index}/{count}: {name}"
+                        description="Current backdrop's number, the number of backdrops and the current backdrop's name, in the stage selector"
+                        id="gui.stageSelector.backdropOfCount"
+                        values={{
+                            index: backdropIndex + 1,
+                            count: backdropCount,
+                            name: backdropName
+                        }}
+                    />
+                </div>
             </div>
-            {url ? (
-                <img
-                    className={styles.costumeCanvas}
-                    src={url}
-                />
-            ) : null}
-            <div className={styles.label}>
-                <FormattedMessage
-                    defaultMessage="Backdrops"
-                    description="Label for the backdrops in the stage selector"
-                    id="gui.stageSelector.backdrops"
-                />
-            </div>
-            <div className={styles.count}>{backdropCount}</div>
             <ActionMenu
+                flush
                 className={styles.addButton}
                 img={backdropIcon}
                 moreButtons={[
@@ -131,6 +141,8 @@ const StageSelector = props => {
 
 StageSelector.propTypes = {
     backdropCount: PropTypes.number.isRequired,
+    backdropIndex: PropTypes.number,
+    backdropName: PropTypes.string,
     containerRef: PropTypes.func,
     dragOver: PropTypes.bool,
     fileInputRef: PropTypes.func,
