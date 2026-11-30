@@ -59,6 +59,12 @@ export default async function ({ addon, console }) {
       }).flat().join(" ");
     }
 
+    // horizontal distance a relative path covers (custom notches are relative paths)
+    function pathWidth(path) {
+      const endX = { c: 5, s: 3, q: 3, l: 1, t: 1, m: 1, h: 1, a: 6 };
+      return path2SegmentList(path).reduce((w, s) => w + (s[endX[s[0]]] || 0), 0);
+    }
+
     function updateAllBlocks() {
       const workspace = Blockly.getMainWorkspace();
       if (workspace) {
@@ -101,24 +107,28 @@ export default async function ({ addon, console }) {
       BlockSvg.NOTCH_START_PADDING = 3 * GRID_UNIT; //* multiplier
       BlockSvg.ICON_SEPARATOR_HEIGHT = 10 * GRID_UNIT * multiplier * iconSize;
 
-      // Triangle notches, as wide and deep as the curved ones they replaced
+      // Square corners with no corner commands (the "disabled" handler draws the editor's own)
+      const r = (BlockSvg.CORNER_RADIUS = GRID_UNIT * cornerSize);
+
+      // Triangle notches, as wide and deep as the curved ones they replaced. A block's tab (drawn leftwards
+      // from NOTCH_WIDTH + NOTCH_START_PADDING + r) and a C mouth's notch line up exactly with the top notch
+      // of the block below (NOTCH_START_PADDING from its left edge).
       const notchHalf = (16 + 8 * multiplier * notchSize + 24 * (multiplier - 0.5)) / 2;
       const notchDepth = 4 * notchSize + 4 * multiplier * notchSize;
       BlockSvg.NOTCH_PATH_LEFT = `l ${notchHalf} ${notchDepth} l ${notchHalf} ${-notchDepth} `;
       BlockSvg.NOTCH_PATH_RIGHT =
-        `h ${(-4 * (cornerSize - 1) - 5 * (1 - notchSize))} ` +
+        `h ${2 * notchHalf - BlockSvg.NOTCH_WIDTH - r} ` +
         `l ${-notchHalf} ${notchDepth} l ${-notchHalf} ${-notchDepth} `;
 
-      /* Custom Notch API Support */
-      const adjustedNotchSize = (multiplier > 1 ? multiplier - 0.05 :
-          multiplier < 1 ? multiplier + 0.05 : multiplier) + ((cornerSize - 1) / 10);
+      /* Custom Notch API Support: as wide as the triangle notch and offset like it, so they line up the same way */
       BlockSvg.CUSTOM_NOTCHES.forEach((notch) => {
         if (!notch.ogLeft) {
           notch.ogLeft = notch.left;
           notch.ogRight = notch.right;
         }
-        notch.left = scalePathXY(notch.ogLeft, adjustedNotchSize, notchSize);
-        notch.right = scalePathXY(notch.ogRight, adjustedNotchSize, notchSize);
+        const scaleX = (2 * notchHalf) / pathWidth(notch.ogLeft);
+        notch.left = scalePathXY(notch.ogLeft, scaleX, notchSize);
+        notch.right = `h ${2 * notchHalf - BlockSvg.NOTCH_WIDTH - r} ` + scalePathXY(notch.ogRight, scaleX, notchSize);
       });
 
       BlockSvg.INPUT_SHAPE_HEXAGONAL_WIDTH = 12 * GRID_UNIT * multiplier;
@@ -186,8 +196,6 @@ export default async function ({ addon, console }) {
       BlockSvg.SHAPE_IN_SHAPE_PADDING[1][2] = 5 * GRID_UNIT * multiplier;
       BlockSvg.SHAPE_IN_SHAPE_PADDING[1][3] = 5 * GRID_UNIT * multiplier;
 
-      // Square corners with no corner commands (the "disabled" handler draws the editor's own)
-      const r = (BlockSvg.CORNER_RADIUS = GRID_UNIT * cornerSize);
       const d = BlockSvg.DEFINE_HAT_CORNER_RADIUS;
       BlockSvg.TOP_LEFT_CORNER_START = "m 0," + r;
       BlockSvg.TOP_LEFT_CORNER = "";
@@ -201,7 +209,8 @@ export default async function ({ addon, console }) {
       // Empty text/mixed slot: a plain square
       BlockSvg.INPUT_SHAPE_SQUARE = squareSlotPath();
 
-      BlockSvg.STATEMENT_INPUT_INNER_SPACE = 2.8 * GRID_UNIT - 0.9 * GRID_UNIT * cornerSize;
+      // C mouth wall to its notch: the same as a block's left edge to its top notch
+      BlockSvg.STATEMENT_INPUT_INNER_SPACE = BlockSvg.NOTCH_START_PADDING - r;
 
       BlocklyInstance.FieldImage.prototype.init = function (...args) {
         this.width_ *= iconSize;
