@@ -113,7 +113,7 @@
     --paint-text-primary: var(--text-on-accent);
 }
 
-/* section 289: a sprite tile's bar is [show/hide][name box], the eye in the tile's bottom left corner */
+/* section 289: a sprite tile's bar is its name box, the whole tile wide */
 .sprite-info.sprite-controls {
     display: flex;
     align-items: stretch;
@@ -122,10 +122,13 @@
     flex: 0 0 auto;
 }
 
+/* section 352: show/hide in the tile's top left corner, as big as the bar is high */
 .eye-toggle {
-    flex: 0 0 auto;
-    width: 1.25rem; /* square: as wide as the bar is high */
-    height: 100%;
+    position: absolute;
+    top: 0;
+    z-index: 2;
+    width: 1.25rem;
+    height: 1.25rem;
     margin: 0;
     padding: 0.2rem;
     box-sizing: border-box;
@@ -134,13 +137,21 @@
     cursor: pointer;
 }
 
+[dir="ltr"] .eye-toggle {
+    left: 0;
+}
+
+[dir="rtl"] .eye-toggle {
+    right: 0;
+}
+
 .eye-toggle:hover {
     background: var(--ui-tertiary);
 }
 
 .eye-toggle:focus-visible {
-    outline: 1px solid var(--text-primary);
-    outline-offset: -1px;
+    outline: var(--pm-hairline, 1px) solid var(--text-primary);
+    outline-offset: calc(-1 * var(--pm-hairline, 1px));
 }
 
 /* single-tone, in the bar's ink */
@@ -173,7 +184,6 @@
     padding: 0 0.2rem;
     box-sizing: border-box;
     border: none;
-    border-left: 1px solid $ui-edge;
     background: transparent;
     color: var(--text-primary);
     font-family: inherit;
@@ -184,8 +194,8 @@
 }
 
 .sprite-controls input.sprite-name-input:focus {
-    outline: 1px solid var(--text-primary);
-    outline-offset: -1px;
+    outline: var(--pm-hairline, 1px) solid var(--text-primary);
+    outline-offset: calc(-1 * var(--pm-hairline, 1px));
     text-align: left;
     text-overflow: clip;
 }

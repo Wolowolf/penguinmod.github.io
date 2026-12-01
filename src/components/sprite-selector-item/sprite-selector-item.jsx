@@ -48,19 +48,22 @@ const SpriteSelectorItem = props => (
                 </div>
             </div>
         ) : null}
+        {props.onToggleVisible ? (
+            /* desktop (section 352): show/hide in the tile's top left corner */
+            <button
+                className={styles.eyeToggle}
+                title={props.visible ? 'Hide' : 'Show'}
+                type="button"
+                onClick={props.onToggleVisible}
+                onMouseDown={stopEvent}
+                onTouchStart={stopEvent}
+            >
+                <span className={classNames(styles.eyeIcon, props.visible ? styles.eyeShow : styles.eyeHide)} />
+            </button>
+        ) : null}
         {props.onNameSubmit ? (
-            /* desktop: a sprite tile's bar is [show/hide][name box] */
+            /* desktop: a sprite tile's bar is its name box, the whole tile wide */
             <div className={classNames(styles.spriteInfo, styles.spriteControls)}>
-                <button
-                    className={styles.eyeToggle}
-                    title={props.visible ? 'Hide' : 'Show'}
-                    type="button"
-                    onClick={props.onToggleVisible}
-                    onMouseDown={stopEvent}
-                    onTouchStart={stopEvent}
-                >
-                    <span className={classNames(styles.eyeIcon, props.visible ? styles.eyeShow : styles.eyeHide)} />
-                </button>
                 <BufferedInput
                     className={styles.spriteNameInput}
                     tabIndex="0"

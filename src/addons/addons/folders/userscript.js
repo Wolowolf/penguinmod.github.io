@@ -140,55 +140,122 @@ export default async function ({ addon, console, msg }) {
 </svg>`;
   const soundIconHref = `data:image/svg+xml;base64,${btoa(imageIconSource)}`;
 
+  const mulberry32 = (a) => {
+    // https://stackoverflow.com/a/47593316
+    return function () {
+      var t = (a += 0x6d2b79f5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+
+  const hashCode = (str) => {
+    // Based on Java's String.hashCode
+    // https://hg.openjdk.java.net/jdk8/jdk8/jdk/file/687fd7c7986d/src/share/classes/java/lang/String.java#l1452
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = 31 * hash + str.charCodeAt(i);
+      hash = hash | 0;
+    }
+    return hash;
+  };
+
+  const random = (str) => {
+    const seed = hashCode(str);
+    const rng = mulberry32(seed);
+    // Run RNG a few times to get more random numbers, otherwise similar seeds tend to give somewhat similar results
+    rng();
+    rng();
+    rng();
+    rng();
+    return rng();
+  };
+
+  const getFolderHue = (folderName) => random(folderName) * 360;
+
+  // Desktop fork (section 352): a sprite folder can have a custom colour, saved in the project (vm.runtime.folderColors)
+  const isHexColor = (color) => typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color);
+  const getCustomFolderColor = (folderName) => {
+    const colors = vm && vm.runtime.folderColors;
+    if (!colors || !Object.prototype.hasOwnProperty.call(colors, folderName)) return null;
+    const color = colors[folderName];
+    return isHexColor(color) ? color.toLowerCase() : null;
+  };
+  const setFolderColor = (folderName, color) => {
+    if (typeof folderName !== "string") return;
+    const colors = Object.assign(Object.create(null), vm.runtime.folderColors);
+    if (isHexColor(color)) colors[folderName] = color.toLowerCase();
+    else delete colors[folderName];
+    vm.runtime.folderColors = colors;
+    vm.emitTargetsUpdate();
+  };
+  // the generated colour as #rrggbb (hsl(hue, 100%, 85%)), where the colour picker starts
+  const getGeneratedFolderHex = (folderName) => {
+    const h = getFolderHue(folderName) / 30;
+    const a = 0.15; // s * min(l, 1 - l)
+    const channel = (n) => {
+      const k = (n + h) % 12;
+      const v = 0.85 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+      return Math.round(v * 255)
+        .toString(16)
+        .padStart(2, "0");
+    };
+    return `#${channel(0)}${channel(8)}${channel(4)}`;
+  };
+
   let folderColorStylesheet = null;
   const folderColors = Object.create(null);
-  const getFolderColorClass = (folderName) => {
-    const mulberry32 = (a) => {
-      // https://stackoverflow.com/a/47593316
-      return function () {
-        var t = (a += 0x6d2b79f5);
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    };
-
-    const hashCode = (str) => {
-      // Based on Java's String.hashCode
-      // https://hg.openjdk.java.net/jdk8/jdk8/jdk/file/687fd7c7986d/src/share/classes/java/lang/String.java#l1452
-      let hash = 0;
-      for (let i = 0; i < str.length; i++) {
-        hash = 31 * hash + str.charCodeAt(i);
-        hash = hash | 0;
+  const customColorClasses = Object.create(null);
+  const addFolderColorRules = (className, color, raisedColor) => {
+    if (!folderColorStylesheet) {
+      folderColorStylesheet = document.createElement("style");
+      document.head.appendChild(folderColorStylesheet);
+    }
+    folderColorStylesheet.textContent += `.${className}{background-color:${color} !important;}`;
+    folderColorStylesheet.textContent += `.${className}[class*="sprite-selector_raised"]:not([class*="sa-folders-folder"]){background-color:${raisedColor} !important;}`;
+  };
+  const getFolderColorClass = (folderName, isSprite) => {
+    const custom = isSprite ? getCustomFolderColor(folderName) : null;
+    if (custom) {
+      // validated #rrggbb, so safe in a class name and a style sheet
+      if (!customColorClasses[custom]) {
+        const className = `sa-folders-custom-${custom.slice(1)}`;
+        customColorClasses[custom] = className;
+        addFolderColorRules(className, `${custom}80`, custom);
       }
-      return hash;
-    };
-
-    const random = (str) => {
-      const seed = hashCode(str);
-      const rng = mulberry32(seed);
-      // Run RNG a few times to get more random numbers, otherwise similar seeds tend to give somewhat similar results
-      rng();
-      rng();
-      rng();
-      rng();
-      return rng();
-    };
-
+      return customColorClasses[custom];
+    }
     if (!folderColors[folderName]) {
-      if (!folderColorStylesheet) {
-        folderColorStylesheet = document.createElement("style");
-        document.head.appendChild(folderColorStylesheet);
-      }
-      const hue = random(folderName) * 360;
-      const color = `hsla(${hue}deg, 100%, 85%, 0.5)`;
+      const hue = getFolderHue(folderName);
       const id = Object.keys(folderColors).length;
       const className = `sa-folders-color-${id}`;
       folderColors[folderName] = className;
-      folderColorStylesheet.textContent += `.${className}{background-color:${color} !important;}`;
-      folderColorStylesheet.textContent += `.${className}[class*="sprite-selector_raised"]:not([class*="sa-folders-folder"]){background-color:hsla(${hue}deg, 100%, 77%, 1) !important;}`;
+      addFolderColorRules(className, `hsla(${hue}deg, 100%, 85%, 0.5)`, `hsla(${hue}deg, 100%, 77%, 1)`);
     }
     return folderColors[folderName];
+  };
+
+  // the browser's own colour picker, opened from a folder's context menu
+  let colorInput = null;
+  const pickFolderColor = (folderName, anchor) => {
+    if (!colorInput) {
+      colorInput = document.createElement("input");
+      colorInput.type = "color";
+      colorInput.className = "sa-folders-color-input";
+      const apply = () => setFolderColor(colorInput.saFolder, colorInput.value);
+      colorInput.addEventListener("input", apply);
+      colorInput.addEventListener("change", apply);
+      document.body.appendChild(colorInput);
+    }
+    const rect = anchor && anchor.getBoundingClientRect();
+    if (rect) {
+      colorInput.style.left = `${rect.left}px`;
+      colorInput.style.top = `${rect.bottom}px`;
+    }
+    colorInput.saFolder = folderName;
+    colorInput.value = getCustomFolderColor(folderName) || getGeneratedFolderHex(folderName);
+    colorInput.click();
   };
 
   const fixOrderOfItemsInFolders = (items) => {
@@ -396,9 +463,13 @@ export default async function ({ addon, console, msg }) {
       return id;
     };
 
+    const getSpriteFolderColorKey = (folderName) =>
+      (type === TYPE_SPRITES && folderName !== null && getCustomFolderColor(folderName)) || "";
+
     const processItems = (openFolders, props) => {
       const processItem = (item) => {
-        const itemId = item.name;
+        // section 352: a new custom folder colour makes new items, so the tiles draw again
+        const itemId = `${item.name}&${getSpriteFolderColorKey(getFolderFromName(item.name))}`;
 
         let newItem;
         let itemData;
@@ -479,7 +550,7 @@ export default async function ({ addon, console, msg }) {
           const occurrence = folderOccurrences.get(folderName) || 0;
           folderOccurrences.set(folderName, occurrence + 1);
           const baseUniqueId = getUniqueIdOfFolderItems(folderItems);
-          const itemUniqueId = `${isOpen}&${occurrence}&${folderName}&${baseUniqueId}&`;
+          const itemUniqueId = `${isOpen}&${occurrence}&${folderName}&${baseUniqueId}&${getSpriteFolderColorKey(folderName)}`;
           const reactKey = `&__${occurrence}_${folderName}`;
           const assetUniqueId = baseUniqueId;
 
@@ -535,6 +606,7 @@ export default async function ({ addon, console, msg }) {
             if (!folderItem.id) folderItem.id = {};
             folderItem.id.sa_folder_items = folderItems;
             folderItem.id.toString = () => reactKey;
+            folderItem.visible = folderItems.some((i) => i.visible !== false);
           } else {
             folderItem.asset = folderAsset;
             if (!folderItem.dragPayload) folderItem.dragPayload = {};
@@ -635,6 +707,29 @@ export default async function ({ addon, console, msg }) {
       }
     };
 
+    // Desktop fork (section 352): a sprite, costume or sound dragged onto a folder goes into it;
+    // the folder stays in place (no reordering) and is marked while it is the drop target
+    const ownDragTypes = type === TYPE_SPRITES ? ["SPRITE"] : ["COSTUME", "SOUND"];
+    const getDropFolderIndex = (sortable, items) => {
+      const dragInfo = sortable.props.dragInfo;
+      if (!dragInfo || !dragInfo.dragging || !sortable.boxes || !sortable.containerBox) return null;
+      if (!ownDragTypes.includes(dragInfo.dragType)) return null;
+      const overIndex = sortable.getMouseOverIndex();
+      const overData = getItemData(items[overIndex]);
+      const draggedData = getItemData(items[dragInfo.index]);
+      if (!overData || typeof overData.folder !== "string") return null;
+      if (!draggedData || typeof draggedData.folder === "string") return null;
+      return overIndex;
+    };
+
+    const originalGetOrdering = SortableHOC.prototype.getOrdering;
+    SortableHOC.prototype.getOrdering = function (items, draggingIndex, newIndex) {
+      if (typeof this.saDropFolderIndex === "number" && newIndex === this.saDropFolderIndex) {
+        return originalGetOrdering.call(this, items, null, null);
+      }
+      return originalGetOrdering.call(this, items, draggingIndex, newIndex);
+    };
+
     const originalSortableHOCRender = SortableHOC.prototype.render;
     SortableHOC.prototype.render = function () {
       const originalProps = this.props;
@@ -642,6 +737,14 @@ export default async function ({ addon, console, msg }) {
         ...this.props,
         ...processItems((this.state && this.state.folders) || [], this.props),
       };
+      const dropIndex = getDropFolderIndex(this, this.props.items);
+      this.saDropFolderIndex = dropIndex;
+      if (dropIndex !== null) {
+        const items = this.props.items.slice();
+        const folderItem = items[dropIndex];
+        items[dropIndex] = { ...folderItem, name: { ...folderItem.name, dropTarget: true } };
+        this.props.items = items;
+      }
 
       if (type === TYPE_SPRITES) {
         currentSpriteItems = this.props.items;
@@ -693,6 +796,49 @@ export default async function ({ addon, console, msg }) {
     });
   };
 
+  const renameFolder = (component, folder, newName) => {
+    const isOpen = isFolderOpen(component, folder);
+    setFolderOpen(component, folder, false);
+    if (isOpen && typeof newName === "string") {
+      setFolderOpen(component, newName, true);
+    }
+    if (component.props.dragType === "SPRITE") {
+      // the custom colour moves with the name (section 352)
+      const color = getCustomFolderColor(folder);
+      if (color) {
+        const colors = Object.assign(Object.create(null), vm.runtime.folderColors);
+        delete colors[folder];
+        if (typeof newName === "string") colors[newName] = color;
+        vm.runtime.folderColors = colors;
+      }
+      for (const target of vm.runtime.targets) {
+        if (target.isOriginal) {
+          if (getFolderFromName(target.getName()) === folder) {
+            vm.renameSprite(target.id, ensureNotReserved(setFolderOfName(target.getName(), newName)));
+          }
+        }
+      }
+      vm.emitWorkspaceUpdate();
+      fixTargetOrder();
+    } else if (component.props.dragType === "COSTUME") {
+      for (let i = 0; i < vm.editingTarget.sprite.costumes.length; i++) {
+        const costume = vm.editingTarget.sprite.costumes[i];
+        if (getFolderFromName(costume.name) === folder) {
+          vm.renameCostume(i, setFolderOfName(costume.name, newName));
+        }
+      }
+      fixCostumeOrder();
+    } else if (component.props.dragType === "SOUND") {
+      for (let i = 0; i < vm.editingTarget.sprite.sounds.length; i++) {
+        const sound = vm.editingTarget.sprite.sounds[i];
+        if (getFolderFromName(sound.name) === folder) {
+          vm.renameSound(i, setFolderOfName(sound.name, newName));
+        }
+      }
+      fixSoundOrder();
+    }
+  };
+
   addon.tab.createEditorContextMenu((ctxType, ctx) => {
     if (ctxType !== "sprite" && ctxType !== "costume" && ctxType !== "sound") return;
     const component = ctx.target[addon.tab.traps.getInternalKey(ctx.target)].return.return.return.stateNode;
@@ -701,41 +847,8 @@ export default async function ({ addon, console, msg }) {
     if (typeof data.folder === "string") {
       ctx.target.setAttribute("sa-folders-context-type", "folder");
 
-      const renameItems = (newName) => {
-        const isOpen = isFolderOpen(component, data.folder);
-        setFolderOpen(component, data.folder, false);
-        if (isOpen && typeof newName === "string") {
-          setFolderOpen(component, newName, true);
-        }
-        if (component.props.dragType === "SPRITE") {
-          for (const target of vm.runtime.targets) {
-            if (target.isOriginal) {
-              if (getFolderFromName(target.getName()) === data.folder) {
-                vm.renameSprite(target.id, ensureNotReserved(setFolderOfName(target.getName(), newName)));
-              }
-            }
-          }
-          vm.emitWorkspaceUpdate();
-          fixTargetOrder();
-        } else if (component.props.dragType === "COSTUME") {
-          for (let i = 0; i < vm.editingTarget.sprite.costumes.length; i++) {
-            const costume = vm.editingTarget.sprite.costumes[i];
-            if (getFolderFromName(costume.name) === data.folder) {
-              vm.renameCostume(i, setFolderOfName(costume.name, newName));
-            }
-          }
-          fixCostumeOrder();
-        } else if (component.props.dragType === "SOUND") {
-          for (let i = 0; i < vm.editingTarget.sprite.sounds.length; i++) {
-            const sound = vm.editingTarget.sprite.sounds[i];
-            if (getFolderFromName(sound.name) === data.folder) {
-              vm.renameSound(i, setFolderOfName(sound.name, newName));
-            }
-          }
-          fixSoundOrder();
-        }
-      };
-      const renameFolder = async () => {
+      const renameItems = (newName) => renameFolder(component, data.folder, newName);
+      const askRenameFolder = async () => {
         let newName = await addon.tab.prompt(
           msg("rename-folder-prompt-title"),
           msg("rename-folder-prompt"),
@@ -760,11 +873,30 @@ export default async function ({ addon, console, msg }) {
       const removeFolder = () => {
         renameItems(null);
       };
-      return [
+      const colorItems = [];
+      if (component.props.dragType === "SPRITE") {
+        colorItems.push({
+          className: "sa-folders-folder-color",
+          label: msg("folder-color"),
+          callback: () => pickFolderColor(data.folder, ctx.target),
+          position: "assetContextMenuAfterDelete",
+          order: 12,
+        });
+        if (getCustomFolderColor(data.folder)) {
+          colorItems.push({
+            className: "sa-folders-reset-folder-color",
+            label: msg("reset-folder-color"),
+            callback: () => setFolderColor(data.folder, null),
+            position: "assetContextMenuAfterDelete",
+            order: 13,
+          });
+        }
+      }
+      return colorItems.concat([
         {
           className: "sa-folders-rename-folder",
           label: msg("rename-folder"),
-          callback: renameFolder,
+          callback: askRenameFolder,
           position: "assetContextMenuAfterDelete",
           order: 10,
         },
@@ -775,7 +907,7 @@ export default async function ({ addon, console, msg }) {
           position: "assetContextMenuAfterDelete",
           order: 11,
         },
-      ];
+      ]);
     } else {
       ctx.target.setAttribute("sa-folders-context-type", "asset");
       const setFolder = (folder) => {
@@ -897,6 +1029,44 @@ export default async function ({ addon, console, msg }) {
       return originalHandleDragEnd.call(this, ...args);
     };
 
+    // Desktop fork (section 352): a folder's eye hides all its sprites while any is shown, else shows them all
+    const originalHandleToggleVisible = SpriteSelectorItem.prototype.handleToggleVisible;
+    if (originalHandleToggleVisible) {
+      SpriteSelectorItem.prototype.handleToggleVisible = function (e) {
+        const itemData = getItemData(this.props);
+        const folderItems = this.props.id && this.props.id.sa_folder_items;
+        if (itemData && typeof itemData.folder === "string" && Array.isArray(folderItems)) {
+          e.stopPropagation();
+          const show = !folderItems.some((i) => i.visible !== false);
+          for (const item of folderItems) {
+            const target = vm.runtime.getTargetById(item.id);
+            if (target) target.setVisible(show);
+          }
+          return;
+        }
+        return originalHandleToggleVisible.call(this, e);
+      };
+    }
+
+    // The name box shows names without their folder: a folder's box renames the folder,
+    // a sprite's box keeps the sprite in its folder
+    const originalHandleNameSubmit = SpriteSelectorItem.prototype.handleNameSubmit;
+    if (originalHandleNameSubmit) {
+      SpriteSelectorItem.prototype.handleNameSubmit = function (name) {
+        const itemData = getItemData(this.props);
+        if (itemData && typeof itemData.folder === "string") {
+          if (name && name !== itemData.folder && isValidFolderName(name)) {
+            renameFolder(this, itemData.folder, name);
+          }
+          return;
+        }
+        if (itemData && typeof itemData.inFolder === "string") {
+          return originalHandleNameSubmit.call(this, setFolderOfName(name, itemData.inFolder));
+        }
+        return originalHandleNameSubmit.call(this, name);
+      };
+    }
+
     const originalHandleClick = SpriteSelectorItem.prototype.handleClick;
     SpriteSelectorItem.prototype.handleClick = function (...args) {
       const e = args[0];
@@ -945,10 +1115,11 @@ export default async function ({ addon, console, msg }) {
           }
           this.props.selected = false;
           this.props.number = null;
-          this.props.className += ` ${getFolderColorClass(itemData.folder)} sa-folders-folder`;
+          this.props.className += ` ${getFolderColorClass(itemData.folder, this.props.dragType === "SPRITE")} sa-folders-folder`;
+          if (itemData.dropTarget) this.props.className += " sa-folders-drop-target";
         }
         if (typeof itemData.inFolder === "string") {
-          this.props.className += ` ${getFolderColorClass(itemData.inFolder)}`;
+          this.props.className += ` ${getFolderColorClass(itemData.inFolder, this.props.dragType === "SPRITE")}`;
         }
 
         const result = originalRender.call(this);
@@ -1048,7 +1219,16 @@ export default async function ({ addon, console, msg }) {
       assets = assets.filter((i) => !reorderingAssets.includes(i));
 
       let realNewIndex;
-      if (newIndex === (zeroIndexed ? 0 : 1)) {
+      if (typeof targetItemData.folder !== "string" && typeof itemAtNewIndexData.folder === "string") {
+        // Desktop fork (section 352): dropped on a folder: into it, after its last item
+        newFolder = itemAtNewIndexData.folder;
+        const folderAssets = itemAtNewIndex.items.map((i) => getVMItemFromGUIItem(i, assets)).filter((i) => i);
+        if (folderAssets.length === 0) {
+          // the folder holds only the dragged item
+          return false;
+        }
+        realNewIndex = assets.indexOf(folderAssets[folderAssets.length - 1]) + 1;
+      } else if (newIndex === (zeroIndexed ? 0 : 1)) {
         realNewIndex = zeroIndexed ? 0 : 1;
       } else if (newIndex === guiItems.length - (zeroIndexed ? 1 : 0)) {
         realNewIndex = assets.length;

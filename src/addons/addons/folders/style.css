@@ -7,3 +7,19 @@
 [sa-folders-context-type="folder"] .react-contextmenu > :not(.sa-ctx-menu) {
   display: none;
 }
+
+/* section 352: the colour picker's input, invisible, where the folder tile is */
+.sa-folders-color-input {
+  position: fixed;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* section 352: the folder a dragged sprite, costume or sound would go into: an outline in the accent */
+.sa-folders-drop-target {
+  border-color: var(--ui-accent, #00c3ff) !important;
+}
