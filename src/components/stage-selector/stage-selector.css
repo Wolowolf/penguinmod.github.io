@@ -46,7 +46,7 @@
     flex-grow: 1;
     width: 0; /* adds nothing to the pane's width: a long backdrop name is cut, not widening the stage column */
     min-width: 0;
-    padding: 0 0.25rem;
+    padding: 0;
     color: $text-primary;
     user-select: none;
 }
@@ -55,18 +55,86 @@
     background-color: $ui-tertiary;
 }
 
-.header-title {
+/* section 345: two lines: scaling button and sizes; previous, number, next and the name box */
+.line {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    min-width: 0;
+    height: 1.25rem;
     font-size: 0.625rem;
-    font-weight: bold;
-    color: $text-primary;
+    white-space: nowrap;
 }
 
-.info {
-    font-size: 0.625rem;
-    color: $text-secondary;
-    white-space: nowrap;
+.text, .count {
     overflow: hidden;
     text-overflow: ellipsis;
+    color: $text-secondary;
+}
+
+.count {
+    flex-shrink: 0;
+}
+
+.icon-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0 0.25rem;
+    border: none;
+    background: transparent;
+    color: $text-primary;
+    cursor: pointer;
+}
+
+.icon-button:hover {
+    background-color: $ui-tertiary;
+}
+
+.icon {
+    width: 1rem;
+    height: 0.75rem;
+}
+
+.arrow-icon {
+    width: 0.375rem;
+    height: 0.5rem;
+}
+
+[dir="rtl"] .arrow-icon {
+    transform: scaleX(-1);
+}
+
+.stage-selector input.name-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 0;
+    height: 100%;
+    margin: 0 0 0 0.25rem;
+    padding: 0 0.2rem;
+    box-sizing: border-box;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.625rem;
+    text-overflow: ellipsis;
+    box-shadow: none;
+    user-select: text;
+}
+
+.stage-selector input.name-input:hover {
+    outline: 1px solid $ui-edge;
+    outline-offset: -1px;
+}
+
+.stage-selector input.name-input:focus {
+    outline: 1px solid var(--text-primary);
+    outline-offset: -1px;
+    text-overflow: clip;
 }
 
 .stage-selector.is-selected .header {

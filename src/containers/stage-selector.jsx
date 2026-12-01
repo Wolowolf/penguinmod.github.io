@@ -17,7 +17,7 @@ import sharedMessages from '../lib/shared-messages';
 import {fetchCode} from '../lib/backpack-api';
 import {getEventXY} from '../lib/touch-utils';
 
-import StageSelectorComponent from '../components/stage-selector/stage-selector.jsx';
+import StageSelectorComponent, {nextFitMode} from '../components/stage-selector/stage-selector.jsx';
 
 import {getBackdropLibrary} from '../lib/libraries/tw-async-libraries';
 import {addRandomOfflineAsset} from '../lib/pm-asset-sources.js';
@@ -50,15 +50,44 @@ class StageSelector extends React.Component {
             'handleMouseLeave',
             'handleTouchEnd',
             'handleDrop',
+            'handlePrevBackdrop',
+            'handleNextBackdrop',
+            'handleRenameBackdrop',
+            'handleCycleFit',
+            'handleStageSize',
             'setFileInput',
             'setRef'
         ]);
     }
     componentDidMount () {
         document.addEventListener('touchend', this.handleTouchEnd);
+        this.props.vm.runtime.on('STAGE_SIZE_CHANGED', this.handleStageSize);
     }
     componentWillUnmount () {
         document.removeEventListener('touchend', this.handleTouchEnd);
+        this.props.vm.runtime.off('STAGE_SIZE_CHANGED', this.handleStageSize);
+    }
+    // section 345: a fitted backdrop's drawn size follows the stage size
+    handleStageSize () {
+        this.forceUpdate();
+    }
+    // section 345: the bar's backdrop controls work without selecting the stage
+    handlePrevBackdrop (e) {
+        e.stopPropagation();
+        const stage = this.props.vm.runtime.getTargetForStage();
+        if (stage) stage.setCostume(stage.currentCostume - 1);
+    }
+    handleNextBackdrop (e) {
+        e.stopPropagation();
+        const stage = this.props.vm.runtime.getTargetForStage();
+        if (stage) stage.setCostume(stage.currentCostume + 1);
+    }
+    handleRenameBackdrop (name) {
+        this.props.vm.pmRenameBackdrop(this.props.backdropIndex, name);
+    }
+    handleCycleFit (e) {
+        e.stopPropagation();
+        this.props.vm.pmSetBackdropFit(this.props.backdropIndex, nextFitMode(this.props.backdropFit));
     }
     handleTouchEnd (e) {
         const {x, y} = getEventXY(e);
@@ -175,6 +204,11 @@ class StageSelector extends React.Component {
                 onMouseEnter={this.handleMouseEnter}
                 onMouseLeave={this.handleMouseLeave}
                 onSurpriseBackdropClick={this.handleSurpriseBackdrop}
+                fitSizes={this.props.vm.pmGetBackdropFit()}
+                onCycleFit={this.handleCycleFit}
+                onNextBackdrop={this.handleNextBackdrop}
+                onPrevBackdrop={this.handlePrevBackdrop}
+                onRenameBackdrop={this.handleRenameBackdrop}
                 {...componentProps}
             />
         );

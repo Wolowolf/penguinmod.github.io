@@ -5,6 +5,8 @@ import {defineMessages, intlShape, injectIntl, FormattedMessage} from 'react-int
 
 import Box from 'scratch-paint/src/components/box/box.jsx';
 import ActionMenu from '../action-menu/action-menu.jsx';
+import Input from '../forms/input.jsx';
+import BufferedInputHOC from 'scratch-paint/src/components/forms/buffered-input-hoc.jsx';
 import styles from './stage-selector.css';
 import {isRtl} from '@turbowarp/scratch-l10n';
 
@@ -37,11 +39,114 @@ const messages = defineMessages({
     }
 });
 
+const BufferedInput = BufferedInputHOC(Input);
+
+// section 345: how the current backdrop is fitted to the stage; '' = its own size. A click goes to the next one.
+const FIT_MODES = ['stretch', 'contain', 'cover', ''];
+const nextFitMode = mode => FIT_MODES[(FIT_MODES.indexOf(mode) + 1) % FIT_MODES.length];
+
+const fitMessages = defineMessages({
+    stretch: {
+        id: 'gui.stageSelector.fitStretch',
+        description: 'Backdrop scaling mode: stretched to the stage size',
+        defaultMessage: 'Stretch'
+    },
+    contain: {
+        id: 'gui.stageSelector.fitContain',
+        description: 'Backdrop scaling mode: whole backdrop fits inside the stage',
+        defaultMessage: 'Contain'
+    },
+    cover: {
+        id: 'gui.stageSelector.fitCover',
+        description: 'Backdrop scaling mode: backdrop fills the stage, edges may be cut',
+        defaultMessage: 'Cover'
+    },
+    original: {
+        id: 'gui.stageSelector.fitOriginal',
+        description: 'Backdrop scaling mode: backdrop keeps its own size',
+        defaultMessage: 'Original size'
+    },
+    button: {
+        id: 'gui.stageSelector.fitButton',
+        description: 'Tooltip of the backdrop scaling button: current mode, then the mode a click gives',
+        defaultMessage: 'Backdrop scaling: {mode} (click: {next})'
+    },
+    previous: {
+        id: 'gui.stageSelector.previousBackdrop',
+        description: 'Button that shows the previous backdrop',
+        defaultMessage: 'Previous backdrop'
+    },
+    next: {
+        id: 'gui.stageSelector.nextBackdrop',
+        description: 'Button that shows the next backdrop',
+        defaultMessage: 'Next backdrop'
+    }
+});
+
+// the picture (filled) against the stage (outline), one per mode
+const FIT_PICTURES = {
+    'stretch': <rect height="10" width="12" x="2" y="1" />,
+    'contain': <rect height="10" width="6" x="5" y="1" />,
+    'cover': <rect height="8" width="16" x="0" y="2" />,
+    '': <rect height="4" width="4" x="6" y="4" />
+};
+
+const FitIcon = ({mode}) => (
+    <svg
+        className={styles.icon}
+        viewBox="0 0 16 12"
+    >
+        <rect
+            fill="none"
+            height="10"
+            stroke="currentColor"
+            width="12"
+            x="2.5"
+            y="1.5"
+        />
+        <g fill="currentColor">{FIT_PICTURES[mode]}</g>
+    </svg>
+);
+FitIcon.propTypes = {mode: PropTypes.string};
+
+const Arrow = ({left}) => (
+    <svg
+        className={styles.arrowIcon}
+        viewBox="0 0 6 8"
+    >
+        <path
+            d={left ? 'M6 0V8L0 4Z' : 'M0 0V8L6 4Z'}
+            fill="currentColor"
+        />
+    </svg>
+);
+Arrow.propTypes = {left: PropTypes.bool};
+
+// ↑ grows, ↓ shrinks, – unchanged (only when the other side changes)
+const direction = (from, to) => {
+    if (to > from) return '↑';
+    if (to < from) return '↓';
+    return '–';
+};
+
+const sizeText = sizes => {
+    if (!sizes) return '';
+    const [w, h, dw, dh] = sizes.map(Math.round);
+    if (w === dw && h === dh) return `${w}×${h}`;
+    const x = direction(w, dw);
+    const y = direction(h, dh);
+    return `${w}×${h} ${x === y ? x : x + y} ${dw}×${dh}`;
+};
+
+const stopEvent = e => e.stopPropagation();
+
 const StageSelector = props => {
     const {
         backdropCount,
+        backdropFit,
         backdropIndex,
         backdropName,
+        fitSizes,
         containerRef,
         dragOver,
         fileInputRef,
@@ -53,6 +158,10 @@ const StageSelector = props => {
         onBackdropFileUploadClick,
         onBackdropFileUpload,
         onClick,
+        onCycleFit,
+        onNextBackdrop,
+        onPrevBackdrop,
+        onRenameBackdrop,
         onMouseEnter,
         onMouseLeave,
         onNewBackdropClick,
@@ -79,27 +188,47 @@ const StageSelector = props => {
                     src={url}
                 />
             ) : null}
-            <div
-                className={styles.header}
-                title={backdropName}
-            >
-                <div className={styles.headerTitle}>
-                    <FormattedMessage
-                        defaultMessage="Stage"
-                        description="Label for the stage in the stage selector"
-                        id="gui.stageSelector.stage"
-                    />
+            <div className={styles.header}>
+                <div className={styles.line}>
+                    <button
+                        className={styles.iconButton}
+                        title={intl.formatMessage(fitMessages.button, {
+                            mode: intl.formatMessage(fitMessages[backdropFit || 'original']),
+                            next: intl.formatMessage(fitMessages[nextFitMode(backdropFit) || 'original'])
+                        })}
+                        type="button"
+                        onClick={onCycleFit}
+                    >
+                        <FitIcon mode={backdropFit} />
+                    </button>
+                    <span className={styles.text}>{sizeText(fitSizes)}</span>
                 </div>
-                <div className={styles.info}>
-                    <FormattedMessage
-                        defaultMessage="Backdrop {index}/{count}: {name}"
-                        description="Current backdrop's number, the number of backdrops and the current backdrop's name, in the stage selector"
-                        id="gui.stageSelector.backdropOfCount"
-                        values={{
-                            index: backdropIndex + 1,
-                            count: backdropCount,
-                            name: backdropName
-                        }}
+                <div className={styles.line}>
+                    <button
+                        className={styles.iconButton}
+                        title={intl.formatMessage(fitMessages.previous)}
+                        type="button"
+                        onClick={onPrevBackdrop}
+                    >
+                        <Arrow left />
+                    </button>
+                    <span className={styles.count}>{`${backdropIndex + 1}/${backdropCount}`}</span>
+                    <button
+                        className={styles.iconButton}
+                        title={intl.formatMessage(fitMessages.next)}
+                        type="button"
+                        onClick={onNextBackdrop}
+                    >
+                        <Arrow />
+                    </button>
+                    <BufferedInput
+                        className={styles.nameInput}
+                        tabIndex="0"
+                        title={backdropName}
+                        type="text"
+                        value={backdropName}
+                        onClick={stopEvent}
+                        onSubmit={onRenameBackdrop}
                     />
                 </div>
             </div>
@@ -141,8 +270,10 @@ const StageSelector = props => {
 
 StageSelector.propTypes = {
     backdropCount: PropTypes.number.isRequired,
+    backdropFit: PropTypes.string,
     backdropIndex: PropTypes.number,
     backdropName: PropTypes.string,
+    fitSizes: PropTypes.arrayOf(PropTypes.number),
     containerRef: PropTypes.func,
     dragOver: PropTypes.bool,
     fileInputRef: PropTypes.func,
@@ -150,6 +281,10 @@ StageSelector.propTypes = {
     onBackdropFileUpload: PropTypes.func,
     onBackdropFileUploadClick: PropTypes.func,
     onClick: PropTypes.func,
+    onCycleFit: PropTypes.func,
+    onNextBackdrop: PropTypes.func,
+    onPrevBackdrop: PropTypes.func,
+    onRenameBackdrop: PropTypes.func,
     onEmptyBackdropClick: PropTypes.func,
     onMouseEnter: PropTypes.func,
     onMouseLeave: PropTypes.func,
@@ -161,4 +296,5 @@ StageSelector.propTypes = {
     url: PropTypes.string
 };
 
+export {nextFitMode};
 export default injectIntl(StageSelector);
