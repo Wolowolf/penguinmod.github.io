@@ -85,6 +85,7 @@ const TargetPane = ({
                         backdropCount={stage.costumeCount}
                         backdropIndex={stage.currentCostume}
                         backdropFit={(stage.costume && stage.costume.pmFit) || ''}
+                        backdropFitWhole={!!(stage.costume && stage.costume.pmFitWhole)}
                         backdropName={stage.costume && stage.costume.name}
                         id={stage.id}
                         selected={stage.id === editingTarget}

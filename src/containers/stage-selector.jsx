@@ -54,6 +54,7 @@ class StageSelector extends React.Component {
             'handleNextBackdrop',
             'handleRenameBackdrop',
             'handleCycleFit',
+            'handleToggleFitWhole',
             'handleStageSize',
             'setFileInput',
             'setRef'
@@ -88,6 +89,11 @@ class StageSelector extends React.Component {
     handleCycleFit (e) {
         e.stopPropagation();
         this.props.vm.pmSetBackdropFit(this.props.backdropIndex, nextFitMode(this.props.backdropFit));
+    }
+    // section 356: scale by whole numbers (only for a fitted backdrop)
+    handleToggleFitWhole (e) {
+        e.stopPropagation();
+        this.props.vm.pmSetBackdropFitWhole(this.props.backdropIndex, !this.props.backdropFitWhole);
     }
     handleTouchEnd (e) {
         const {x, y} = getEventXY(e);
@@ -206,6 +212,7 @@ class StageSelector extends React.Component {
                 onSurpriseBackdropClick={this.handleSurpriseBackdrop}
                 fitSizes={this.props.vm.pmGetBackdropFit()}
                 onCycleFit={this.handleCycleFit}
+                onToggleFitWhole={this.handleToggleFitWhole}
                 onNextBackdrop={this.handleNextBackdrop}
                 onPrevBackdrop={this.handlePrevBackdrop}
                 onRenameBackdrop={this.handleRenameBackdrop}

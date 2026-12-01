@@ -42,7 +42,7 @@ const messages = defineMessages({
 const BufferedInput = BufferedInputHOC(Input);
 
 // section 345: how the current backdrop is fitted to the stage; '' = its own size. A click goes to the next one.
-const FIT_MODES = ['stretch', 'contain', 'cover', ''];
+const FIT_MODES = ['stretch', 'cover', ''];
 const nextFitMode = mode => FIT_MODES[(FIT_MODES.indexOf(mode) + 1) % FIT_MODES.length];
 
 const fitMessages = defineMessages({
@@ -50,11 +50,6 @@ const fitMessages = defineMessages({
         id: 'gui.stageSelector.fitStretch',
         description: 'Backdrop scaling mode: stretched to the stage size',
         defaultMessage: 'Stretch'
-    },
-    contain: {
-        id: 'gui.stageSelector.fitContain',
-        description: 'Backdrop scaling mode: whole backdrop fits inside the stage',
-        defaultMessage: 'Contain'
     },
     cover: {
         id: 'gui.stageSelector.fitCover',
@@ -71,6 +66,11 @@ const fitMessages = defineMessages({
         description: 'Tooltip of the backdrop scaling button: current mode, then the mode a click gives',
         defaultMessage: 'Backdrop scaling: {mode} (click: {next})'
     },
+    whole: {
+        id: 'gui.stageSelector.fitWhole',
+        description: 'Tooltip of the checkbox next to the backdrop scaling button (Stretch and Cover only)',
+        defaultMessage: 'Scale by whole numbers: the smallest that fills the stage (Stretch and Cover)'
+    },
     previous: {
         id: 'gui.stageSelector.previousBackdrop',
         description: 'Button that shows the previous backdrop',
@@ -86,7 +86,6 @@ const fitMessages = defineMessages({
 // the picture (filled) against the stage (outline), one per mode
 const FIT_PICTURES = {
     'stretch': <rect height="10" width="12" x="2" y="1" />,
-    'contain': <rect height="10" width="6" x="5" y="1" />,
     'cover': <rect height="8" width="16" x="0" y="2" />,
     '': <rect height="4" width="4" x="6" y="4" />
 };
@@ -122,20 +121,29 @@ const Arrow = ({left}) => (
 );
 Arrow.propTypes = {left: PropTypes.bool};
 
-// ↑ grows, ↓ shrinks, – unchanged (only when the other side changes)
+// ↑ grows, ↓ shrinks, – unchanged (only when the other side changes); by whole numbers (section 356): the factor, 2X
+// (3×2X when the sides differ)
 const direction = (from, to) => {
     if (to > from) return '↑';
     if (to < from) return '↓';
     return '–';
 };
 
-const sizeText = sizes => {
+const sizeText = (sizes, whole) => {
     if (!sizes) return '';
     const [w, h, dw, dh] = sizes.map(Math.round);
     if (w === dw && h === dh) return `${w}×${h}`;
-    const x = direction(w, dw);
-    const y = direction(h, dh);
-    return `${w}×${h} ${x === y ? x : x + y} ${dw}×${dh}`;
+    let change;
+    if (whole) {
+        const x = Math.round(sizes[2] / sizes[0]);
+        const y = Math.round(sizes[3] / sizes[1]);
+        change = x === y ? `${x}X` : `${x}×${y}X`;
+    } else {
+        const x = direction(w, dw);
+        const y = direction(h, dh);
+        change = x === y ? x : x + y;
+    }
+    return `${w}×${h} ${change} ${dw}×${dh}`;
 };
 
 const stopEvent = e => e.stopPropagation();
@@ -144,6 +152,7 @@ const StageSelector = props => {
     const {
         backdropCount,
         backdropFit,
+        backdropFitWhole,
         backdropIndex,
         backdropName,
         fitSizes,
@@ -159,6 +168,7 @@ const StageSelector = props => {
         onBackdropFileUpload,
         onClick,
         onCycleFit,
+        onToggleFitWhole,
         onNextBackdrop,
         onPrevBackdrop,
         onRenameBackdrop,
@@ -201,7 +211,22 @@ const StageSelector = props => {
                     >
                         <FitIcon mode={backdropFit} />
                     </button>
-                    <span className={styles.text}>{sizeText(fitSizes)}</span>
+                    <button
+                        aria-checked={backdropFitWhole}
+                        className={styles.iconButton}
+                        disabled={!backdropFit}
+                        role="checkbox"
+                        title={intl.formatMessage(fitMessages.whole)}
+                        type="button"
+                        onClick={onToggleFitWhole}
+                    >
+                        <span
+                            className={classNames(styles.checkbox, {
+                                [styles.checked]: backdropFitWhole
+                            })}
+                        />
+                    </button>
+                    <span className={styles.text}>{sizeText(fitSizes, backdropFitWhole && !!backdropFit)}</span>
                 </div>
                 <div className={styles.line}>
                     <button
@@ -271,6 +296,7 @@ const StageSelector = props => {
 StageSelector.propTypes = {
     backdropCount: PropTypes.number.isRequired,
     backdropFit: PropTypes.string,
+    backdropFitWhole: PropTypes.bool,
     backdropIndex: PropTypes.number,
     backdropName: PropTypes.string,
     fitSizes: PropTypes.arrayOf(PropTypes.number),
@@ -282,6 +308,7 @@ StageSelector.propTypes = {
     onBackdropFileUploadClick: PropTypes.func,
     onClick: PropTypes.func,
     onCycleFit: PropTypes.func,
+    onToggleFitWhole: PropTypes.func,
     onNextBackdrop: PropTypes.func,
     onPrevBackdrop: PropTypes.func,
     onRenameBackdrop: PropTypes.func,

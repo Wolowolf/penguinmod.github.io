@@ -94,6 +94,27 @@
     background-color: $ui-tertiary;
 }
 
+/* section 356: the whole-numbers checkbox: an outline in the ink of the bar, filled when on, quiet when off-limits */
+.checkbox {
+    box-sizing: border-box;
+    width: 0.5rem;
+    height: 0.5rem;
+    border: var(--pm-hairline, 1px) solid currentColor;
+}
+
+.checkbox.checked {
+    background-color: currentColor;
+}
+
+.icon-button:disabled {
+    color: $text-disabled;
+    cursor: default;
+}
+
+.icon-button:disabled:hover {
+    background-color: transparent;
+}
+
 .icon {
     width: 1rem;
     height: 0.75rem;
