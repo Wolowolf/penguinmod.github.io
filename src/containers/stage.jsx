@@ -2,6 +2,7 @@ import bindAll from 'lodash.bindall';
 import PropTypes from 'prop-types';
 import React from 'react';
 import Renderer from 'scratch-render';
+import {pmResample} from 'scratch-render/src/pm-resample.js';
 import VM from 'scratch-vm';
 import {connect} from 'react-redux';
 
@@ -72,6 +73,8 @@ class Stage extends React.Component {
                 -this.props.customStageSize.height / 2,
                 this.props.customStageSize.height / 2
             );
+            // section 351: bitmap backdrops get a copy resampled for their drawn size (editor only)
+            this.renderer.pmResample = pmResample;
             this.props.vm.setStageSize(
                 this.props.customStageSize.width,
                 this.props.customStageSize.height
