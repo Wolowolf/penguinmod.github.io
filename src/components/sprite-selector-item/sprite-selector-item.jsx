@@ -108,6 +108,19 @@ const SpriteSelectorItem = props => (
                         />
                     </React.Fragment>
                 ) : null}
+                {props.onToggleMute ? (
+                    /* section 361: mute / unmute; lights while the sprite plays a sound (lib/pm-script-activity.js) */
+                    <button
+                        className={classNames(styles.tileButton, styles.speakerToggle)}
+                        title="Mute / unmute this sprite"
+                        type="button"
+                        onClick={props.onToggleMute}
+                        onMouseDown={stopEvent}
+                        onTouchStart={stopEvent}
+                    >
+                        <span className={classNames(styles.tileIcon, styles.speaker)} />
+                    </button>
+                ) : null}
             </div>
         ) : null}
         {props.onNameSubmit ? (
@@ -227,6 +240,7 @@ SpriteSelectorItem.propTypes = {
     onMouseEnter: PropTypes.func,
     onMouseLeave: PropTypes.func,
     onNameSubmit: PropTypes.func,
+    onToggleMute: PropTypes.func,
     onToggleVisible: PropTypes.func,
     preventContextMenu: PropTypes.bool,
     selected: PropTypes.bool.isRequired,

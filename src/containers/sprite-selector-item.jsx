@@ -10,7 +10,7 @@ import getCostumeUrl from '../lib/get-costume-url';
 import DragRecognizer from '../lib/drag-recognizer';
 import {getEventXY} from '../lib/touch-utils';
 import {moveSpriteLayer} from '../lib/sprite-layers.js';
-import {registerTile, unregisterTile} from '../lib/pm-script-activity.js';
+import {registerTile, toggleMute, unregisterTile} from '../lib/pm-script-activity.js';
 
 import SpriteSelectorItemComponent from '../components/sprite-selector-item/sprite-selector-item.jsx';
 
@@ -33,6 +33,7 @@ class SpriteSelectorItem extends React.PureComponent {
             'handleTouchEnd',
             'handleNameSubmit',
             'handleToggleVisible',
+            'handleToggleMute',
             'handleCostumePrev',
             'handleCostumeNext',
             'handleLayerUp',
@@ -131,6 +132,10 @@ class SpriteSelectorItem extends React.PureComponent {
         const target = this.props.vm.runtime.getTargetById(this.props.id);
         if (target) target.setVisible(!target.visible);
     }
+    handleToggleMute (e) {
+        e.stopPropagation(); // section 361: a click on the speaker does not select the sprite
+        toggleMute(this.props.id);
+    }
     // section 357: the tile's costume and layer arrows; a click does not select the sprite
     switchCostume (e, step) {
         e.stopPropagation();
@@ -214,6 +219,7 @@ class SpriteSelectorItem extends React.PureComponent {
                 onCostumePrev={spriteControls && isSprite ? this.handleCostumePrev : null}
                 onLayerDown={spriteControls && isSprite ? this.handleLayerDown : null}
                 onLayerUp={spriteControls && isSprite ? this.handleLayerUp : null}
+                onToggleMute={spriteControls && isSprite ? this.handleToggleMute : null}
                 {...props}
             />
         );

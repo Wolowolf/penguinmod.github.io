@@ -202,6 +202,11 @@
     padding: 0.0625rem;
 }
 
+.speaker-toggle {
+    height: 0.75rem;
+    padding: 0.0625rem;
+}
+
 .arrow-button {
     height: 0.375rem;
 }
@@ -244,6 +249,25 @@
 .eye-hide {
     -webkit-mask-image: url("./icon--hide.svg");
     mask-image: url("./icon--hide.svg");
+}
+
+/* section 361: the speaker, crossed out while muted, in the status green (section 223) while the sprite plays a sound */
+.speaker {
+    -webkit-mask-image: url("./icon--speaker.svg");
+    mask-image: url("./icon--speaker.svg");
+}
+
+.sprite-selector-item[data-pm-muted] .speaker {
+    -webkit-mask-image: url("./icon--speaker-muted.svg");
+    mask-image: url("./icon--speaker-muted.svg");
+}
+
+.sprite-selector-item[data-pm-sound] .speaker {
+    background-color: var(--pm-run);
+}
+
+.is-selected .tile-sidebar {
+    --pm-run: var(--go-on-accent); /* the sidebar of a selected tile is on the accent */
 }
 
 /* one stemless arrow, turned for each direction */

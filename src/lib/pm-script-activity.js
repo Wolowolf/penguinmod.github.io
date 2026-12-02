@@ -5,6 +5,8 @@
 // is shown, so a script that runs for a moment is still seen; an error shows at once and stays until the sprite's
 // scripts change, the green flag or the stop sign. The engine sends the states (Runtime._updateGlows, SCRIPT_GLOW_ON
 // {wait}; Runtime._pmUpdateActivity, PM_SPRITE_ACTIVITY {id: bits 1 running, 2 waiting}) only when they change.
+// Section 361: the tile's speaker lights while the sprite plays a sound (PM_SPRITE_SOUND id, on; muted sounds count,
+// held MIN_MS like the rest) and shows whether the sprite is muted (Runtime.pmSpriteSound).
 
 const MIN_MS = 200;
 const RUN = 1;
@@ -80,7 +82,8 @@ const getSpriteHolds = id => {
     if (!holds) {
         holds = {
             run: new MinHold(on => setFlag(tiles.get(id), 'data-pm-run', on), false),
-            wait: new MinHold(on => setFlag(tiles.get(id), 'data-pm-wait', on), false)
+            wait: new MinHold(on => setFlag(tiles.get(id), 'data-pm-wait', on), false),
+            sound: new MinHold(on => setFlag(tiles.get(id), 'data-pm-sound', on), false)
         };
         spriteHolds.set(id, holds);
     }
@@ -94,6 +97,8 @@ const drawTile = id => {
     setFlag(elem, 'data-pm-run', holds && holds.run.shown);
     setFlag(elem, 'data-pm-wait', holds && holds.wait.shown);
     setFlag(elem, 'data-pm-error', errors.has(id));
+    setFlag(elem, 'data-pm-sound', holds && holds.sound.shown);
+    setFlag(elem, 'data-pm-muted', vm && vm.runtime.pmSpriteSound.isMuted(id));
 };
 
 const findBlock = id => {
@@ -131,6 +136,18 @@ const handleActivity = changes => {
         holds.run.set(!!(bits & RUN));
         holds.wait.set(!!(bits & WAIT));
     }
+};
+
+const handleSound = (id, on) => {
+    getSpriteHolds(id).sound.set(on);
+};
+
+// the speaker on a sprite tile: mute or unmute that sprite and its clones
+const toggleMute = id => {
+    if (!vm) return;
+    const sound = vm.runtime.pmSpriteSound;
+    sound.setMuted(id, !sound.isMuted(id));
+    drawTile(id);
 };
 
 const handleError = data => {
@@ -173,6 +190,7 @@ const attach = (newVm, newWorkspace) => {
     workspace = newWorkspace;
     vm.runtime.on('PM_SPRITE_ACTIVITY', handleActivity);
     vm.runtime.on('BLOCK_STACK_ERROR', handleError);
+    vm.runtime.on('PM_SPRITE_SOUND', handleSound);
     vm.runtime.on('PROJECT_START', clearAllErrors);
     vm.runtime.on('PROJECT_STOP_ALL', clearAllErrors);
     workspace.addChangeListener(handleWorkspaceChange);
@@ -182,6 +200,7 @@ const detach = () => {
     if (!vm) return;
     vm.runtime.off('PM_SPRITE_ACTIVITY', handleActivity);
     vm.runtime.off('BLOCK_STACK_ERROR', handleError);
+    vm.runtime.off('PM_SPRITE_SOUND', handleSound);
     vm.runtime.off('PROJECT_START', clearAllErrors);
     vm.runtime.off('PROJECT_STOP_ALL', clearAllErrors);
     if (workspace) workspace.removeChangeListener(handleWorkspaceChange);
@@ -225,5 +244,6 @@ export {
     setGlow,
     workspaceLoaded,
     registerTile,
+    toggleMute,
     unregisterTile
 };
