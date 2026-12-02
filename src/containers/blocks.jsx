@@ -23,6 +23,7 @@ import LoadScratchBlocksHOC from '../lib/tw-load-scratch-blocks-hoc.jsx';
 import uid from "../lib/uid.js";
 import attachBetterComments from '../lib/better-comments.js';
 import attachCategoryDrag from '../lib/pm-category-drag.js';
+import * as pmScriptActivity from '../lib/pm-script-activity.js';
 
 import {connect} from 'react-redux';
 import {updateToolbox} from '../reducers/toolbox';
@@ -354,6 +355,8 @@ class Blocks extends React.Component {
         this.flyoutWorkspace.addChangeListener(this.props.vm.flyoutBlockListener);
         this.flyoutWorkspace.addChangeListener(this.props.vm.monitorBlockListener);
         this.flyoutWorkspace.addChangeListener(this.handleFieldBoxChange);
+        // section 360: sprite tile rings, script bar colours and errors
+        pmScriptActivity.attach(this.props.vm, this.workspace);
         this.props.vm.addListener('SCRIPT_GLOW_ON', this.onScriptGlowOn);
         this.props.vm.addListener('SCRIPT_GLOW_OFF', this.onScriptGlowOff);
         this.props.vm.addListener('BLOCK_GLOW_ON', this.onBlockGlowOn);
@@ -370,6 +373,7 @@ class Blocks extends React.Component {
         this.props.vm.addListener('PERIPHERAL_DISCONNECTED', this.handleStatusButtonUpdate);
     }
     detachVM () {
+        pmScriptActivity.detach();
         this.props.vm.removeListener('SCRIPT_GLOW_ON', this.onScriptGlowOn);
         this.props.vm.removeListener('SCRIPT_GLOW_OFF', this.onScriptGlowOff);
         this.props.vm.removeListener('BLOCK_GLOW_ON', this.onBlockGlowOn);
@@ -422,11 +426,12 @@ class Blocks extends React.Component {
             }, 0);
         }
     }
+    // section 360: the bar left of a script is green while it runs, yellow while it waits (pm-script-activity.js)
     onScriptGlowOn (data) {
-        this.workspace.glowStack(data.id, true);
+        pmScriptActivity.setGlow(data.id, data.wait ? 'wait' : 'run');
     }
     onScriptGlowOff (data) {
-        this.workspace.glowStack(data.id, false);
+        pmScriptActivity.setGlow(data.id, null);
     }
     onBlockGlowOn (data) {
         this.workspace.glowBlock(data.id, true);
@@ -445,7 +450,7 @@ class Blocks extends React.Component {
         if (!targetBlock) return; // this happens when we switch sprites
         this.workspace.glowBlock(data.id, false);
         this.workspace.reportValue(data.id, data.value, true);
-        this.workspace.errorStack(data.id, true);
+        // section 360: the red bar is drawn by pm-script-activity.js (it stays until the scripts change)
     }
     getToolboxXML () {
         // Use try/catch because this requires digging pretty deep into the VM
@@ -505,6 +510,7 @@ class Blocks extends React.Component {
         }
         this.workspace.addChangeListener(this.props.vm.blockListener);
         this.betterComments.refreshAll();
+        pmScriptActivity.workspaceLoaded(this.props.vm.editingTarget ? this.props.vm.editingTarget.id : null);
 
         if (this.props.vm.editingTarget && this.props.workspaceMetrics.targets[this.props.vm.editingTarget.id]) {
             const {scrollX, scrollY, scale} = this.props.workspaceMetrics.targets[this.props.vm.editingTarget.id];

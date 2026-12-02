@@ -367,3 +367,40 @@
 [dir="rtl"] .number {
     right: 0.15rem;
 }
+
+/*
+    section 360: what the sprite's scripts do (lib/pm-script-activity.js sets the data attributes). Running colours
+    the tile's border, waiting draws a ring of the same width just inside it, an error colours both. Status colours
+    (section 223) with 3:1 on the panel, or on the tile when it is selected or hovered.
+*/
+.sprite-selector-item {
+    --pm-run: var(--go-on-panel);
+    --pm-wait: var(--pause-on-panel);
+    --pm-error: var(--stop-on-panel);
+}
+
+.sprite-selector-item.is-selected,
+.sprite-selector-item:hover {
+    --pm-run: var(--go-on-surface);
+    --pm-wait: var(--pause-on-surface);
+    --pm-error: var(--stop-on-surface);
+}
+
+.sprite-selector-item[data-pm-run] {
+    border-color: var(--pm-run);
+}
+
+.sprite-selector-item[data-pm-wait]::after,
+.sprite-selector-item[data-pm-error]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border: 2px solid var(--pm-wait); /* the same width as the tile's border: both round to the same screen pixels */
+    pointer-events: none;
+}
+
+.sprite-selector-item[data-pm-error],
+.sprite-selector-item[data-pm-error]::after {
+    border-color: var(--pm-error);
+}

@@ -10,6 +10,7 @@ import getCostumeUrl from '../lib/get-costume-url';
 import DragRecognizer from '../lib/drag-recognizer';
 import {getEventXY} from '../lib/touch-utils';
 import {moveSpriteLayer} from '../lib/sprite-layers.js';
+import {registerTile, unregisterTile} from '../lib/pm-script-activity.js';
 
 import SpriteSelectorItemComponent from '../components/sprite-selector-item/sprite-selector-item.jsx';
 
@@ -35,7 +36,8 @@ class SpriteSelectorItem extends React.PureComponent {
             'handleCostumePrev',
             'handleCostumeNext',
             'handleLayerUp',
-            'handleLayerDown'
+            'handleLayerDown',
+            'registerActivity'
         ]);
 
         this.dragRecognizer = new DragRecognizer({
@@ -46,8 +48,16 @@ class SpriteSelectorItem extends React.PureComponent {
     componentDidMount () {
         document.addEventListener('touchend', this.handleTouchEnd);
     }
+    componentDidUpdate (prevProps) {
+        // section 360: the tile shows what this sprite's scripts do
+        if (prevProps.id !== this.props.id && this.ref) {
+            unregisterTile(prevProps.id, this.ref);
+            this.registerActivity();
+        }
+    }
     componentWillUnmount () {
         document.removeEventListener('touchend', this.handleTouchEnd);
+        if (this.ref) unregisterTile(this.props.id, this.ref);
         this.dragRecognizer.reset();
     }
     getCostumeData () {
@@ -152,7 +162,17 @@ class SpriteSelectorItem extends React.PureComponent {
     }
     setRef (component) {
         // Access the DOM node using .elem because it is going through ContextMenuTrigger
-        this.ref = component && component.elem;
+        const elem = component && component.elem;
+        if (elem === this.ref) return;
+        if (this.ref) unregisterTile(this.props.id, this.ref);
+        this.ref = elem;
+        this.registerActivity();
+    }
+    registerActivity () {
+        // section 360: sprite tiles under the stage only (not costumes, sounds, backpack or folder tiles)
+        if (this.ref && this.props.spriteControls && typeof this.props.id === 'string') {
+            registerTile(this.props.id, this.ref);
+        }
     }
     render () {
         const {
