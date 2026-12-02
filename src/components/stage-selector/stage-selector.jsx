@@ -69,7 +69,7 @@ const fitMessages = defineMessages({
     whole: {
         id: 'gui.stageSelector.fitWhole',
         description: 'Tooltip of the checkbox next to the backdrop scaling button (Stretch and Cover only)',
-        defaultMessage: 'Scale by whole numbers: the smallest that fills the stage (Stretch and Cover)'
+        defaultMessage: 'Scale by whole numbers: the closest that still fills the stage (Stretch and Cover)'
     },
     previous: {
         id: 'gui.stageSelector.previousBackdrop',
@@ -121,7 +121,7 @@ const Arrow = ({left}) => (
 );
 Arrow.propTypes = {left: PropTypes.bool};
 
-// ↑ grows, ↓ shrinks, – unchanged (only when the other side changes); by whole numbers (section 356): the factor, 2X
+// ↑ grows, ↓ shrinks, – unchanged (only when the other side changes); by whole numbers (section 356): the factor, 2X or 1/2X
 // (3×2X when the sides differ)
 const direction = (from, to) => {
     if (to > from) return '↑';
@@ -129,14 +129,17 @@ const direction = (from, to) => {
     return '–';
 };
 
+// section 357: a whole-number scale as 3 or, when shrunk, 1/2
+const wholeFactor = f => (f >= 1 ? `${Math.round(f)}` : `1/${Math.round(1 / f)}`);
+
 const sizeText = (sizes, whole) => {
     if (!sizes) return '';
     const [w, h, dw, dh] = sizes.map(Math.round);
     if (w === dw && h === dh) return `${w}×${h}`;
     let change;
     if (whole) {
-        const x = Math.round(sizes[2] / sizes[0]);
-        const y = Math.round(sizes[3] / sizes[1]);
+        const x = wholeFactor(sizes[2] / sizes[0]);
+        const y = wholeFactor(sizes[3] / sizes[1]);
         change = x === y ? `${x}X` : `${x}×${y}X`;
     } else {
         const x = direction(w, dw);
