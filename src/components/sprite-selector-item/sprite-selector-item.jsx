@@ -18,11 +18,35 @@ const stopEvent = e => e.stopPropagation();
 // react-contextmenu requires unique id to match trigger and context menu
 let contextMenuId = 0;
 
+// section 357: a small stemless arrow button in the tile's L (layer sidebar, name bar)
+const ArrowButton = ({className, direction, disabled, onClick, title}) => (
+    <button
+        className={classNames(styles.tileButton, styles.arrowButton, className)}
+        disabled={disabled}
+        title={title}
+        type="button"
+        onClick={onClick}
+        onMouseDown={stopEvent}
+        onTouchStart={stopEvent}
+    >
+        <span className={classNames(styles.tileIcon, styles.chevron, styles[direction])} />
+    </button>
+);
+
+ArrowButton.propTypes = {
+    className: PropTypes.string,
+    direction: PropTypes.oneOf(['up', 'down', 'left', 'right']).isRequired,
+    disabled: PropTypes.bool,
+    onClick: PropTypes.func.isRequired,
+    title: PropTypes.string
+};
+
 const SpriteSelectorItem = props => (
     <ContextMenuTrigger
         attributes={{
             className: classNames(props.className, styles.spriteSelectorItem, {
-                [styles.isSelected]: props.selected
+                [styles.isSelected]: props.selected,
+                [styles.hasControls]: !!props.onNameSubmit
             }),
             onClick: props.onClick,
             onMouseEnter: props.onMouseEnter,
@@ -46,33 +70,80 @@ const SpriteSelectorItem = props => (
                         src={props.costumeURL}
                     />
                 </div>
+                {props.onCostumeNext && props.costumeCount > 1 ? (
+                    <div className={styles.costumeCount}>{props.costumeIndex + 1}/{props.costumeCount}</div>
+                ) : null}
             </div>
         ) : null}
         {props.onToggleVisible ? (
-            /* desktop (section 352): show/hide in the tile's top left corner */
-            <button
-                className={styles.eyeToggle}
-                title={props.visible ? 'Hide' : 'Show'}
-                type="button"
-                onClick={props.onToggleVisible}
-                onMouseDown={stopEvent}
-                onTouchStart={stopEvent}
-            >
-                <span className={classNames(styles.eyeIcon, props.visible ? styles.eyeShow : styles.eyeHide)} />
-            </button>
+            /* desktop (sections 352, 357): show/hide on top of the layer sidebar */
+            <div className={styles.tileSidebar}>
+                <button
+                    className={classNames(styles.tileButton, styles.eyeToggle)}
+                    title={props.visible ? 'Hide' : 'Show'}
+                    type="button"
+                    onClick={props.onToggleVisible}
+                    onMouseDown={stopEvent}
+                    onTouchStart={stopEvent}
+                >
+                    <span className={classNames(styles.tileIcon, props.visible ? styles.eyeShow : styles.eyeHide)} />
+                </button>
+                {props.onLayerUp && props.layer ? (
+                    <React.Fragment>
+                        <ArrowButton
+                            direction="up"
+                            disabled={props.layer >= props.layerCount}
+                            title="Forward a layer"
+                            onClick={props.onLayerUp}
+                        />
+                        <div
+                            className={styles.layerNumber}
+                            title="Layer (1 = back)"
+                        >{props.layer}</div>
+                        <ArrowButton
+                            direction="down"
+                            disabled={props.layer <= 1}
+                            title="Back a layer"
+                            onClick={props.onLayerDown}
+                        />
+                    </React.Fragment>
+                ) : null}
+            </div>
         ) : null}
         {props.onNameSubmit ? (
             /* desktop: a sprite tile's bar is its name box, the whole tile wide */
             <div className={classNames(styles.spriteInfo, styles.spriteControls)}>
-                <BufferedInput
-                    className={styles.spriteNameInput}
-                    tabIndex="0"
-                    type="text"
-                    value={props.name}
-                    onMouseDown={stopEvent}
-                    onSubmit={props.onNameSubmit}
-                    onTouchStart={stopEvent}
-                />
+                {props.onCostumePrev ? (
+                    <ArrowButton
+                        className={classNames(styles.costumeArrow, {[styles.isSingle]: !(props.costumeCount > 1)})}
+                        direction="left"
+                        title="Previous costume"
+                        onClick={props.onCostumePrev}
+                    />
+                ) : null}
+                <div className={styles.nameWrap}>
+                    <BufferedInput
+                        className={styles.spriteNameInput}
+                        tabIndex="0"
+                        type="text"
+                        value={props.name}
+                        onMouseDown={stopEvent}
+                        onSubmit={props.onNameSubmit}
+                        onTouchStart={stopEvent}
+                    />
+                    {props.onCostumePrev ? (
+                        /* shown in place of the name while a costume arrow is hovered */
+                        <div className={styles.costumeName}>{props.costumeName}</div>
+                    ) : null}
+                </div>
+                {props.onCostumeNext ? (
+                    <ArrowButton
+                        className={classNames(styles.costumeArrow, {[styles.isSingle]: !(props.costumeCount > 1)})}
+                        direction="right"
+                        title="Next costume"
+                        onClick={props.onCostumeNext}
+                    />
+                ) : null}
             </div>
         ) : <div className={styles.spriteInfo}>
             <div className={styles.spriteName}>{props.name}</div>
@@ -132,16 +203,25 @@ const SpriteSelectorItem = props => (
 SpriteSelectorItem.propTypes = {
     className: PropTypes.string,
     componentRef: PropTypes.func,
+    costumeCount: PropTypes.number,
+    costumeIndex: PropTypes.number,
+    costumeName: PropTypes.string,
     costumeURL: PropTypes.string,
     details: PropTypes.string,
     // eslint-disable-next-line react/forbid-prop-types
     name: PropTypes.any,
+    layer: PropTypes.number,
+    layerCount: PropTypes.number,
     number: PropTypes.number,
     onClick: PropTypes.func,
+    onCostumeNext: PropTypes.func,
+    onCostumePrev: PropTypes.func,
     onDeleteButtonClick: PropTypes.func,
     noDeleteButton: PropTypes.bool,
     onDuplicateButtonClick: PropTypes.func,
     onExportButtonClick: PropTypes.func,
+    onLayerDown: PropTypes.func,
+    onLayerUp: PropTypes.func,
     onRenameButtonClick: PropTypes.func,
     onMouseDown: PropTypes.func,
     onMouseEnter: PropTypes.func,

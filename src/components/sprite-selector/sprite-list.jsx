@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import classNames from 'classnames';
+import {connect} from 'react-redux';
 
 import DragConstants from '../../lib/drag-constants';
 
@@ -9,6 +10,7 @@ import SpriteSelectorItem from '../../containers/sprite-selector-item.jsx';
 import SortableHOC from '../../lib/sortable-hoc.jsx';
 import SortableAsset from '../asset-panel/sortable-asset.jsx';
 import ThrottledPropertyHOC from '../../lib/throttled-property-hoc.jsx';
+import {getSpriteLayers} from '../../lib/sprite-layers.js';
 
 import styles from './sprite-selector.css';
 
@@ -30,10 +32,13 @@ const SpriteList = function (props) {
         ordering,
         raised,
         selectedId,
-        items
+        items,
+        vm
     } = props;
 
     const isSpriteDrag = draggingType === DragConstants.SPRITE;
+    // section 357: each sprite tile shows its layer
+    const layers = getSpriteLayers(vm);
 
     return (
         <Box
@@ -79,6 +84,11 @@ const SpriteList = function (props) {
                         >
                             <ThrottledSpriteSelectorItem
                                 asset={sprite.costume && sprite.costume.asset}
+                                costumeCount={sprite.costumeCount}
+                                costumeIndex={sprite.currentCostume}
+                                costumeName={sprite.costume && sprite.costume.name}
+                                layer={layers.get(sprite.id)}
+                                layerCount={layers.size}
                                 className={classNames(styles.sprite, {
                                     [styles.raised]: isRaised,
                                     [styles.receivedBlocks]: receivedBlocks
@@ -137,7 +147,8 @@ SpriteList.propTypes = {
     onSelectSprite: PropTypes.func,
     ordering: PropTypes.arrayOf(PropTypes.number),
     raised: PropTypes.bool,
-    selectedId: PropTypes.string
+    selectedId: PropTypes.string,
+    vm: PropTypes.shape({renderer: PropTypes.object})
 };
 
-export default SortableHOC(SpriteList);
+export default SortableHOC(connect(state => ({vm: state.scratchGui.vm}))(SpriteList));

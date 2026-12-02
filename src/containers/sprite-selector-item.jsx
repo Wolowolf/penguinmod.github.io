@@ -9,6 +9,7 @@ import VM from 'scratch-vm';
 import getCostumeUrl from '../lib/get-costume-url';
 import DragRecognizer from '../lib/drag-recognizer';
 import {getEventXY} from '../lib/touch-utils';
+import {moveSpriteLayer} from '../lib/sprite-layers.js';
 
 import SpriteSelectorItemComponent from '../components/sprite-selector-item/sprite-selector-item.jsx';
 
@@ -30,7 +31,11 @@ class SpriteSelectorItem extends React.PureComponent {
             'handleDrag',
             'handleTouchEnd',
             'handleNameSubmit',
-            'handleToggleVisible'
+            'handleToggleVisible',
+            'handleCostumePrev',
+            'handleCostumeNext',
+            'handleLayerUp',
+            'handleLayerDown'
         ]);
 
         this.dragRecognizer = new DragRecognizer({
@@ -116,6 +121,29 @@ class SpriteSelectorItem extends React.PureComponent {
         const target = this.props.vm.runtime.getTargetById(this.props.id);
         if (target) target.setVisible(!target.visible);
     }
+    // section 357: the tile's costume and layer arrows; a click does not select the sprite
+    switchCostume (e, step) {
+        e.stopPropagation();
+        const target = this.props.vm.runtime.getTargetById(this.props.id);
+        const count = target ? target.sprite.costumes.length : 0;
+        if (count < 2) return;
+        target.setCostume((target.currentCostume + step + count) % count);
+        this.props.vm.emitTargetsUpdate();
+    }
+    handleCostumePrev (e) {
+        this.switchCostume(e, -1);
+    }
+    handleCostumeNext (e) {
+        this.switchCostume(e, 1);
+    }
+    handleLayerUp (e) {
+        e.stopPropagation();
+        moveSpriteLayer(this.props.vm, this.props.id, 1);
+    }
+    handleLayerDown (e) {
+        e.stopPropagation();
+        moveSpriteLayer(this.props.vm, this.props.id, -1);
+    }
     handleMouseLeave () {
         this.props.dispatchSetHoveredSprite(null);
     }
@@ -145,6 +173,8 @@ class SpriteSelectorItem extends React.PureComponent {
             /* eslint-enable no-unused-vars */
             ...props
         } = this.props;
+        // a folder tile (folders addon) has an object id and no costume or layer controls
+        const isSprite = typeof id === 'string';
         return (
             <SpriteSelectorItemComponent
                 componentRef={this.setRef}
@@ -160,6 +190,10 @@ class SpriteSelectorItem extends React.PureComponent {
                 onMouseLeave={this.handleMouseLeave}
                 onNameSubmit={spriteControls ? this.handleNameSubmit : null}
                 onToggleVisible={spriteControls ? this.handleToggleVisible : null}
+                onCostumeNext={spriteControls && isSprite ? this.handleCostumeNext : null}
+                onCostumePrev={spriteControls && isSprite ? this.handleCostumePrev : null}
+                onLayerDown={spriteControls && isSprite ? this.handleLayerDown : null}
+                onLayerUp={spriteControls && isSprite ? this.handleLayerUp : null}
                 {...props}
             />
         );
