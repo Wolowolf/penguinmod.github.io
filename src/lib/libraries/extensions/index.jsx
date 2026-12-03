@@ -49,7 +49,6 @@ import clippingblending from './penguinmod/extensions/clippingblending.svg';
 
 // sharkpool
 import sharkpoolPrintingIcon from './penguinmod/extensions/printing.svg';
-import sharkpoolTuneIcon from './penguinmod/extensions/tuneShark.svg';
 import sharkpoolMBPIcon from './penguinmod/extensions/myBlocksPlus.svg';
 import sharkpoolPEIcon from './penguinmod/extensions/particleEngine.svg';
 import spTurboSkinsIcon from './penguinmod/extensions/turboSkins.svg';
@@ -161,15 +160,6 @@ const menuItems = [
         tags: ['turbowarp'],
         description: 'Create and edit .zip format files, including .sb3 files.',
         twDeveloper: 'CST1229',
-        featured: true
-    },
-    {
-        name: 'Tune Shark V3',
-        extensionId: 'https://sharkpools-extensions.vercel.app/extension-code/Tune-Shark-V3.js',
-        iconURL: sharkpoolTuneIcon,
-        tags: ['penguinmod'],
-        description: 'Advanced audio engine with complex sound control, multiple audio effects and more!',
-        extDeveloper: 'SharkPool',
         featured: true
     },
     {

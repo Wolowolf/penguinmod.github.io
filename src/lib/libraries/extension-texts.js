@@ -57,9 +57,8 @@ const textsByKey = {
     'gaimerI17/DeviceMotion.js': ['Device Motion', 'Phone and tablet movement.', 'Acceleration, rotation rate, direction, tilt, shaking, calibration.'],
     'electricfuzzball_pm/MIDI.js': ['MIDI Keyboard', 'Play with a MIDI keyboard.', 'Notes pressed and released with velocity and channel, drum pads, pitch bend, mod wheel, note sequences, devices.'],
     // Sound / Music / Speech
-    'Lily/SoundExpanded.js': ['More Sound', 'Looping and sound control.', 'Loop sounds or parts of them, play from or between times, stop, pause and resume, length, channels, sample rate, data, effects of other sprites, project volume.'],
+    'Lily/SoundExpanded.js': ['More Sound', 'Looping, sound control and effects per sound.', 'Loop sounds or parts of them, play between times, pause and resume one sound, overlap, reverse, when a sound starts or stops; current time, channels, sample rate, BPM, frequencies, loudness and pitch at a time, crop and join; per-sound volume, pitch, pan, 3D pan, reverb, delay, distortion, fuzz, filters, tremolo, flanger, compressor, equalizer, bitcrush; effects of other sprites, project volume.'],
     'music': ['Music', 'Instruments and drums.', 'Play drums and notes, rests and tempo.'],
-    'Tune-Shark-V3.js': ['Audio Engine', 'Advanced sound with effects.', 'Load sounds from URLs or the project and play them looped, reversed, cropped or joined, with pitch, speed, pan, 3D pan, reverb, delay, distortion, filters, tremolo, flanger, compressor, equalizer, bitcrush; loudness, BPM and frequencies.'],
     'SharkPool/Sound-Waves.js': ['Synth Notes', 'Generate tones.', 'Play sine, square, sawtooth or triangle notes for a time or until stopped, with volume and pitch per note; keyboard keys as notes.'],
     'Gen1x/beat_sync.js': ['Beat Sync', 'Sync to a musical beat.', 'BPM and measures, beat and measure numbers, wait for beats, hats on beats, steps and measures.'],
     'MIDI-Tools.js': ['MIDI Files', 'Play and read MIDI songs.', 'Load from a URL, file, list or base64; play with speed, transpose and track muting; note hats, notes at a time, BPM, note names and frequencies.'],

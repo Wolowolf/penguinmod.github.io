@@ -57,9 +57,8 @@ const difficultyByKey = {
     'gaimerI17/DeviceMotion.js': 2,
     'electricfuzzball_pm/MIDI.js': 3,
     // Sound / Music / Speech
-    'Lily/SoundExpanded.js': 1,
+    'Lily/SoundExpanded.js': 2,
     'music': 1,
-    'Tune-Shark-V3.js': 3,
     'SharkPool/Sound-Waves.js': 2,
     'Gen1x/beat_sync.js': 3,
     'MIDI-Tools.js': 4,

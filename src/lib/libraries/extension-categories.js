@@ -87,7 +87,6 @@ const keysByTag = {
     cat_sound: [
         'Lily/SoundExpanded.js',
         'music',
-        'Tune-Shark-V3.js',
         'SharkPool/Sound-Waves.js',
         'Gen1x/beat_sync.js',
         'MIDI-Tools.js',

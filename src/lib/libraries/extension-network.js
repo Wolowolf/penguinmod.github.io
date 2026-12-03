@@ -30,7 +30,6 @@ const networkByKey = {
     'Turbo-Skins.js': 'optional',
     'Particle-Engine.js': 'optional',
     'Xeltalliv/simple3D.js': 'optional',
-    'Tune-Shark-V3.js': 'optional',
     'MIDI-Tools.js': 'optional',
     'Lily/Video.js': 'optional',
     'Gen1x/iris-text.js': 'optional',
