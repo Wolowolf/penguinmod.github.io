@@ -43,8 +43,6 @@ const difficultyByKey = {
     'DogeisCut/Resolution.js': 2,
     'CubesterYT/WindowControls.js': 1,
     // Physics / Collisions
-    'Lazy-Collisions.js': 2,
-    'Rigidbodies.js': 3,
     'pooiod/Box2D.js': 4,
     // 3D
     'Xeltalliv/simple3D.js': 4,

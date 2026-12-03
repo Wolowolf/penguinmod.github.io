@@ -41,8 +41,6 @@ const keysByTag = {
         'Sprite-Parenting.js',
         'jgTailgating',
         'SharkPool/Tile-Grids.js',
-        'Lazy-Collisions.js',
-        'Rigidbodies.js',
         'pooiod/Box2D.js'
     ],
     // moving and animating sprites, then how sprites and the stage look

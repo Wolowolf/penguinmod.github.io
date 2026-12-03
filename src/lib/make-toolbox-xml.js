@@ -826,6 +826,57 @@ const sensing = function (isInitialSetup, isStage, targetId) {
                     <shadow type="sensing_touchingobjectmenusprites"/>
                 </value>
             </block>
+            <block type="sensing_touchingxy">
+                <value name="X">
+                    <shadow type="math_number">
+                        <field name="NUM">0</field>
+                    </shadow>
+                </value>
+                <value name="Y">
+                    <shadow type="math_number">
+                        <field name="NUM">0</field>
+                    </shadow>
+                </value>
+            </block>
+            <block type="sensing_touchingrect">
+                <value name="X1">
+                    <shadow type="math_number">
+                        <field name="NUM">-50</field>
+                    </shadow>
+                </value>
+                <value name="Y1">
+                    <shadow type="math_number">
+                        <field name="NUM">-50</field>
+                    </shadow>
+                </value>
+                <value name="X2">
+                    <shadow type="math_number">
+                        <field name="NUM">50</field>
+                    </shadow>
+                </value>
+                <value name="Y2">
+                    <shadow type="math_number">
+                        <field name="NUM">50</field>
+                    </shadow>
+                </value>
+            </block>
+            ${blockSeparator}
+            <block type="sensing_hitboxdistance">
+                <value name="SPRITE">
+                    <shadow type="sensing_distancetomenu"/>
+                </value>
+            </block>
+            <block type="sensing_hitboxside">
+                <value name="SPRITE">
+                    <shadow type="sensing_distancetomenu"/>
+                </value>
+            </block>
+            <block type="sensing_hitboxmoveout">
+                <value name="SPRITE">
+                    <shadow type="sensing_distancetomenu"/>
+                </value>
+            </block>
+            <block type="sensing_sethitbox"/>
             ${blockSeparator}
             <block type="sensing_getxyoftouchingsprite">
                 <value name="SPRITE">

@@ -43,8 +43,6 @@ const textsByKey = {
     'DogeisCut/Resolution.js': ['Screen Resolution', 'Adapt to any window size.', 'Pixel ratio, suggested stage size, hat when the window resizes, edge and anchor positions for any stage size.'],
     'CubesterYT/WindowControls.js': ['Window Controls', 'Control the app window.', 'Move, resize, rename, close or make it fullscreen; screen size, focus and screen-edge checks.'],
     // Physics / Collisions
-    'Lazy-Collisions.js': ['Box Collisions', 'Quick side-by-side checks.', 'Is a sprite on, near or past a side of another; put a sprite against a side; find clones by variable.'],
-    'Rigidbodies.js': ['Collision Shapes', 'Fast math-based hitboxes.', 'Square, circle and polygon shapes on sprites: touching, points, distances, bounding boxes, position, direction, scale, debug outline.'],
     'pooiod/Box2D.js': ['Physics Objects & Joints', 'Physics with joints and springs.', 'Box2D with named circles, boxes, polygons or costume shapes, and sprites that follow them: forces, velocity, collision layers, impacts, springs, sliders, pins and other joints, gravity, wind, slow motion.'],
     // 3D / AR
     'Xeltalliv/simple3D.js': ['3D Graphics', 'Real 3D rendering.', 'On the graphics card: meshes with colors, textures (costume, text, URL, video), instances and bones, OBJ and OFF models, perspective and transforms, render to textures, fog, blending, culling.'],
