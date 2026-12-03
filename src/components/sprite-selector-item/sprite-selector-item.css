@@ -198,11 +198,13 @@
 }
 
 .eye-toggle {
+    flex-basis: 0.75rem;
     height: 0.75rem;
     padding: 0.0625rem;
 }
 
 .speaker-toggle {
+    flex-basis: 0.75rem;
     height: 0.75rem;
     padding: 0.0625rem;
 }
@@ -257,16 +259,16 @@
     mask-image: url("./icon--speaker.svg");
 }
 
-.sprite-selector-item[data-pm-muted] .speaker {
+[data-pm-muted] .speaker {
     -webkit-mask-image: url("./icon--speaker-muted.svg");
     mask-image: url("./icon--speaker-muted.svg");
 }
 
-.sprite-selector-item[data-pm-sound] .speaker {
+[data-pm-sound] .speaker {
     background-color: var(--pm-run);
 }
 
-.sprite-selector-item[data-pm-sound-stop] .speaker {
+[data-pm-sound-stop] .speaker {
     background-color: var(--pm-error); /* section 366: a block stopped one of its sounds (0.2 s) */
 }
 
@@ -441,15 +443,15 @@
     flex: 1 1 0;
 }
 
-.sprite-selector-item[data-pm-run] .bar-run {
+[data-pm-run] .bar-run {
     background: var(--pm-run);
 }
 
-.sprite-selector-item[data-pm-wait] .bar-wait {
+[data-pm-wait] .bar-wait {
     background: var(--pm-wait);
 }
 
-.sprite-selector-item[data-pm-error] .bar-error {
+[data-pm-error] .bar-error {
     background: var(--pm-error);
 }
 
@@ -466,4 +468,61 @@
     --pm-run: var(--go-on-surface);
     --pm-wait: var(--pause-on-surface);
     --pm-error: var(--stop-on-surface);
+}
+
+/*
+    section 375: a closed folder's picture: its first items in a grid (1-2 items: 2 cells, 3-4: 2x2, 5-6: 3x2, 7-9: 3x3,
+    more: 8 and "..."). Each cell of a sprite folder has a hairline along its left edge: running, waiting, error, top to
+    bottom, lit like the tile's bars; the "..." cell's shows the sprites not drawn.
+*/
+.folder-grid {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    padding: var(--pm-hairline, 1px);
+    box-sizing: border-box;
+}
+
+.folder-cell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    padding-inline-start: var(--pm-hairline, 1px);
+}
+
+.folder-cell-image {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    object-fit: contain;
+    user-select: none;
+    pointer-events: none;
+}
+
+.folder-more {
+    font-size: 0.625rem;
+    font-weight: bold;
+    line-height: 1;
+    color: var(--text-primary);
+}
+
+.cell-bars {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    inset-inline-start: 0;
+    width: var(--pm-hairline, 1px);
+    display: flex;
+    flex-direction: column;
+}
+
+.cell-bars > span {
+    flex: 1 1 0;
 }

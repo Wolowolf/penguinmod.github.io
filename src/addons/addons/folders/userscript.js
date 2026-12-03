@@ -1,3 +1,5 @@
+import { toggleMute } from "../../../lib/pm-script-activity.js";
+
 export default async function ({ addon, console, msg }) {
   // The basic premise of how this addon works is relative simple.
   // scratch-gui renders the sprite selectors and asset selectors in a hierarchy like this:
@@ -413,33 +415,36 @@ export default async function ({ addon, console, msg }) {
     const folderAssetCache = new Cache();
 
     const PREVIEW_SIZE = 80;
-    const PREVIEW_POSITIONS = [
-      // x, y
-      [0, 0],
-      [PREVIEW_SIZE / 2, 0],
-      [0, PREVIEW_SIZE / 2],
-      [PREVIEW_SIZE / 2, PREVIEW_SIZE / 2],
-    ];
+    // section 375: a closed folder shows its items in a grid that grows with them: 1-2 items in 2 cells, 3-4 in 2x2,
+    // 5-6 in 3x2, 7-9 in 3x3; more than 9: the first 8 and "..." in the last cell
+    const GRID_MAX = 9;
+    const getGridSize = (count) => ({
+      cols: count <= 4 ? 2 : 3,
+      rows: count <= 2 ? 1 : count <= 6 ? 2 : 3,
+      shown: count > GRID_MAX ? GRID_MAX - 1 : count,
+    });
 
+    const getItemSrc = (item) => {
+      // TW: We can be 100% certain that escaping here is unnecessary
+      if (item.asset) return item.asset.encodeDataURI();
+      if (item.costume && item.costume.asset) return item.costume.asset.encodeDataURI();
+      if (item.url) return soundIconHref;
+      return null;
+    };
+
+    // the picture dragged with a folder: the same grid without the "..."
     const createFolderPreview = (items) => {
       // Directly generate a string instead of using DOM API for performance as we deal with very large inlined images
       // Because the result is only used as an img src, XSS shouldn't be a concern
+      const { cols, rows, shown } = getGridSize(items.length);
+      const width = PREVIEW_SIZE / cols;
+      const height = PREVIEW_SIZE / rows;
       let result = `data:image/svg+xml;,<svg xmlns="http://www.w3.org/2000/svg" width="${PREVIEW_SIZE}" height="${PREVIEW_SIZE}">`;
-      for (let i = 0; i < Math.min(PREVIEW_POSITIONS.length, items.length); i++) {
-        const item = items[i];
-        const width = PREVIEW_SIZE / 2;
-        const height = PREVIEW_SIZE / 2;
-        const [x, y] = PREVIEW_POSITIONS[i];
-        let src;
-        if (item.asset) {
-          // TW: We can be 100% certain that escaping here is unnecessary
-          src = item.asset.encodeDataURI();
-        } else if (item.costume && item.costume.asset) {
-          src = item.costume.asset.encodeDataURI();
-        } else if (item.url) {
-          src = soundIconHref;
-        }
+      for (let i = 0; i < shown; i++) {
+        const src = getItemSrc(items[i]);
         if (src) {
+          const x = (i % cols) * width;
+          const y = Math.floor(i / cols) * height;
           result += `<image width="${width}" height="${height}" x="${x}" y="${y}" href="${src}"/>`;
         }
       }
@@ -447,9 +452,24 @@ export default async function ({ addon, console, msg }) {
       return result;
     };
 
+    // the cells of a closed folder's grid (a sprite folder's cells also name the sprites whose scripts they show)
+    const createFolderGrid = (items) => {
+      const { cols, rows, shown } = getGridSize(items.length);
+      const sprites = type === TYPE_SPRITES;
+      const cells = [];
+      for (let i = 0; i < shown; i++) {
+        const item = items[i];
+        cells.push({ key: String(i), src: getItemSrc(item), ids: sprites ? [item.id] : null });
+      }
+      if (items.length > shown) {
+        cells.push({ key: "more", src: null, ids: sprites ? items.slice(shown).map((item) => item.id) : null });
+      }
+      return { cols, rows, cells };
+    };
+
     const getUniqueIdOfFolderItems = (items) => {
-      let id = "sa_folder&&";
-      for (let i = 0; i < Math.min(PREVIEW_POSITIONS.length, items.length); i++) {
+      let id = `sa_folder&&${items.length}&&`;
+      for (let i = 0; i < Math.min(GRID_MAX, items.length); i++) {
         const item = items[i];
         if (item.asset) {
           id += item.asset.assetId;
@@ -458,7 +478,11 @@ export default async function ({ addon, console, msg }) {
         } else if (item.url) {
           id += item.url;
         }
+        if (type === TYPE_SPRITES) id += `&${item.id}`;
         id += "&&";
+      }
+      if (type === TYPE_SPRITES) {
+        for (let i = GRID_MAX; i < items.length; i++) id += `${items[i].id}&`;
       }
       return id;
     };
@@ -579,6 +603,9 @@ export default async function ({ addon, console, msg }) {
 
           folderData.folder = folderName;
           folderData.folderOpen = isOpen;
+          // section 375: the same key means the same items, so the grid and the ids stay the same objects
+          if (!folderData.grid && !isOpen) folderData.grid = createFolderGrid(folderItems);
+          if (!folderData.spriteIds && type === TYPE_SPRITES) folderData.spriteIds = folderItems.map((item) => item.id);
           folderItem.items = folderItems;
           folderItem.name = folderData;
 
@@ -1048,6 +1075,21 @@ export default async function ({ addon, console, msg }) {
       };
     }
 
+    // Desktop fork (section 375): a folder's speaker mutes all its sprites while any is heard, else unmutes them all
+    const originalHandleToggleMute = SpriteSelectorItem.prototype.handleToggleMute;
+    if (originalHandleToggleMute) {
+      SpriteSelectorItem.prototype.handleToggleMute = function (e) {
+        const itemData = getItemData(this.props);
+        const folderItems = this.props.id && this.props.id.sa_folder_items;
+        if (itemData && typeof itemData.folder === "string" && Array.isArray(folderItems)) {
+          e.stopPropagation();
+          toggleMute(folderItems.map((item) => item.id));
+          return;
+        }
+        return originalHandleToggleMute.call(this, e);
+      };
+    }
+
     // The name box shows names without their folder: a folder's box renames the folder,
     // a sprite's box keeps the sprite in its folder
     const originalHandleNameSubmit = SpriteSelectorItem.prototype.handleNameSubmit;
@@ -1115,6 +1157,8 @@ export default async function ({ addon, console, msg }) {
           }
           this.props.selected = false;
           this.props.number = null;
+          this.props.folderGrid = itemData.grid || null;
+          this.props.folderSpriteIds = itemData.spriteIds || null;
           this.props.className += ` ${getFolderColorClass(itemData.folder, this.props.dragType === "SPRITE")} sa-folders-folder`;
           if (itemData.dropTarget) this.props.className += " sa-folders-drop-target";
         }

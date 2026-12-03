@@ -14,6 +14,8 @@
 // 60 FPS, so red starts where even that PC drops below 60 FPS in the heavier case, yellow where a PC or phone about
 // three times slower would (reasoned). The engine sends PM_CLONE_COUNT at most once per frame after a clone is made or
 // deleted (Runtime.changeCloneCounter).
+// Section 375: groups show several sprites at once (a folder's picture cells and its name bar): running, waiting, error,
+// sound and stopped sound when any of them has it, muted when all are.
 // Section 365: a new error moves the code area to its script (at once in the sprite being edited, else the next time
 // that sprite's scripts are shown) and puts a red comment with the message on the block it came from (the engine's
 // BLOCK_STACK_ERROR {block}; the script's hat when that block isn't in the sprite's scripts or already has a comment).
@@ -93,6 +95,10 @@ const glows = new Map();
 // true while the events of a code area load are still queued (Blockly fires them in a timeout)
 let loading = false;
 
+// section 375: groups: element -> sprite ids, and sprite id -> its groups
+const groups = new Map();
+const groupsOf = new Map();
+
 const setFlag = (elem, name, on) => {
     if (!elem) return;
     if (on) elem.setAttribute(name, '');
@@ -103,16 +109,56 @@ const getSpriteHolds = id => {
     let holds = spriteHolds.get(id);
     if (!holds) {
         holds = {
-            run: new MinHold(on => setFlag(tiles.get(id), 'data-pm-run', on), false),
-            wait: new MinHold(on => setFlag(tiles.get(id), 'data-pm-wait', on), false),
-            sound: new MinHold(on => setFlag(tiles.get(id), 'data-pm-sound', on), false)
+            run: new MinHold(on => drawFlag(id, 'data-pm-run', on), false),
+            wait: new MinHold(on => drawFlag(id, 'data-pm-wait', on), false),
+            sound: new MinHold(on => drawFlag(id, 'data-pm-sound', on), false)
         };
         spriteHolds.set(id, holds);
     }
     return holds;
 };
 
+const drawGroup = elem => {
+    const ids = groups.get(elem);
+    const sound = vm && vm.runtime.pmSpriteSound;
+    let run = false;
+    let wait = false;
+    let playing = false;
+    let error = false;
+    let stopped = false;
+    let muted = ids.length > 0;
+    for (const id of ids) {
+        const holds = spriteHolds.get(id);
+        if (holds) {
+            run = run || holds.run.shown;
+            wait = wait || holds.wait.shown;
+            playing = playing || holds.sound.shown;
+        }
+        error = error || errors.has(id);
+        stopped = stopped || stopFlashes.has(id);
+        muted = muted && !!sound && sound.isMuted(id);
+    }
+    setFlag(elem, 'data-pm-run', run);
+    setFlag(elem, 'data-pm-wait', wait);
+    setFlag(elem, 'data-pm-error', error);
+    setFlag(elem, 'data-pm-sound', playing);
+    setFlag(elem, 'data-pm-sound-stop', stopped);
+    setFlag(elem, 'data-pm-muted', muted);
+};
+
+const drawGroupsOf = id => {
+    const set = groupsOf.get(id);
+    if (set) set.forEach(drawGroup);
+};
+
+// one flag of a sprite: on its tile and its groups
+const drawFlag = (id, name, on) => {
+    setFlag(tiles.get(id), name, on);
+    drawGroupsOf(id);
+};
+
 const drawTile = id => {
+    drawGroupsOf(id);
     const elem = tiles.get(id);
     if (!elem) return;
     const holds = spriteHolds.get(id);
@@ -186,19 +232,23 @@ const stopFlashes = new Map();
 
 const handleSoundStopped = id => {
     clearTimeout(stopFlashes.get(id));
-    setFlag(tiles.get(id), 'data-pm-sound-stop', true);
     stopFlashes.set(id, setTimeout(() => {
         stopFlashes.delete(id);
-        setFlag(tiles.get(id), 'data-pm-sound-stop', false);
+        drawFlag(id, 'data-pm-sound-stop', false);
     }, MIN_MS));
+    drawFlag(id, 'data-pm-sound-stop', true);
 };
 
-// the speaker on a sprite tile: mute or unmute that sprite and its clones
-const toggleMute = id => {
+// the speaker on a sprite tile or a folder (section 375): mutes these sprites and their clones while any of them is
+// heard, else unmutes them all
+const toggleMute = ids => {
     if (!vm) return;
     const sound = vm.runtime.pmSpriteSound;
-    sound.setMuted(id, !sound.isMuted(id));
-    drawTile(id);
+    const mute = ids.some(id => !sound.isMuted(id));
+    for (const id of ids) {
+        sound.setMuted(id, mute);
+        drawTile(id);
+    }
 };
 
 // the code area is on screen (not another tab, not hidden by full screen)
@@ -433,13 +483,38 @@ const unregisterTile = (id, elem) => {
     if (tiles.get(id) === elem) tiles.delete(id);
 };
 
+const unregisterGroup = elem => {
+    const ids = groups.get(elem);
+    if (!ids) return;
+    groups.delete(elem);
+    for (const id of ids) {
+        const set = groupsOf.get(id);
+        if (!set) continue;
+        set.delete(elem);
+        if (set.size === 0) groupsOf.delete(id);
+    }
+};
+
+const registerGroup = (elem, ids) => {
+    unregisterGroup(elem);
+    groups.set(elem, ids);
+    for (const id of ids) {
+        let set = groupsOf.get(id);
+        if (!set) groupsOf.set(id, set = new Set());
+        set.add(elem);
+    }
+    drawGroup(elem);
+};
+
 export {
     attach,
     detach,
     setGlow,
     workspaceLoaded,
     workspaceReady,
+    registerGroup,
     registerTile,
     toggleMute,
+    unregisterGroup,
     unregisterTile
 };

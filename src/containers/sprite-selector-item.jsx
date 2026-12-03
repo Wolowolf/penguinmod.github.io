@@ -134,7 +134,7 @@ class SpriteSelectorItem extends React.PureComponent {
     }
     handleToggleMute (e) {
         e.stopPropagation(); // section 361: a click on the speaker does not select the sprite
-        toggleMute(this.props.id);
+        toggleMute([this.props.id]);
     }
     // section 357: the tile's costume and layer arrows; a click does not select the sprite
     switchCostume (e, step) {
@@ -219,7 +219,7 @@ class SpriteSelectorItem extends React.PureComponent {
                 onCostumePrev={spriteControls && isSprite ? this.handleCostumePrev : null}
                 onLayerDown={spriteControls && isSprite ? this.handleLayerDown : null}
                 onLayerUp={spriteControls && isSprite ? this.handleLayerUp : null}
-                onToggleMute={spriteControls && isSprite ? this.handleToggleMute : null}
+                onToggleMute={spriteControls ? this.handleToggleMute : null}
                 {...props}
             />
         );

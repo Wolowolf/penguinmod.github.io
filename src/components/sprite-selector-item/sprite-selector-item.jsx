@@ -9,6 +9,7 @@ import {DangerousMenuItem, ContextMenu, MenuItem} from '../context-menu/context-
 import {FormattedMessage} from 'react-intl';
 import Input from '../forms/input.jsx';
 import BufferedInputHOC from 'scratch-paint/src/components/forms/buffered-input-hoc.jsx';
+import {registerGroup, unregisterGroup} from '../../lib/pm-script-activity.js';
 
 const BufferedInput = BufferedInputHOC(Input);
 
@@ -41,6 +42,147 @@ ArrowButton.propTypes = {
     title: PropTypes.string
 };
 
+// section 375: an element that shows what several sprites do (lib/pm-script-activity.js sets its data attributes)
+class ActivityGroup extends React.Component {
+    constructor (props) {
+        super(props);
+        this.setRef = this.setRef.bind(this);
+    }
+    componentDidUpdate (prevProps) {
+        if (prevProps.ids !== this.props.ids && this.elem) registerGroup(this.elem, this.props.ids);
+    }
+    componentWillUnmount () {
+        if (this.elem) unregisterGroup(this.elem);
+    }
+    setRef (elem) {
+        if (this.elem) unregisterGroup(this.elem);
+        this.elem = elem;
+        if (elem) registerGroup(elem, this.props.ids);
+    }
+    render () {
+        const {ids, ...props} = this.props; // eslint-disable-line no-unused-vars
+        return <div ref={this.setRef} {...props} />;
+    }
+}
+
+ActivityGroup.propTypes = {
+    ids: PropTypes.arrayOf(PropTypes.string).isRequired
+};
+
+// section 375: running, waiting, error, top to bottom, as a hairline along the cell's left edge
+const CellBars = () => (
+    <div className={styles.cellBars}>
+        <span className={styles.barRun} />
+        <span className={styles.barWait} />
+        <span className={styles.barError} />
+    </div>
+);
+
+// section 375: a closed folder's picture: its first items in a grid (size from the folders addon), "..." for the rest
+const FolderGrid = ({grid}) => (
+    <div className={styles.spriteImageOuter}>
+        <div
+            className={styles.folderGrid}
+            style={{
+                gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
+                gridTemplateRows: `repeat(${grid.rows}, minmax(0, 1fr))`
+            }}
+        >
+            {grid.cells.map(cell => {
+                const content = cell.src ? (
+                    <img
+                        className={styles.folderCellImage}
+                        draggable={false}
+                        src={cell.src}
+                    />
+                ) : <span className={styles.folderMore}>{'...'}</span>;
+                return cell.ids ? (
+                    <ActivityGroup
+                        className={styles.folderCell}
+                        ids={cell.ids}
+                        key={cell.key}
+                    >
+                        <CellBars />
+                        {content}
+                    </ActivityGroup>
+                ) : (
+                    <div
+                        className={styles.folderCell}
+                        key={cell.key}
+                    >{content}</div>
+                );
+            })}
+        </div>
+    </div>
+);
+
+FolderGrid.propTypes = {
+    grid: PropTypes.shape({
+        cols: PropTypes.number,
+        rows: PropTypes.number,
+        cells: PropTypes.arrayOf(PropTypes.shape({
+            key: PropTypes.string,
+            src: PropTypes.string,
+            ids: PropTypes.arrayOf(PropTypes.string)
+        }))
+    }).isRequired
+};
+
+const EyeButton = ({onClick, visible}) => (
+    <button
+        className={classNames(styles.tileButton, styles.eyeToggle)}
+        title={visible ? 'Hide' : 'Show'}
+        type="button"
+        onClick={onClick}
+        onMouseDown={stopEvent}
+        onTouchStart={stopEvent}
+    >
+        <span className={classNames(styles.tileIcon, visible ? styles.eyeShow : styles.eyeHide)} />
+    </button>
+);
+
+EyeButton.propTypes = {
+    onClick: PropTypes.func.isRequired,
+    visible: PropTypes.bool
+};
+
+/* section 361: mute / unmute; lights while the sprite plays a sound (lib/pm-script-activity.js) */
+const SpeakerButton = ({onClick, title}) => (
+    <button
+        className={classNames(styles.tileButton, styles.speakerToggle)}
+        title={title}
+        type="button"
+        onClick={onClick}
+        onMouseDown={stopEvent}
+        onTouchStart={stopEvent}
+    >
+        <span className={classNames(styles.tileIcon, styles.speaker)} />
+    </button>
+);
+
+SpeakerButton.propTypes = {
+    onClick: PropTypes.func.isRequired,
+    title: PropTypes.string
+};
+
+// the name box of a sprite or a folder
+const NameInput = ({name, onSubmit}) => (
+    <BufferedInput
+        className={styles.spriteNameInput}
+        tabIndex="0"
+        type="text"
+        value={name}
+        onMouseDown={stopEvent}
+        onSubmit={onSubmit}
+        onTouchStart={stopEvent}
+    />
+);
+
+NameInput.propTypes = {
+    name: PropTypes.any, // eslint-disable-line react/forbid-prop-types
+    onSubmit: PropTypes.func.isRequired
+};
+
 const SpriteSelectorItem = props => (
     <ContextMenuTrigger
         attributes={{
@@ -61,7 +203,8 @@ const SpriteSelectorItem = props => (
         {typeof props.number === 'undefined' ? null : (
             <div className={styles.number}>{props.number}</div>
         )}
-        {props.costumeURL ? (
+        {props.folderGrid ? <FolderGrid grid={props.folderGrid} /> : null}
+        {props.costumeURL && !props.folderGrid ? (
             <div className={styles.spriteImageOuter}>
                 <div className={styles.spriteImageInner}>
                     <img
@@ -70,7 +213,7 @@ const SpriteSelectorItem = props => (
                         src={props.costumeURL}
                     />
                 </div>
-                {props.onToggleMute ? (
+                {props.onToggleMute && !props.folderSpriteIds ? (
                     /* section 362: how many clones the sprite has now (lib/pm-script-activity.js fills it in) */
                     <div
                         className={styles.cloneCount}
@@ -82,7 +225,7 @@ const SpriteSelectorItem = props => (
                 ) : null}
             </div>
         ) : null}
-        {props.onToggleVisible ? (
+        {props.onToggleVisible && !props.folderSpriteIds ? (
             /* desktop (sections 352, 357): the tile's sidebar, top to bottom: layer controls, eye, speaker, activity bars */
             <div className={styles.tileSidebar}>
                 {props.onLayerUp && props.layer ? (
@@ -105,28 +248,15 @@ const SpriteSelectorItem = props => (
                         />
                     </React.Fragment>
                 ) : null}
-                <button
-                    className={classNames(styles.tileButton, styles.eyeToggle)}
-                    title={props.visible ? 'Hide' : 'Show'}
-                    type="button"
+                <EyeButton
+                    visible={props.visible}
                     onClick={props.onToggleVisible}
-                    onMouseDown={stopEvent}
-                    onTouchStart={stopEvent}
-                >
-                    <span className={classNames(styles.tileIcon, props.visible ? styles.eyeShow : styles.eyeHide)} />
-                </button>
+                />
                 {props.onToggleMute ? (
-                    /* section 361: mute / unmute; lights while the sprite plays a sound (lib/pm-script-activity.js) */
-                    <button
-                        className={classNames(styles.tileButton, styles.speakerToggle)}
+                    <SpeakerButton
                         title="Mute / unmute this sprite"
-                        type="button"
                         onClick={props.onToggleMute}
-                        onMouseDown={stopEvent}
-                        onTouchStart={stopEvent}
-                    >
-                        <span className={classNames(styles.tileIcon, styles.speaker)} />
-                    </button>
+                    />
                 ) : null}
                 {/* section 360: running, waiting, error: one bar each, lit by lib/pm-script-activity.js's data attributes */}
                 <div className={styles.statusBars}>
@@ -136,7 +266,26 @@ const SpriteSelectorItem = props => (
                 </div>
             </div>
         ) : null}
-        {props.onNameSubmit ? (
+        {props.onNameSubmit && props.folderSpriteIds ? (
+            /* section 375: a sprite folder has no sidebar: its bar holds the eye, the speaker (all its sprites), the name */
+            <ActivityGroup
+                className={classNames(styles.spriteInfo, styles.spriteControls)}
+                ids={props.folderSpriteIds}
+            >
+                <EyeButton
+                    visible={props.visible}
+                    onClick={props.onToggleVisible}
+                />
+                <SpeakerButton
+                    title="Mute / unmute the sprites in this folder"
+                    onClick={props.onToggleMute}
+                />
+                <NameInput
+                    name={props.name}
+                    onSubmit={props.onNameSubmit}
+                />
+            </ActivityGroup>
+        ) : props.onNameSubmit ? (
             /* desktop: a sprite tile's bar is its name box, the whole tile wide */
             <div className={classNames(styles.spriteInfo, styles.spriteControls)}>
                 {props.onCostumePrev ? (
@@ -148,14 +297,9 @@ const SpriteSelectorItem = props => (
                     />
                 ) : null}
                 <div className={styles.nameWrap}>
-                    <BufferedInput
-                        className={styles.spriteNameInput}
-                        tabIndex="0"
-                        type="text"
-                        value={props.name}
-                        onMouseDown={stopEvent}
+                    <NameInput
+                        name={props.name}
                         onSubmit={props.onNameSubmit}
-                        onTouchStart={stopEvent}
                     />
                     {props.onCostumePrev ? (
                         /* shown in place of the name while a costume arrow is hovered */
@@ -234,6 +378,8 @@ SpriteSelectorItem.propTypes = {
     costumeName: PropTypes.string,
     costumeURL: PropTypes.string,
     details: PropTypes.string,
+    folderGrid: PropTypes.object, // eslint-disable-line react/forbid-prop-types
+    folderSpriteIds: PropTypes.arrayOf(PropTypes.string),
     // eslint-disable-next-line react/forbid-prop-types
     name: PropTypes.any,
     layer: PropTypes.number,
