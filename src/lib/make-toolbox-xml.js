@@ -945,6 +945,8 @@ const sensing = function (isInitialSetup, isStage, targetId) {
         ${blockSeparator}
         <block type="sensing_resettimer"/>
         <block id="timer" type="sensing_timer"/>
+        <block id="deltatime" type="sensing_deltatime"/>
+        <block id="fps" type="sensing_fps"/>
         ${blockSeparator}
         <block type="sensing_set_of">
             <value name="OBJECT">

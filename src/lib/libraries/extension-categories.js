@@ -99,7 +99,6 @@ const keysByTag = {
     ],
     // working with text, text shown on the stage, popups, and copied or pasted text
     cat_text: [
-        'text.js',
         'Gen1x/iris-text.js',
         'SharkPool/Font-Manager.js',
         'Speech-Bubbles.js',
@@ -120,14 +119,12 @@ const keysByTag = {
     ],
     // numbers, then time, then 3D (vectors and 3D rendering)
     cat_math: [
-        'true-fantom/math.js',
         'Gen1x/random_utils.js',
         'MubiLop/numutils.js',
         'NOname-awa/graphics2d.js',
         'qxsck/big-decimal.js',
         'bitwise.js',
         'steve0greatness/timers.js',
-        'XeroName/Deltatime.js',
         'Time-Calculation.js',
         'ObviousAlexC/3DMath.js',
         'Xeltalliv/simple3D.js'

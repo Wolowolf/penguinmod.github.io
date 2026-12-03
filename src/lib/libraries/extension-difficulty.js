@@ -86,7 +86,6 @@ const difficultyByKey = {
     'Variables-Expanded.js': 3,
     'Temporary-Variables.js': 2,
     // Math / Numbers / Random
-    'true-fantom/math.js': 2,
     'Gen1x/random_utils.js': 2,
     'MubiLop/numutils.js': 1,
     'NOname-awa/graphics2d.js': 2,
@@ -94,10 +93,8 @@ const difficultyByKey = {
     'bitwise.js': 3,
     // Time / Timers
     'steve0greatness/timers.js': 1,
-    'XeroName/Deltatime.js': 2,
     'Time-Calculation.js': 2,
     // Text / Strings
-    'text.js': 2,
     'Embin/embintranslation.js': 2,
     // Utility Collections
     'TheShovel/ShovelUtils.js': 2,

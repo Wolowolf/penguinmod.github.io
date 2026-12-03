@@ -14,7 +14,7 @@ const textsByKey = {
     'pmSensingExpansion': ['More Sensing', 'Extra keyboard, mouse and device info.', 'Keys held and how long, last key, mouse buttons, color at a point, loudness, layer count, sprite name, milliseconds, vibration, packaged and changed checks, text checks, operating system.'],
     'obviousAlexC/SensingPlus.js': ['Touch & Device Sensing', 'Multi-touch and motion sensors.', 'Several touch fingers (position, speed, touching), gyroscope and accelerometer.'],
     'Hyper-Sense-V2.js': ['Advanced Sensing', 'Detailed input, touching and ask boxes.', 'Scroll distance and speed on both axes, real mouse position and speed, key blocking, pointing at or touching clones by variable, sprites touching or near another, colors under a sprite, ask boxes for passwords, numbers, colors or dropdowns, displayed stage size.'],
-    'pmOperatorsExpansion': ['More Operators', 'Extra math, logic and text operators.', 'Integer, prime, even, multiple and range checks, solve equations, ratios, π, e, ∞, truncate, atan2, shuffle text, text before or after, exact equals, text replacers, sound speed and pitch.'],
+    'pmOperatorsExpansion': ['More Operators', 'Extra math, logic and text operators.', 'Integer, prime, even, multiple and range checks, solve equations, ratios, π, e, ∞, truncate, atan2, negative, sign, map range, trigonometry in radians, safe number and fraction checks, approximate equals, shuffle text, text before or after, exact equals and contains, split, repeat, reverse and trim text, letter cases (find, check and convert), text replacers, sound speed and pitch.'],
     // Sprites / Clones
     'Lily/ClonesPlus.js': ['More Clones', 'Tell clones apart by variable.', 'Create clones with a variable set, then find, count, stop or delete clones by variable, read and set variables of clones or the main sprite, touching clones or the main sprite.'],
     'Sprite-Parenting.js': ['Sprite Families', 'Sprites that follow a parent.', 'Group sprites under a parent; children follow its position, direction, size, effects or visibility; add, remove and list members.'],
@@ -86,7 +86,6 @@ const textsByKey = {
     'Variables-Expanded.js': ['Variables & Lists', 'Variables, lists and their monitors.', 'Read, set, swap, create and delete variables by name; add, delete, replace, find, count, sort, join, copy and repeat list items; variables or lists as JSON; monitor visibility, position, type, slider range, buttons, display name, font and effects.'],
     'Temporary-Variables.js': ['Temporary Variables', 'Short-lived variables.', 'Variables that exist only for a script, a sprite, the project run or a block of code.'],
     // Math / Numbers / Random
-    'true-fantom/math.js': ['More Math', 'Extra math operators.', 'Negative, approximate comparisons, exact contains, sign, map range, trigonometry in radians, safe number and fraction checks.'],
     'Gen1x/random_utils.js': ['Random Tools', 'More kinds of randomness.', 'Seeded random numbers, random strings, colors and chances; Perlin and random noise with seeds and octaves, for terrain and clouds.'],
     'MubiLop/numutils.js': ['Number Format', 'Pretty-print numbers.', 'By language, decimals, significant figures, exponent, short (K, M, B), currency or percent; round to a multiple, finite check.'],
     'NOname-awa/graphics2d.js': ['Geometry', '2D shape math.', 'Distance and direction between points, perpendicular check, area and perimeter of triangles, quadrilaterals, polygons and circles.'],
@@ -94,10 +93,8 @@ const textsByKey = {
     'bitwise.js': ['Bitwise', 'Work with binary bits.', 'Shifts, rotations, and, or, xor, not.'],
     // Time / Timers
     'steve0greatness/timers.js': ['Timers', 'Extra timers.', 'Start, pause, stop, restart and add time, in seconds, milliseconds or minutes; hat when one passes a time.'],
-    'XeroName/Deltatime.js': ['Delta Time', 'Frame timing.', 'Time since the last frame and frames in the last second.'],
     'Time-Calculation.js': ['Time Math', 'Date and time calculations.', 'Differences between dates in any unit, countdowns, seconds to readable time, days in a month.'],
     // Text / Strings
-    'text.js': ['Text Tools', 'Split and change text.', 'Split, repeat, reverse, trim, letter cases (find, check and convert: capitalized, sentence, title, mixed, inverted and more), glitch text.'],
     'Embin/embintranslation.js': ['Translations', 'Projects in several languages.', 'Translation keys per language with values and placeholders, user and current language, JSON import and export.'],
     // Utility Collections
     'TheShovel/ShovelUtils.js': ['Shovel Utilities', 'Import assets and edit sprites.', 'Import images, sounds or sprites from URLs; delete sprites or costumes; list all sprites; color brightness.'],

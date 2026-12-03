@@ -232,6 +232,17 @@ const messages = defineMessages({
         description: 'Label for the timer monitor when shown on the stage',
         id: 'gui.opcodeLabels.timer'
     },
+    // Desktop fork (section 371)
+    sensing_deltatime: {
+        defaultMessage: 'delta time',
+        description: 'Label for the delta time monitor (seconds since the last frame) when shown on the stage',
+        id: 'pm.opcodeLabels.deltatime'
+    },
+    sensing_fps: {
+        defaultMessage: 'fps',
+        description: 'Label for the frames per second monitor when shown on the stage',
+        id: 'pm.opcodeLabels.fps'
+    },
     sensing_mousedown: {
         defaultMessage: 'mouse down?',
         description: 'Label for the mouse down monitor when shown on the stage',
@@ -323,6 +334,8 @@ class OpcodeLabels {
             sensing_username: {category: 'sensing'},
             sensing_current: {category: 'sensing'},
             sensing_timer: {category: 'sensing'},
+            sensing_deltatime: {category: 'sensing'},
+            sensing_fps: {category: 'sensing'},
             sensing_mousedown: {category: 'sensing'},
             sensing_mouseclicked: {category: 'sensing'},
             sensing_mousex: {category: 'sensing'},
@@ -427,6 +440,8 @@ class OpcodeLabels {
             }
         };
         this._opcodeMap.sensing_timer.labelFn = () => this._translator(messages.sensing_timer);
+        this._opcodeMap.sensing_deltatime.labelFn = () => this._translator(messages.sensing_deltatime);
+        this._opcodeMap.sensing_fps.labelFn = () => this._translator(messages.sensing_fps);
         this._opcodeMap.sensing_mousedown.labelFn = () => this._translator(messages.sensing_mousedown);
         this._opcodeMap.sensing_mouseclicked.labelFn = () => this._translator(messages.sensing_mouseclicked);
         this._opcodeMap.sensing_mousex.labelFn = () => this._translator(messages.sensing_mousex);
