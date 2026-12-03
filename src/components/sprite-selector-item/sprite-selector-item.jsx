@@ -83,14 +83,8 @@ const SpriteSelectorItem = props => (
             </div>
         ) : null}
         {props.onToggleVisible ? (
-            /* desktop (sections 352, 357): the tile's sidebar, top to bottom: activity bars, layer controls, eye, speaker */
+            /* desktop (sections 352, 357): the tile's sidebar, top to bottom: layer controls, eye, speaker, activity bars */
             <div className={styles.tileSidebar}>
-                {/* section 360: running, waiting, error: one bar each, lit by lib/pm-script-activity.js's data attributes */}
-                <div className={styles.statusBars}>
-                    <span className={styles.barRun} />
-                    <span className={styles.barWait} />
-                    <span className={styles.barError} />
-                </div>
                 {props.onLayerUp && props.layer ? (
                     <React.Fragment>
                         <ArrowButton
@@ -134,6 +128,12 @@ const SpriteSelectorItem = props => (
                         <span className={classNames(styles.tileIcon, styles.speaker)} />
                     </button>
                 ) : null}
+                {/* section 360: running, waiting, error: one bar each, lit by lib/pm-script-activity.js's data attributes */}
+                <div className={styles.statusBars}>
+                    <span className={styles.barRun} />
+                    <span className={styles.barWait} />
+                    <span className={styles.barError} />
+                </div>
             </div>
         ) : null}
         {props.onNameSubmit ? (

@@ -427,7 +427,7 @@
 
 /*
     section 360: what the sprite's scripts do (lib/pm-script-activity.js sets the data attributes): three bars side by
-    side at the top of the sidebar, running, waiting, error, each lit on its own so an error still shows the others.
+    side at the bottom of the sidebar, running, waiting, error, each lit on its own so an error still shows the others.
     Status colours (section 223) with 3:1 on the panel, the surface of a selected or hovered tile, or the accent of
     a selected tile's sidebar.
 */
