@@ -70,6 +70,13 @@ const SpriteSelectorItem = props => (
                         src={props.costumeURL}
                     />
                 </div>
+                {props.onToggleMute ? (
+                    /* section 362: how many clones the sprite has now (lib/pm-script-activity.js fills it in) */
+                    <div
+                        className={styles.cloneCount}
+                        data-pm-clone-count="ok"
+                    />
+                ) : null}
                 {props.onCostumeNext && props.costumeCount > 1 ? (
                     <div className={styles.costumeCount}>{props.costumeIndex + 1}/{props.costumeCount}</div>
                 ) : null}

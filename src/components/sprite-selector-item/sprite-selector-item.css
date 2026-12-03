@@ -337,6 +337,39 @@
     pointer-events: none;
 }
 
+/*
+    section 362: the clone count in the middle of the sprite's picture, as large as the costume number. Its plate is
+    the tile's own background (Panels, or the surface of a selected or hovered tile) so the status colour keeps its
+    3:1 over any picture.
+*/
+.clone-count {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    padding: 0 0.125rem;
+    font-size: 0.5rem;
+    font-weight: bold;
+    line-height: 1;
+    white-space: nowrap;
+    background: var(--pm-tile-bg);
+    color: var(--pm-run);
+    pointer-events: none;
+}
+
+.clone-count:empty {
+    display: none;
+}
+
+.clone-count[data-pm-clone-count="warn"] {
+    color: var(--pm-wait);
+}
+
+.clone-count[data-pm-clone-count="high"] {
+    color: var(--pm-error);
+}
+
 .sprite-controls input.sprite-name-input {
     flex: 1 1 auto;
     min-width: 0;
@@ -398,6 +431,7 @@
     (section 223) with 3:1 on the panel, or on the tile when it is selected or hovered.
 */
 .sprite-selector-item {
+    --pm-tile-bg: $ui-secondary;
     --pm-run: var(--go-on-panel);
     --pm-wait: var(--pause-on-panel);
     --pm-error: var(--stop-on-panel);
@@ -405,6 +439,7 @@
 
 .sprite-selector-item.is-selected,
 .sprite-selector-item:hover {
+    --pm-tile-bg: $ui-surface;
     --pm-run: var(--go-on-surface);
     --pm-wait: var(--pause-on-surface);
     --pm-error: var(--stop-on-surface);

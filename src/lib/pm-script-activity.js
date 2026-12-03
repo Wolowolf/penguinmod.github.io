@@ -7,8 +7,16 @@
 // {wait}; Runtime._pmUpdateActivity, PM_SPRITE_ACTIVITY {id: bits 1 running, 2 waiting}) only when they change.
 // Section 361: the tile's speaker lights while the sprite plays a sound (PM_SPRITE_SOUND id, on; muted sounds count,
 // held MIN_MS like the rest) and shows whether the sprite is muted (Runtime.pmSpriteSound).
+// Section 362: the number of clones a sprite has now, in the middle of its picture (hidden at 0). Green, yellow from
+// CLONES_WARN, red from CLONES_HIGH: Scratch's 300 no longer limits anything here (the clone limit is off). Measured
+// on the dev PC (docs/BENCH-BASELINE.md "Headroom"): 12,500 plain moving clones or 8,000 colliding bullets still hold
+// 60 FPS, so red starts where even that PC drops below 60 FPS in the heavier case, yellow where a PC or phone about
+// three times slower would (reasoned). The engine sends PM_CLONE_COUNT at most once per frame after a clone is made or
+// deleted (Runtime.changeCloneCounter).
 
 const MIN_MS = 200;
+const CLONES_WARN = 2500;
+const CLONES_HIGH = 8000;
 const RUN = 1;
 const WAIT = 2;
 // bar state -> status colour (section 223: the -on-workspace variant has 3:1 on the code area)
@@ -99,6 +107,22 @@ const drawTile = id => {
     setFlag(elem, 'data-pm-error', errors.has(id));
     setFlag(elem, 'data-pm-sound', holds && holds.sound.shown);
     setFlag(elem, 'data-pm-muted', vm && vm.runtime.pmSpriteSound.isMuted(id));
+    drawClones(id, elem);
+};
+
+const drawClones = (id, elem) => {
+    const counter = elem.querySelector('[data-pm-clone-count]');
+    if (!counter) return;
+    const target = vm && vm.runtime.getTargetById(id);
+    const count = (target && target.sprite) ? target.sprite.clones.length - 1 : 0;
+    if (counter.pmCount === count) return;
+    counter.pmCount = count;
+    counter.textContent = count > 0 ? String(count) : '';
+    counter.setAttribute('data-pm-clone-count', count >= CLONES_HIGH ? 'high' : (count >= CLONES_WARN ? 'warn' : 'ok'));
+};
+
+const handleCloneCount = () => {
+    tiles.forEach((elem, id) => drawClones(id, elem));
 };
 
 const findBlock = id => {
@@ -191,6 +215,7 @@ const attach = (newVm, newWorkspace) => {
     vm.runtime.on('PM_SPRITE_ACTIVITY', handleActivity);
     vm.runtime.on('BLOCK_STACK_ERROR', handleError);
     vm.runtime.on('PM_SPRITE_SOUND', handleSound);
+    vm.runtime.on('PM_CLONE_COUNT', handleCloneCount);
     vm.runtime.on('PROJECT_START', clearAllErrors);
     vm.runtime.on('PROJECT_STOP_ALL', clearAllErrors);
     workspace.addChangeListener(handleWorkspaceChange);
@@ -201,6 +226,7 @@ const detach = () => {
     vm.runtime.off('PM_SPRITE_ACTIVITY', handleActivity);
     vm.runtime.off('BLOCK_STACK_ERROR', handleError);
     vm.runtime.off('PM_SPRITE_SOUND', handleSound);
+    vm.runtime.off('PM_CLONE_COUNT', handleCloneCount);
     vm.runtime.off('PROJECT_START', clearAllErrors);
     vm.runtime.off('PROJECT_STOP_ALL', clearAllErrors);
     if (workspace) workspace.removeChangeListener(handleWorkspaceChange);
