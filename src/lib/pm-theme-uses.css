@@ -232,3 +232,30 @@ select option:checked {
     background-color: var(--ui-accent);
     color: var(--text-on-accent);
 }
+
+/* section 365: the comment with a script's error (pm-script-activity.js): its edge, top bar and link
+   in the status red on the code area (section 223), the note itself a panel with ink */
+.pmErrorComment .scratchCommentRect {
+    fill: var(--ui-secondary);
+    stroke: var(--stop-on-workspace);
+    stroke-width: var(--pm-hairline);
+    vector-effect: non-scaling-stroke;
+    shape-rendering: crispEdges;
+}
+.pmErrorComment .scratchCommentTopBar {
+    fill: var(--stop-on-workspace);
+    fill-opacity: 1;
+    shape-rendering: crispEdges;
+}
+.pmErrorComment > line {
+    stroke: var(--stop-on-workspace);
+    stroke-width: var(--pm-hairline);
+    vector-effect: non-scaling-stroke;
+    shape-rendering: crispEdges;
+}
+.pmErrorComment .scratchCommentBody {
+    background-color: var(--ui-secondary);
+}
+.pmErrorComment .scratchCommentTextarea {
+    color: var(--text-primary);
+}

@@ -356,7 +356,7 @@ class Blocks extends React.Component {
         this.flyoutWorkspace.addChangeListener(this.props.vm.monitorBlockListener);
         this.flyoutWorkspace.addChangeListener(this.handleFieldBoxChange);
         // section 360: sprite tile rings, script bar colours and errors
-        pmScriptActivity.attach(this.props.vm, this.workspace);
+        pmScriptActivity.attach(this.props.vm, this.workspace, this.ScratchBlocks);
         this.props.vm.addListener('SCRIPT_GLOW_ON', this.onScriptGlowOn);
         this.props.vm.addListener('SCRIPT_GLOW_OFF', this.onScriptGlowOff);
         this.props.vm.addListener('BLOCK_GLOW_ON', this.onBlockGlowOn);
@@ -449,8 +449,8 @@ class Blocks extends React.Component {
         const targetBlock = this.workspace.getBlockById(data.id);
         if (!targetBlock) return; // this happens when we switch sprites
         this.workspace.glowBlock(data.id, false);
-        this.workspace.reportValue(data.id, data.value, true);
-        // section 360: the red bar is drawn by pm-script-activity.js (it stays until the scripts change)
+        // section 360: the red bar is drawn by pm-script-activity.js (it stays until the scripts change); section 365:
+        // the message is its red comment there, not a bubble that a click takes away
     }
     getToolboxXML () {
         // Use try/catch because this requires digging pretty deep into the VM
@@ -519,6 +519,8 @@ class Blocks extends React.Component {
             this.workspace.scale = scale;
             this.workspace.resize();
         }
+        // section 365: show a new error's script once the scroll position is back
+        pmScriptActivity.workspaceReady();
 
         // Clear the undo state of the workspace since this is a
         // fresh workspace and we don't want any changes made to another sprites

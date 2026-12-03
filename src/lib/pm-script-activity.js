@@ -13,8 +13,16 @@
 // 60 FPS, so red starts where even that PC drops below 60 FPS in the heavier case, yellow where a PC or phone about
 // three times slower would (reasoned). The engine sends PM_CLONE_COUNT at most once per frame after a clone is made or
 // deleted (Runtime.changeCloneCounter).
+// Section 365: a new error moves the code area to its script (at once in the sprite being edited, else the next time
+// that sprite's scripts are shown) and puts a red comment with the message on the block it came from (the engine's
+// BLOCK_STACK_ERROR {block}; the script's hat when that block isn't in the sprite's scripts or already has a comment).
+// The comment exists only in the code area (made with Blockly events off): never saved, never undone, gone with the
+// error.
 
 const MIN_MS = 200;
+// the longest error message a comment shows, and the largest size of its comment (Blockly's default comment size)
+const COMMENT_MAX = 500;
+const COMMENT_SIZE = 200;
 const CLONES_WARN = 2500;
 const CLONES_HIGH = 8000;
 const RUN = 1;
@@ -66,13 +74,18 @@ class MinHold {
 
 let vm = null;
 let workspace = null;
+let ScratchBlocks = null;
 let editingId = null;
 // tiles: original sprite id -> tile element
 const tiles = new Map();
 // sprite id -> {run: MinHold, wait: MinHold}
 const spriteHolds = new Map();
-// sprite id -> Set of top block ids whose script stopped on an error
+// sprite id -> Map of top block id of a script that stopped on an error -> {block, text}
 const errors = new Map();
+// sprite id -> top block id of its newest error, to show when that sprite's scripts are shown
+const pendingFocus = new Map();
+// error comments in the code area: top block id -> the block holding the comment
+const comments = new Map();
 // script bars of the editing target: top block id -> MinHold, and its latest glow ('run', 'wait')
 const bars = new Map();
 const glows = new Map();
@@ -142,8 +155,8 @@ const drawBar = (id, state) => {
 };
 
 const updateBar = id => {
-    const errorSet = errors.get(editingId);
-    const state = (errorSet && errorSet.has(id)) ? 'error' : (glows.get(id) || null);
+    const scripts = errors.get(editingId);
+    const state = (scripts && scripts.has(id)) ? 'error' : (glows.get(id) || null);
     let hold = bars.get(id);
     if (!hold) {
         if (!state) return;
@@ -174,24 +187,149 @@ const toggleMute = id => {
     drawTile(id);
 };
 
+// the code area is on screen (not another tab, not hidden by full screen)
+const workspaceShown = () => workspace && workspace.isVisible() && workspace.getParentSvg().getClientRects().length > 0;
+
+const errorText = (value, clone) => {
+    let text = String(value);
+    if (text.length > COMMENT_MAX) text = `${text.slice(0, COMMENT_MAX)}…`;
+    if (!/^\w*(Error|Exception)\b/.test(text)) text = `Error: ${text}`;
+    return clone ? `${text}\n(in a clone)` : text;
+};
+
+const isErrorComment = block => block && block.comment && block.comment.pmError;
+
+const removeComment = topId => {
+    const block = comments.get(topId);
+    if (!block) return;
+    comments.delete(topId);
+    if (!block.workspace || !isErrorComment(block)) return;
+    ScratchBlocks.Events.disable();
+    try {
+        block.setCommentText(null);
+    } finally {
+        ScratchBlocks.Events.enable();
+    }
+};
+
+// the error's comment, on the block it came from, else on the script's hat; none when both have the user's comments
+const drawComment = (topId, info) => {
+    const top = workspace.getBlockById(topId);
+    if (!top) return;
+    let block = (info.block && workspace.getBlockById(info.block)) || top;
+    if (block.comment && !isErrorComment(block)) block = top;
+    const old = comments.get(topId);
+    if (old && old !== block) removeComment(topId);
+    if (block.comment && !isErrorComment(block)) return;
+    ScratchBlocks.Events.disable();
+    try {
+        if (block.comment) {
+            block.comment.text_ = info.text;
+            if (block.comment.textarea_) block.comment.textarea_.value = info.text;
+        } else {
+            block.setCommentText(info.text);
+        }
+        // as tall as the message: the text field takes the height of its text (measured with the field at no height,
+        // since a field never reports less than its own height; both in code area units)
+        const field = block.comment && block.comment.textarea_;
+        if (field) {
+            const fieldHeight = field.clientHeight;
+            const oldStyle = field.style.height;
+            field.style.height = '0';
+            const textHeight = field.scrollHeight;
+            field.style.height = oldStyle;
+            const height = block.comment.height_ - fieldHeight + textHeight;
+            block.comment.setSize(COMMENT_SIZE, Math.min(COMMENT_SIZE, height));
+        }
+    } finally {
+        ScratchBlocks.Events.enable();
+    }
+    const comment = block.comment;
+    if (!comment) return;
+    comment.pmError = true;
+    if (comment.textarea_) comment.textarea_.readOnly = true;
+    const group = comment.bubble_ && comment.bubble_.bubbleGroup_;
+    if (group) group.classList.add('pmErrorComment');
+    comments.set(topId, block);
+};
+
+// move the code area so a script and its error comment are in the middle, or, when they are taller than the view, the
+// block the error came from and its comment (code area units, like Blockly's centerOnBlock: blocks out of view have
+// no screen rectangle)
+const blockBox = (block, whole) => {
+    const xy = block.getRelativeToSurfaceXY();
+    const size = whole ? block.getHeightWidth() : {width: block.width, height: block.height};
+    const left = workspace.RTL ? xy.x - size.width : xy.x;
+    return {left, top: xy.y, right: left + size.width, bottom: xy.y + size.height};
+};
+const joinBox = (box, other) => ({
+    left: Math.min(box.left, other.left),
+    top: Math.min(box.top, other.top),
+    right: Math.max(box.right, other.right),
+    bottom: Math.max(box.bottom, other.bottom)
+});
+const focusScript = topId => {
+    const top = workspace.getBlockById(topId);
+    if (!top || workspace.isDragging()) return;
+    const metrics = workspace.getMetrics();
+    const scale = workspace.scale;
+    const commentBlock = comments.get(topId);
+    const bubble = isErrorComment(commentBlock) && commentBlock.comment.bubble_;
+    let commentBox = null;
+    if (bubble) {
+        const xy = ScratchBlocks.utils.getRelativeXY(bubble.bubbleGroup_);
+        const size = commentBlock.comment.getBubbleSize();
+        commentBox = {left: xy.x, top: xy.y, right: xy.x + size.width, bottom: xy.y + size.height};
+    }
+    let box = blockBox(top, true);
+    if (commentBox) box = joinBox(box, commentBox);
+    if ((box.bottom - box.top) * scale > metrics.viewHeight && commentBlock) {
+        box = blockBox(commentBlock, false);
+        if (commentBox) box = joinBox(box, commentBox);
+    }
+    const x = (((box.left + box.right) / 2) * scale) - metrics.contentLeft - (metrics.viewWidth / 2);
+    const y = (((box.top + box.bottom) / 2) * scale) - metrics.contentTop - (metrics.viewHeight / 2);
+    ScratchBlocks.hideChaff();
+    workspace.scrollbar.set(x, y);
+};
+
 const handleError = data => {
     if (!vm) return;
     // the sprite whose scripts hold that top block (clones share their original's blocks)
     const target = vm.runtime.targets.find(t => t.isOriginal && t.blocks.getBlock(data.id));
     if (!target) return;
-    let set = errors.get(target.id);
-    if (!set) errors.set(target.id, set = new Set());
-    set.add(data.id);
+    let scripts = errors.get(target.id);
+    if (!scripts) errors.set(target.id, scripts = new Map());
+    const old = scripts.get(data.id);
+    const info = {
+        block: target.blocks.getBlock(data.block) ? data.block : null,
+        text: errorText(data.value, data.clone)
+    };
+    if (old && old.block === info.block && old.text === info.text) return;
+    scripts.set(data.id, info);
     drawTile(target.id);
-    if (target.id === editingId) updateBar(data.id);
+    if (target.id !== editingId) {
+        if (!old) pendingFocus.set(target.id, data.id);
+        return;
+    }
+    updateBar(data.id);
+    drawComment(data.id, info);
+    if (old) return;
+    if (workspaceShown()) focusScript(data.id);
+    else pendingFocus.set(target.id, data.id);
 };
 
 const clearErrors = id => {
-    const set = errors.get(id);
-    if (!set) return;
+    const scripts = errors.get(id);
+    if (!scripts) return;
     errors.delete(id);
+    pendingFocus.delete(id);
     drawTile(id);
-    if (id === editingId) set.forEach(updateBar);
+    if (id !== editingId) return;
+    scripts.forEach((info, topId) => {
+        updateBar(topId);
+        removeComment(topId);
+    });
 };
 
 const clearAllErrors = () => {
@@ -208,10 +346,11 @@ const handleWorkspaceChange = event => {
     }
 };
 
-const attach = (newVm, newWorkspace) => {
+const attach = (newVm, newWorkspace, newScratchBlocks) => {
     detach();
     vm = newVm;
     workspace = newWorkspace;
+    ScratchBlocks = newScratchBlocks;
     vm.runtime.on('PM_SPRITE_ACTIVITY', handleActivity);
     vm.runtime.on('BLOCK_STACK_ERROR', handleError);
     vm.runtime.on('PM_SPRITE_SOUND', handleSound);
@@ -241,18 +380,32 @@ const setGlow = (id, state) => {
     updateBar(id);
 };
 
-// the code area now shows this target's scripts: forget the old bars, draw this target's errors
+// the code area now shows this target's scripts: forget the old bars and comments, draw this target's errors
 const workspaceLoaded = targetId => {
     bars.forEach(hold => hold.cancel());
     bars.clear();
     glows.clear();
+    comments.clear();
     editingId = targetId;
     loading = true;
     setTimeout(() => {
         loading = false;
     }, 0);
-    const set = errors.get(targetId);
-    if (set) set.forEach(updateBar);
+    const scripts = errors.get(targetId);
+    if (!scripts) return;
+    scripts.forEach((info, topId) => {
+        updateBar(topId);
+        drawComment(topId, info);
+    });
+};
+
+// after a load, once the code area has its scroll position back: move to the newest error not seen yet
+const workspaceReady = () => {
+    const topId = pendingFocus.get(editingId);
+    const scripts = errors.get(editingId);
+    if (!topId || !workspaceShown()) return;
+    pendingFocus.delete(editingId);
+    if (scripts && scripts.has(topId)) focusScript(topId);
 };
 
 const registerTile = (id, elem) => {
@@ -269,6 +422,7 @@ export {
     detach,
     setGlow,
     workspaceLoaded,
+    workspaceReady,
     registerTile,
     toggleMute,
     unregisterTile
