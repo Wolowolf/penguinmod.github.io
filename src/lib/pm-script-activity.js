@@ -1,6 +1,6 @@
 // Desktop fork (section 360): what scripts do, shown on the sprite tiles under the stage and on the bar left of each
 // script in the code area. Running is green, waiting (wait, wait until, broadcast and wait, ask and wait, ...) yellow,
-// an error red. A tile shows running and waiting at once (its border and a ring of the same width just inside it); a
+// an error red. A tile lights one bar per state, so it shows all three at once; a
 // script's bar shows one state, the error first, then running, then waiting. Every state stays at least MIN_MS once it
 // is shown, so a script that runs for a moment is still seen; an error shows at once and stays until the sprite's
 // scripts change, the green flag or the stop sign. The engine sends the states (Runtime._updateGlows, SCRIPT_GLOW_ON
@@ -8,7 +8,7 @@
 // Section 361: the tile's speaker lights while the sprite plays a sound (PM_SPRITE_SOUND id, on; muted sounds count,
 // held MIN_MS like the rest) and shows whether the sprite is muted (Runtime.pmSpriteSound). Section 366: it is red for
 // MIN_MS when a block stops one of the sprite's playing sounds (PM_SPRITE_SOUND_STOPPED id).
-// Section 362: the number of clones a sprite has now, in the middle of its picture (hidden at 0). Green, yellow from
+// Section 362: the number of clones a sprite has now, in the bottom right corner of its picture (hidden at 0). Green, yellow from
 // CLONES_WARN, red from CLONES_HIGH: Scratch's 300 no longer limits anything here (the clone limit is off). Measured
 // on the dev PC (docs/BENCH-BASELINE.md "Headroom"): 12,500 plain moving clones or 8,000 colliding bullets still hold
 // 60 FPS, so red starts where even that PC drops below 60 FPS in the heavier case, yellow where a PC or phone about

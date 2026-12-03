@@ -83,18 +83,14 @@ const SpriteSelectorItem = props => (
             </div>
         ) : null}
         {props.onToggleVisible ? (
-            /* desktop (sections 352, 357): show/hide on top of the layer sidebar */
+            /* desktop (sections 352, 357): the tile's sidebar, top to bottom: activity bars, layer controls, eye, speaker */
             <div className={styles.tileSidebar}>
-                <button
-                    className={classNames(styles.tileButton, styles.eyeToggle)}
-                    title={props.visible ? 'Hide' : 'Show'}
-                    type="button"
-                    onClick={props.onToggleVisible}
-                    onMouseDown={stopEvent}
-                    onTouchStart={stopEvent}
-                >
-                    <span className={classNames(styles.tileIcon, props.visible ? styles.eyeShow : styles.eyeHide)} />
-                </button>
+                {/* section 360: running, waiting, error: one bar each, lit by lib/pm-script-activity.js's data attributes */}
+                <div className={styles.statusBars}>
+                    <span className={styles.barRun} />
+                    <span className={styles.barWait} />
+                    <span className={styles.barError} />
+                </div>
                 {props.onLayerUp && props.layer ? (
                     <React.Fragment>
                         <ArrowButton
@@ -115,6 +111,16 @@ const SpriteSelectorItem = props => (
                         />
                     </React.Fragment>
                 ) : null}
+                <button
+                    className={classNames(styles.tileButton, styles.eyeToggle)}
+                    title={props.visible ? 'Hide' : 'Show'}
+                    type="button"
+                    onClick={props.onToggleVisible}
+                    onMouseDown={stopEvent}
+                    onTouchStart={stopEvent}
+                >
+                    <span className={classNames(styles.tileIcon, props.visible ? styles.eyeShow : styles.eyeHide)} />
+                </button>
                 {props.onToggleMute ? (
                     /* section 361: mute / unmute; lights while the sprite plays a sound (lib/pm-script-activity.js) */
                     <button

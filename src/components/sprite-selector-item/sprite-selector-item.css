@@ -272,6 +272,7 @@
 
 .is-selected .tile-sidebar {
     --pm-run: var(--go-on-accent); /* the sidebar of a selected tile is on the accent */
+    --pm-wait: var(--pause-on-accent);
     --pm-error: var(--stop-on-accent);
 }
 
@@ -328,39 +329,33 @@
     opacity: 0;
 }
 
-/* current/total costume, see-through over the picture's top right corner */
-.costume-count {
+/*
+    current/total costume in the picture's top right corner, the clone count (section 362) in its bottom right one.
+    Both sit on the tile's own background (Panels, or the surface of a selected or hovered tile), so their ink and
+    the status colours keep their contrast over any picture.
+*/
+.costume-count,
+.clone-count {
     position: absolute;
-    top: 0;
     inset-inline-end: 0;
     z-index: 1;
     padding: 0 0.0625rem;
     font-size: 0.5rem;
     line-height: 1;
-    color: var(--text-primary);
-    opacity: 0.6;
+    white-space: nowrap;
+    background: var(--pm-tile-bg);
     pointer-events: none;
 }
 
-/*
-    section 362: the clone count in the middle of the sprite's picture, as large as the costume number. Its plate is
-    the tile's own background (Panels, or the surface of a selected or hovered tile) so the status colour keeps its
-    3:1 over any picture.
-*/
+.costume-count {
+    top: 0;
+    color: var(--text-primary);
+}
+
 .clone-count {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 1;
-    padding: 0 0.125rem;
-    font-size: 0.5rem;
+    bottom: 0;
     font-weight: bold;
-    line-height: 1;
-    white-space: nowrap;
-    background: var(--pm-tile-bg);
     color: var(--pm-run);
-    pointer-events: none;
 }
 
 .clone-count:empty {
@@ -431,10 +426,33 @@
 }
 
 /*
-    section 360: what the sprite's scripts do (lib/pm-script-activity.js sets the data attributes). Running colours
-    the tile's border, waiting draws a ring of the same width just inside it, an error colours both. Status colours
-    (section 223) with 3:1 on the panel, or on the tile when it is selected or hovered.
+    section 360: what the sprite's scripts do (lib/pm-script-activity.js sets the data attributes): three bars side by
+    side at the top of the sidebar, running, waiting, error, each lit on its own so an error still shows the others.
+    Status colours (section 223) with 3:1 on the panel, the surface of a selected or hovered tile, or the accent of
+    a selected tile's sidebar.
 */
+.status-bars {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+.status-bars > span {
+    flex: 1 1 0;
+}
+
+.sprite-selector-item[data-pm-run] .bar-run {
+    background: var(--pm-run);
+}
+
+.sprite-selector-item[data-pm-wait] .bar-wait {
+    background: var(--pm-wait);
+}
+
+.sprite-selector-item[data-pm-error] .bar-error {
+    background: var(--pm-error);
+}
+
 .sprite-selector-item {
     --pm-tile-bg: $ui-secondary;
     --pm-run: var(--go-on-panel);
@@ -448,23 +466,4 @@
     --pm-run: var(--go-on-surface);
     --pm-wait: var(--pause-on-surface);
     --pm-error: var(--stop-on-surface);
-}
-
-.sprite-selector-item[data-pm-run] {
-    border-color: var(--pm-run);
-}
-
-.sprite-selector-item[data-pm-wait]::after,
-.sprite-selector-item[data-pm-error]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    border: 2px solid var(--pm-wait); /* the same width as the tile's border: both round to the same screen pixels */
-    pointer-events: none;
-}
-
-.sprite-selector-item[data-pm-error],
-.sprite-selector-item[data-pm-error]::after {
-    border-color: var(--pm-error);
 }
