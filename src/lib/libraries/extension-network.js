@@ -25,7 +25,6 @@ const networkByKey = {
     'steamworks.js': 'partial', // opens web pages in the Steam overlay
     // green: can use the internet, works without it
     'pen': 'optional',
-    'Sprite-Effects-V2.js': 'optional',
     'MubiLop/spritesheeter.js': 'optional',
     'GIF-Manager.js': 'optional',
     'Turbo-Skins.js': 'optional',
@@ -34,7 +33,6 @@ const networkByKey = {
     'Tune-Shark-V3.js': 'optional',
     'MIDI-Tools.js': 'optional',
     'Lily/Video.js': 'optional',
-    'pooiod/VideoSharing.js': 'optional',
     'Gen1x/iris-text.js': 'optional',
     'SharkPool/Font-Manager.js': 'optional',
     'Speech-Bubbles.js': 'optional',

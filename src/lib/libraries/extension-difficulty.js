@@ -21,7 +21,6 @@ const difficultyByKey = {
     'jgTailgating': 2,
     'SharkPool/Tile-Grids.js': 2,
     // Costumes / Effects
-    'Sprite-Effects-V2.js': 3,
     'MubiLop/spritesheeter.js': 2,
     'GIF-Manager.js': 2,
     'Turbo-Skins.js': 2,
@@ -70,7 +69,6 @@ const difficultyByKey = {
     // Video / Webcam
     'Lily/Video.js': 2,
     'lab/face-sensing.js': 2,
-    'pooiod/VideoSharing.js': 3,
     // Text Display / Popups
     'Gen1x/iris-text.js': 3,
     'SharkPool/Font-Manager.js': 2,

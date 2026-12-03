@@ -267,22 +267,10 @@ const messages = defineMessages({
         description: 'Label for the loud monitor when shown on the stage',
         id: 'gui.opcodeLabels.loud'
     },
-    sensing_dayssince2000: {
-        defaultMessage: 'days since 2000',
-        description: 'Label for the days since 2000 monitor when shown on the stage',
-        id: 'gui.opcodeLabels.dayssince2000'
-    },
     sensing_loggedin: {
         defaultMessage: 'logged in?',
         description: 'Label for the logged in monitor when shown on the stage',
         id: 'pm.opcodeLabels.loggedin'
-    },
-
-    // Control
-    control_get_counter: {
-        defaultMessage: 'counter',
-        description: 'Label for the counter monitor when shown on the stage',
-        id: 'pm.opcodeLabels.counter'
     }
 });
 
@@ -342,11 +330,7 @@ class OpcodeLabels {
             sensing_getclipboard: {category: 'sensing'},
             sensing_getdragmode: {category: 'sensing'},
             sensing_loud: {category: 'sensing'},
-            sensing_dayssince2000: {category: 'sensing'},
-            sensing_loggedin: {category: 'sensing'},
-
-            // Control
-            control_get_counter: {category: 'control'}
+            sensing_loggedin: {category: 'sensing'}
         };
 
         // Initialize opcodeMap with default strings
@@ -450,11 +434,7 @@ class OpcodeLabels {
         this._opcodeMap.sensing_getclipboard.labelFn = () => this._translator(messages.sensing_getclipboard);
         this._opcodeMap.sensing_getdragmode.labelFn = () => this._translator(messages.sensing_getdragmode);
         this._opcodeMap.sensing_loud.labelFn = () => this._translator(messages.sensing_loud);
-        this._opcodeMap.sensing_dayssince2000.labelFn = () => this._translator(messages.sensing_dayssince2000);
         this._opcodeMap.sensing_loggedin.labelFn = () => this._translator(messages.sensing_loggedin);
-
-        // Control
-        this._opcodeMap.control_get_counter.labelFn = () => this._translator(messages.control_get_counter);
     }
 
     /**

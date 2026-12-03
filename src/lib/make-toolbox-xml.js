@@ -826,19 +826,6 @@ const sensing = function (isInitialSetup, isStage, targetId) {
                     <shadow type="sensing_touchingobjectmenusprites"/>
                 </value>
             </block>
-            <block type="sensing_touchingcolor">
-                <value name="COLOR">
-                    <shadow type="colour_picker"/>
-                </value>
-            </block>
-            <block type="sensing_coloristouchingcolor">
-                <value name="COLOR">
-                    <shadow type="colour_picker"/>
-                </value>
-                <value name="COLOR2">
-                    <shadow type="colour_picker"/>
-                </value>
-            </block>
             ${blockSeparator}
             <block type="sensing_getxyoftouchingsprite">
                 <value name="SPRITE">
@@ -976,7 +963,6 @@ const sensing = function (isInitialSetup, isStage, targetId) {
         </block>
         ${blockSeparator}
         <block id="current" type="sensing_current"/>
-        <block type="sensing_dayssince2000"/>
         ${blockSeparator}
         <block type="sensing_mobile"></block>
         <block type="sensing_fingerdown">

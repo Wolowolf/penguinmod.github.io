@@ -52,7 +52,6 @@ const keysByTag = {
         'MubiLop/spritesheeter.js',
         'GIF-Manager.js',
         'Particle-Engine.js',
-        'Sprite-Effects-V2.js',
         'Turbo-Skins.js',
         'Xeltalliv/clippingblending.js',
         'TheShovel/CanvasEffects.js',
@@ -96,8 +95,7 @@ const keysByTag = {
         'PuzzlingGGG/ttsrV2.js',
         'pooiod/Dictation.js',
         'Lily/Video.js',
-        'lab/face-sensing.js',
-        'pooiod/VideoSharing.js'
+        'lab/face-sensing.js'
     ],
     // working with text, text shown on the stage, popups, and copied or pasted text
     cat_text: [
