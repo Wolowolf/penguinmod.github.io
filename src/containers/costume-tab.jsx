@@ -10,7 +10,7 @@ import { connect } from 'react-redux';
 import { handleFileUpload, costumeUpload } from '../lib/file-uploader.js';
 import errorBoundaryHOC from '../lib/error-boundary-hoc.jsx';
 import DragConstants from '../lib/drag-constants';
-import { emptyCostume } from '../lib/empty-assets';
+import { EMPTY_COSTUME_ASSET_ID, emptyCostume } from '../lib/empty-assets';
 import sharedMessages from '../lib/shared-messages';
 import downloadBlob from 'scratch-vm/src/web-shared/download-blob';
 
@@ -283,7 +283,8 @@ class CostumeTab extends React.Component {
         const costumeData = target.costumes ? target.costumes.map(costume => ({
             name: costume.name,
             asset: costume.asset,
-            details: costume.size ? this.formatCostumeDetails(costume.size, costume.bitmapResolution) : null,
+            // The blank costume/backdrop is an empty 2x2 SVG: its size means nothing, so show none
+            details: costume.size && costume.assetId !== EMPTY_COSTUME_ASSET_ID ? this.formatCostumeDetails(costume.size, costume.bitmapResolution) : null,
             dragPayload: costume
         })) : [];
         return (

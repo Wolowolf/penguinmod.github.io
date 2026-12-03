@@ -3,6 +3,9 @@
  * Utility functions to return json corresponding to default empty assets.
  */
 
+// Asset id of the shared empty 2x2 SVG used by blank costumes and backdrops
+const EMPTY_COSTUME_ASSET_ID = 'cd21514d0531fdffb22204e0ec5ed84a';
+
 /**
  * Generate a blank costume object for vm.addCostume with the provided name.
  * @param {string} name the name to use for the costume, caller should localize
@@ -10,7 +13,7 @@
  */
 const emptyCostume = name => ({
     name: name,
-    md5: 'cd21514d0531fdffb22204e0ec5ed84a.svg',
+    md5: `${EMPTY_COSTUME_ASSET_ID}.svg`,
     rotationCenterX: 0,
     rotationCenterY: 0,
     bitmapResolution: 1,
@@ -32,7 +35,7 @@ const emptySprite = (name, soundName, costumeName) => ({
         {
             costumeName: costumeName,
             baseLayerID: -1,
-            baseLayerMD5: 'cd21514d0531fdffb22204e0ec5ed84a.svg',
+            baseLayerMD5: `${EMPTY_COSTUME_ASSET_ID}.svg`,
             bitmapResolution: 1,
             rotationCenterX: 0,
             rotationCenterY: 0
@@ -50,6 +53,7 @@ const emptySprite = (name, soundName, costumeName) => ({
 });
 
 export {
+    EMPTY_COSTUME_ASSET_ID,
     emptyCostume,
     emptySprite
 };
