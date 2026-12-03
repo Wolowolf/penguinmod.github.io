@@ -6,7 +6,8 @@
 // scripts change, the green flag or the stop sign. The engine sends the states (Runtime._updateGlows, SCRIPT_GLOW_ON
 // {wait}; Runtime._pmUpdateActivity, PM_SPRITE_ACTIVITY {id: bits 1 running, 2 waiting}) only when they change.
 // Section 361: the tile's speaker lights while the sprite plays a sound (PM_SPRITE_SOUND id, on; muted sounds count,
-// held MIN_MS like the rest) and shows whether the sprite is muted (Runtime.pmSpriteSound).
+// held MIN_MS like the rest) and shows whether the sprite is muted (Runtime.pmSpriteSound). Section 366: it is red for
+// MIN_MS when a block stops one of the sprite's playing sounds (PM_SPRITE_SOUND_STOPPED id).
 // Section 362: the number of clones a sprite has now, in the middle of its picture (hidden at 0). Green, yellow from
 // CLONES_WARN, red from CLONES_HIGH: Scratch's 300 no longer limits anything here (the clone limit is off). Measured
 // on the dev PC (docs/BENCH-BASELINE.md "Headroom"): 12,500 plain moving clones or 8,000 colliding bullets still hold
@@ -119,6 +120,7 @@ const drawTile = id => {
     setFlag(elem, 'data-pm-wait', holds && holds.wait.shown);
     setFlag(elem, 'data-pm-error', errors.has(id));
     setFlag(elem, 'data-pm-sound', holds && holds.sound.shown);
+    setFlag(elem, 'data-pm-sound-stop', stopFlashes.has(id));
     setFlag(elem, 'data-pm-muted', vm && vm.runtime.pmSpriteSound.isMuted(id));
     drawClones(id, elem);
 };
@@ -177,6 +179,18 @@ const handleActivity = changes => {
 
 const handleSound = (id, on) => {
     getSpriteHolds(id).sound.set(on);
+};
+
+// sprite id -> timer that ends its red speaker
+const stopFlashes = new Map();
+
+const handleSoundStopped = id => {
+    clearTimeout(stopFlashes.get(id));
+    setFlag(tiles.get(id), 'data-pm-sound-stop', true);
+    stopFlashes.set(id, setTimeout(() => {
+        stopFlashes.delete(id);
+        setFlag(tiles.get(id), 'data-pm-sound-stop', false);
+    }, MIN_MS));
 };
 
 // the speaker on a sprite tile: mute or unmute that sprite and its clones
@@ -354,6 +368,7 @@ const attach = (newVm, newWorkspace, newScratchBlocks) => {
     vm.runtime.on('PM_SPRITE_ACTIVITY', handleActivity);
     vm.runtime.on('BLOCK_STACK_ERROR', handleError);
     vm.runtime.on('PM_SPRITE_SOUND', handleSound);
+    vm.runtime.on('PM_SPRITE_SOUND_STOPPED', handleSoundStopped);
     vm.runtime.on('PM_CLONE_COUNT', handleCloneCount);
     vm.runtime.on('PROJECT_START', clearAllErrors);
     vm.runtime.on('PROJECT_STOP_ALL', clearAllErrors);
@@ -365,6 +380,7 @@ const detach = () => {
     vm.runtime.off('PM_SPRITE_ACTIVITY', handleActivity);
     vm.runtime.off('BLOCK_STACK_ERROR', handleError);
     vm.runtime.off('PM_SPRITE_SOUND', handleSound);
+    vm.runtime.off('PM_SPRITE_SOUND_STOPPED', handleSoundStopped);
     vm.runtime.off('PM_CLONE_COUNT', handleCloneCount);
     vm.runtime.off('PROJECT_START', clearAllErrors);
     vm.runtime.off('PROJECT_STOP_ALL', clearAllErrors);

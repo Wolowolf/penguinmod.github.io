@@ -266,8 +266,13 @@
     background-color: var(--pm-run);
 }
 
+.sprite-selector-item[data-pm-sound-stop] .speaker {
+    background-color: var(--pm-error); /* section 366: a block stopped one of its sounds (0.2 s) */
+}
+
 .is-selected .tile-sidebar {
     --pm-run: var(--go-on-accent); /* the sidebar of a selected tile is on the accent */
+    --pm-error: var(--stop-on-accent);
 }
 
 /* one stemless arrow, turned for each direction */
