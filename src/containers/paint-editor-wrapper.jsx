@@ -73,12 +73,12 @@ class PaintEditorWrapper extends React.Component {
     }
     // The automatic hitbox (the costume's outline the renderer works out for touching) in hitbox units: stage units
     // at 100 % size around the rotation centre, y up. Empty while the sprite is hidden (no outline is worked out).
-    handleTraceHitbox (tolerance, roundCorners) {
-        // Desktop fork (sections 379, 380): the costume's traced outline (the automatic hitbox without a tolerance)
+    handleTraceHitbox (tolerance) {
+        // Desktop fork (sections 379, 381): the costume's automatic hitbox at this tolerance, as shapes
         const vm = this.props.vm;
         const target = vm.editingTarget;
-        if (!vm.renderer || !target || typeof target.drawableID !== 'number') return {outlines: [], shapes: []};
-        return vm.renderer.pmTrace(target.drawableID, tolerance, roundCorners);
+        if (!vm.renderer || !target || typeof target.drawableID !== 'number') return [];
+        return vm.renderer.pmTrace(target.drawableID, tolerance);
     }
     render () {
         if (!this.props.imageId) return null;
