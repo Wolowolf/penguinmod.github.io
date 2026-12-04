@@ -18,7 +18,7 @@ class PaintEditorWrapper extends React.Component {
             'handleUpdateFonts',
             'handleGetHitboxes',
             'handleUpdateHitboxes',
-            'handleGetAutoHitbox'
+            'handleTraceHitbox'
         ]);
         this.state = {
             fonts: this.props.vm.runtime.fontManager.getFonts()
@@ -73,18 +73,12 @@ class PaintEditorWrapper extends React.Component {
     }
     // The automatic hitbox (the costume's outline the renderer works out for touching) in hitbox units: stage units
     // at 100 % size around the rotation centre, y up. Empty while the sprite is hidden (no outline is worked out).
-    handleGetAutoHitbox () {
+    handleTraceHitbox (tolerance) {
+        // Desktop fork (section 379): the costume's traced outline (the automatic hitbox without a tolerance)
         const vm = this.props.vm;
-        const renderer = vm.renderer;
         const target = vm.editingTarget;
-        if (!renderer || !target || typeof target.drawableID !== 'number') return [];
-        const drawable = renderer._allDrawables[target.drawableID];
-        if (!drawable || !drawable.skin) return [];
-        const hull = renderer._getConvexHullPointsForDrawable(target.drawableID) || [];
-        const center = drawable.skin.rotationCenter;
-        const out = [];
-        for (const point of hull) out.push(point[0] + 0.5 - center[0], center[1] - point[1] - 0.5);
-        return out;
+        if (!vm.renderer || !target || typeof target.drawableID !== 'number') return [];
+        return vm.renderer.pmTraceOutlines(target.drawableID, tolerance);
     }
     render () {
         if (!this.props.imageId) return null;
@@ -102,7 +96,7 @@ class PaintEditorWrapper extends React.Component {
                 onUpdateName={this.handleUpdateName}
                 onGetHitboxes={vm.editingTarget && vm.editingTarget.isStage ? null : this.handleGetHitboxes}
                 onUpdateHitboxes={this.handleUpdateHitboxes}
-                onGetAutoHitbox={this.handleGetAutoHitbox}
+                onTraceHitbox={this.handleTraceHitbox}
                 fontInlineFn={inlineSvgFonts}
                 theme={this.props.isDark ? 'dark' : 'light'}
                 customFonts={this.state.fonts}
