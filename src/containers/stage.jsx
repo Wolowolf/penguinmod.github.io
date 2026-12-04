@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import Renderer from 'scratch-render';
 import {pmResample} from 'scratch-render/src/pm-resample.js';
+import HitboxFitter from '../lib/pm-hitbox-fitter.js';
 import VM from 'scratch-vm';
 import {connect} from 'react-redux';
 
@@ -75,6 +76,8 @@ class Stage extends React.Component {
             );
             // section 351: bitmap backdrops get a copy resampled for their drawn size (editor only)
             this.renderer.pmResample = pmResample;
+            // section 383: costumes' thorough automatic hitbox fits, in workers (editor only)
+            this.props.vm.pmHitboxFitter = new HitboxFitter(this.props.vm);
             this.props.vm.setStageSize(
                 this.props.customStageSize.width,
                 this.props.customStageSize.height

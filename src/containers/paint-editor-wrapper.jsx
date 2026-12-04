@@ -21,11 +21,19 @@ class PaintEditorWrapper extends React.Component {
             'handleTraceHitbox'
         ]);
         this.state = {
-            fonts: this.props.vm.runtime.fontManager.getFonts()
+            fonts: this.props.vm.runtime.fontManager.getFonts(),
+            hitboxFitVersion: 0 // section 383: a thorough automatic hitbox fit of the open costume is done
         };
     }
     componentDidMount() {
         this.props.vm.runtime.fontManager.on('change', this.handleUpdateFonts);
+        const fitter = this.props.vm.pmHitboxFitter;
+        this.stopFitListener = fitter ? fitter.onFit(costume => {
+            const target = this.props.vm.editingTarget;
+            if (target && target.getCostumes()[this.props.selectedCostumeIndex] === costume) {
+                this.setState(state => ({hitboxFitVersion: state.hitboxFitVersion + 1}));
+            }
+        }) : null;
     }
     shouldComponentUpdate(nextProps, nextState) {
         return this.props.imageId !== nextProps.imageId ||
@@ -33,10 +41,12 @@ class PaintEditorWrapper extends React.Component {
             this.props.name !== nextProps.name ||
             this.props.isDark !== nextProps.isDark ||
             this.props.customStageSize !== nextProps.customStageSize ||
-            this.state.fonts !== nextState.fonts;
+            this.state.fonts !== nextState.fonts ||
+            this.state.hitboxFitVersion !== nextState.hitboxFitVersion;
     }
     componentWillUnmount() {
         this.props.vm.runtime.fontManager.off('change', this.handleUpdateFonts);
+        if (this.stopFitListener) this.stopFitListener();
     }
     handleUpdateFonts() {
         this.setState({
@@ -70,15 +80,20 @@ class PaintEditorWrapper extends React.Component {
     }
     handleUpdateHitboxes (shapes) {
         this.props.vm.setCostumeHitboxes(this.props.selectedCostumeIndex, shapes);
+        // section 383: an automatic hitbox at another level takes its fit (at once when this session has it)
+        if (this.props.vm.pmHitboxFitter) this.props.vm.pmHitboxFitter.scanSoon();
     }
     // The automatic hitbox (the costume's outline the renderer works out for touching) in hitbox units: stage units
     // at 100 % size around the rotation centre, y up. Empty while the sprite is hidden (no outline is worked out).
-    handleTraceHitbox (tolerance) {
-        // Desktop fork (sections 379, 381): the costume's automatic hitbox at this tolerance, as shapes
+    handleTraceHitbox (level) {
+        // Desktop fork (sections 379, 381, 383): the costume's automatic hitbox at this level, as shapes: the thorough
+        // fit when it is done, else the quick fit until it is (the fitter starts on this costume first)
         const vm = this.props.vm;
         const target = vm.editingTarget;
         if (!vm.renderer || !target || typeof target.drawableID !== 'number') return [];
-        return vm.renderer.pmTrace(target.drawableID, tolerance);
+        const costume = target.getCostumes()[this.props.selectedCostumeIndex];
+        const thorough = costume && vm.pmHitboxFitter ? vm.pmHitboxFitter.shapesFor(costume, level) : null;
+        return thorough || vm.renderer.pmTrace(target.drawableID, level);
     }
     render () {
         if (!this.props.imageId) return null;
@@ -97,6 +112,7 @@ class PaintEditorWrapper extends React.Component {
                 onGetHitboxes={vm.editingTarget && vm.editingTarget.isStage ? null : this.handleGetHitboxes}
                 onUpdateHitboxes={this.handleUpdateHitboxes}
                 onTraceHitbox={this.handleTraceHitbox}
+                hitboxFitVersion={this.state.hitboxFitVersion}
                 fontInlineFn={inlineSvgFonts}
                 theme={this.props.isDark ? 'dark' : 'light'}
                 customFonts={this.state.fonts}
