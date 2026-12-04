@@ -8,7 +8,7 @@ export default async function ({ addon }) {
     if (typeof input === "object") [spriteObj, stringify] = [input, false];
     else spriteObj = JSON.parse(input);
     const isEmpty = spriteObj.costumes?.[0]?.baseLayerMD5 === "cd21514d0531fdffb22204e0ec5ed84a.svg";
-    if (!addon.self.disabled && (isEmpty || !spriteObj.tags || !addon.settings.get("library"))) {
+    if (!addon.self.disabled && addon.settings.get("newSprites") === "custom" && (isEmpty || !spriteObj.tags || !addon.settings.get("library"))) {
       if (spriteObj.scratchX) {
         spriteObj.scratchX = addon.settings.get("x");
         spriteObj.scratchY = addon.settings.get("y");

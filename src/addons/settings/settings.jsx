@@ -53,7 +53,9 @@ if (locale !== 'en') {
     }
 }
 
-document.title = `${settingsTranslations.title} - PenguinMod`;
+// Desktop fork: addons.html?app lists the always-on addons (manifest appSetting) as App Settings; the plain page lists the rest
+const isAppPage = new URLSearchParams(location.search).has('app');
+document.title = `${isAppPage ? settingsTranslations.appTitle : settingsTranslations.title} - PenguinMod`;
 
 const theme = getInitialDarkMode() ? 'dark' : 'light';
 document.body.setAttribute('theme', theme);
@@ -142,10 +144,11 @@ const addonRank = id => {
     return rank === -1 ? addonOrder.length : rank;
 };
 
-// Built-in addons (part of the editor: no switch, no settings) and unsupported ones are not listed.
+// Built-in addons (part of the editor: no switch, no settings) and unsupported ones are not listed;
+// each page lists only its own kind (app settings or addons).
 const supportedAddons = Object.fromEntries(
     Object.entries(importedAddons)
-        .filter(([, manifest]) => !manifest.builtIn && !manifest.unsupported)
+        .filter(([, manifest]) => !manifest.builtIn && !manifest.unsupported && !manifest.appSetting === !isAppPage)
         .sort(([a], [b]) => addonRank(a) - addonRank(b))
 );
 
@@ -501,10 +504,14 @@ const Addon = ({
     settings,
     manifest,
     extended
-}) => (
+}) => {
+    // app settings have no switch: always open, with their settings shown
+    const open = manifest.appSetting || settings.enabled;
+    return (
     <div className={classNames(styles.addon, { [styles.addonDirty]: settings.dirty })}>
         <div className={styles.addonHeader}>
             <label className={styles.addonTitle}>
+                {!manifest.appSetting && (
                 <div className={styles.addonSwitch}>
                     <Switch
                         value={settings.enabled}
@@ -519,6 +526,7 @@ const Addon = ({
                         }}
                     />
                 </div>
+                )}
                 <div className={styles.addonTitleText}>
                     {addonTranslations[`${id}/@name`] || manifest.name}
                 </div>
@@ -529,13 +537,13 @@ const Addon = ({
                 )}
             </label>
             <Tags manifest={manifest} />
-            {!settings.enabled && (
+            {!open && (
                 <div className={styles.inlineDescription}>
                     {addonTranslations[`${id}/@description`] || manifest.description}
                 </div>
             )}
             <div className={styles.addonOperations}>
-                {settings.enabled && manifest.credits && (
+                {open && manifest.credits && (
                     <div
                         className={styles.credits}
                         title={manifest.credits.map(author => author.name).join(', ')}
@@ -545,7 +553,7 @@ const Addon = ({
                 )}
                 {/* the reset arrow keeps its place when absent, so credits line up in every addon */}
                 <div className={styles.resetSlot}>
-                    {settings.enabled && manifest.settings && (
+                    {open && manifest.settings && (
                         <button
                             className={styles.resetButton}
                             onClick={() => SettingsStore.resetAddon(id)}
@@ -562,7 +570,7 @@ const Addon = ({
                 </div>
             </div>
         </div>
-        {settings.enabled && (
+        {open && (
             <div className={styles.addonDetails}>
                 <div className={styles.description}>
                     {addonTranslations[`${id}/@description`] || manifest.description}
@@ -603,7 +611,8 @@ const Addon = ({
             </div>
         )}
     </div>
-);
+    );
+};
 Addon.propTypes = {
     id: PropTypes.string,
     settings: PropTypes.shape({
@@ -622,7 +631,8 @@ Addon.propTypes = {
         })),
         presets: PropTypes.arrayOf(PropTypes.shape({})),
         tags: PropTypes.arrayOf(PropTypes.string),
-        noCompiler: PropTypes.bool
+        noCompiler: PropTypes.bool,
+        appSetting: PropTypes.bool
     }),
     extended: PropTypes.bool
 };
@@ -840,8 +850,11 @@ class AddonSettingsComponent extends React.Component {
         }
     }
     handleResetAll() {
-        if (confirm(settingsTranslations.confirmResetAll)) {
-            SettingsStore.resetAllAddons();
+        if (confirm(isAppPage ? settingsTranslations.confirmResetAllApp : settingsTranslations.confirmResetAll)) {
+            // only what this page lists: the other page's addons keep their settings
+            for (const id of Object.keys(supportedAddons)) {
+                SettingsStore.resetAddon(id, true);
+            }
             this.setState({
                 search: ''
             });

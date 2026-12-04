@@ -30,7 +30,7 @@ export default async function ({ addon }) {
   const vm = addon.tab.traps.vm;
   addon.tab.redux.initialize();
 
-  const active = () => !addon.self.disabled;
+  const active = () => !addon.self.disabled && addon.settings.get("mode") !== "both";
 
   // Block types to hide now: the other set. Extension blocks declare `modular` (with `lock` for a single).
   const hiddenTypes = () => {

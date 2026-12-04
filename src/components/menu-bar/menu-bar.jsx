@@ -49,6 +49,9 @@ import {
     openEditMenu,
     closeEditMenu,
     editMenuOpen,
+    openSettingsMenu,
+    closeSettingsMenu,
+    settingsMenuOpen,
     openErrorsMenu,
     closeErrorsMenu,
     errorsMenuOpen,
@@ -163,6 +166,7 @@ class MenuBar extends React.Component {
             'handleClickSaveAsCopy',
             'handleClickPackager',
             'handleClickRestorePoints',
+            'handleClickAppSettings',
             'handleClickDownloadLogs',
             'handleKeyPress',
             'handleLanguageMouseUp',
@@ -211,6 +215,10 @@ class MenuBar extends React.Component {
     handleClickRestorePoints() {
         this.props.onClickRestorePoints();
         this.props.onRequestCloseFile();
+    }
+    handleClickAppSettings() {
+        this.props.onClickAppSettings();
+        this.props.onRequestCloseSettings();
     }
     handleRestoreOption(restoreFun) {
         return () => {
@@ -650,13 +658,6 @@ class MenuBar extends React.Component {
                                     )}</FramerateChanger>
                                 </MenuSection>
                                 <MenuSection>
-                                    <MenuItem onClick={this.props.onClickSettings}>
-                                        <FormattedMessage
-                                            defaultMessage="Gameplay Settings"
-                                            description="Menu bar item for gameplay settings"
-                                            id="pm.menuBar.moreSettings"
-                                        />
-                                    </MenuItem>
                                     <MenuItem onClick={this.props.onClickProfiler}>
                                         <FormattedMessage
                                             defaultMessage="Profiler"
@@ -690,16 +691,41 @@ class MenuBar extends React.Component {
                             </div>
                         )}
                         <div
-                            className={classNames(styles.menuBarItem, styles.hoverable)}
-                            onMouseUp={this.props.onClickSettings}
+                            className={classNames(styles.menuBarItem, styles.hoverable, {
+                                [styles.active]: this.props.settingsMenuOpen
+                            })}
+                            onMouseUp={this.props.onClickSettingsMenu}
                         >
                             <div>
                                 <FormattedMessage
                                     defaultMessage="Settings"
-                                    description="Text for gameplay settings menu item"
+                                    description="Text for the settings dropdown menu"
                                     id="pm.menuBar.gameplaySettings"
                                 />
                             </div>
+                            <MenuBarMenu
+                                className={classNames(styles.menuBarMenu)}
+                                open={this.props.settingsMenuOpen}
+                                place={this.props.isRtl ? 'left' : 'right'}
+                                onRequestClose={this.props.onRequestCloseSettings}
+                            >
+                                <MenuItem onClick={this.props.onClickSettings}>
+                                    <FormattedMessage
+                                        defaultMessage="Game settings"
+                                        description="Menu bar item for the project's gameplay settings"
+                                        id="pm.menuBar.moreSettings"
+                                    />
+                                </MenuItem>
+                                {this.props.onClickAppSettings && (
+                                    <MenuItem onClick={this.handleClickAppSettings}>
+                                        <FormattedMessage
+                                            defaultMessage="App settings"
+                                            description="Menu bar item for the editor's always-on settings"
+                                            id="pm.menuBar.appSettings"
+                                        />
+                                    </MenuItem>
+                                )}
+                            </MenuBarMenu>
                         </div>
                     </div>
                     <Divider className={classNames(styles.divider)} />
@@ -759,6 +785,7 @@ MenuBar.propTypes = {
     })),
     confirmReadyToReplaceProject: PropTypes.func,
     editMenuOpen: PropTypes.bool,
+    settingsMenuOpen: PropTypes.bool,
     enableCommunity: PropTypes.bool,
     fileMenuOpen: PropTypes.bool,
     handleSaveProject: PropTypes.func,
@@ -784,10 +811,12 @@ MenuBar.propTypes = {
     ]),
     onClickAccount: PropTypes.func,
     onClickAddonSettings: PropTypes.func,
+    onClickAppSettings: PropTypes.func,
     onClickTheme: PropTypes.func,
     onClickPackager: PropTypes.func,
     onClickRestorePoints: PropTypes.func,
     onClickEdit: PropTypes.func,
+    onClickSettingsMenu: PropTypes.func,
     onClickFile: PropTypes.func,
     onClickLanguage: PropTypes.func,
     onClickLogin: PropTypes.func,
@@ -809,6 +838,7 @@ MenuBar.propTypes = {
     onRequestCloseAbout: PropTypes.func,
     onRequestCloseAccount: PropTypes.func,
     onRequestCloseEdit: PropTypes.func,
+    onRequestCloseSettings: PropTypes.func,
     onRequestCloseFile: PropTypes.func,
     onRequestCloseLanguage: PropTypes.func,
     onRequestCloseLogin: PropTypes.func,
@@ -847,6 +877,7 @@ const mapStateToProps = (state, ownProps) => {
         compileErrors: state.scratchGui.tw.compileErrors,
         fileMenuOpen: fileMenuOpen(state),
         editMenuOpen: editMenuOpen(state),
+        settingsMenuOpen: settingsMenuOpen(state),
         isPlayerOnly: state.scratchGui.mode.isPlayerOnly,
         isRtl: state.locales.isRtl,
         isUpdating: getIsUpdating(loadingState),
@@ -876,6 +907,8 @@ const mapDispatchToProps = dispatch => ({
     onRequestCloseFile: () => dispatch(closeFileMenu()),
     onClickEdit: () => dispatch(openEditMenu()),
     onRequestCloseEdit: () => dispatch(closeEditMenu()),
+    onClickSettingsMenu: () => dispatch(openSettingsMenu()),
+    onRequestCloseSettings: () => dispatch(closeSettingsMenu()),
     onClickLanguage: () => dispatch(openLanguageMenu()),
     onRequestCloseLanguage: () => dispatch(closeLanguageMenu()),
     onClickLogin: () => dispatch(openLoginMenu()),
@@ -894,7 +927,7 @@ const mapDispatchToProps = dispatch => ({
     onClickRestorePoints: () => dispatch(openRestorePointModal()),
     onClickSettings: () => {
         dispatch(openSettingsModal());
-        dispatch(closeEditMenu());
+        dispatch(closeSettingsMenu());
     },
     onClickProfiler: () => {
         dispatch(openProfilerModal());

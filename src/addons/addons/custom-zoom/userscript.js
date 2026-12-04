@@ -20,7 +20,9 @@ export default async function ({ addon, console }) {
 
     Blockly.getMainWorkspace().options.zoomOptions.maxScale = addon.settings.get("maxZoom") / 100;
     Blockly.getMainWorkspace().options.zoomOptions.minScale = addon.settings.get("minZoom") / 100;
-    Blockly.getMainWorkspace().options.zoomOptions.startScale = addon.settings.get("startZoom") / 100;
+    // the setting is whole percents: its default 68 stands for the editor's own start zoom, 67.5 %
+    const startZoom = addon.settings.get("startZoom");
+    Blockly.getMainWorkspace().options.zoomOptions.startScale = startZoom === 68 ? 0.675 : startZoom / 100;
     Blockly.getMainWorkspace().options.zoomOptions.scaleSpeed = 1 + 0.2 * (addon.settings.get("zoomSpeed") / 100);
 
     const svgGroup = getZoomControls();

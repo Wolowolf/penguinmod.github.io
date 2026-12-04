@@ -172,6 +172,11 @@ class SettingsStore extends EventTargetShim {
         if (manifest.builtIn) {
             return true;
         }
+        if (manifest.appSetting) {
+            // App settings are always on; one choice of offSetting (if any) stands for "off".
+            const off = manifest.offSetting;
+            return !off || this.getAddonSetting(addonId, off.id) !== off.value;
+        }
         const storage = this.getAddonStorage(addonId);
         if (storage.hasOwnProperty('enabled')) {
             return storage.enabled;
@@ -207,8 +212,8 @@ class SettingsStore extends EventTargetShim {
     setAddonEnabled (addonId, enabled) {
         const storage = this.getAddonStorage(addonId);
         const manifest = this.getAddonManifest(addonId);
-        if (manifest.builtIn) {
-            // part of the editor: always on
+        if (manifest.builtIn || manifest.appSetting) {
+            // part of the editor, or an app setting (on unless its offSetting choice is picked)
             return;
         }
         const oldValue = this.getAddonEnabled(addonId);
@@ -221,6 +226,13 @@ class SettingsStore extends EventTargetShim {
             throw new Error('Enabled value is invalid.');
         }
         this.saveToLocalStorage();
+        this.dispatchEnabledChange(addonId, manifest, oldValue, enabled);
+    }
+
+    /**
+     * @private
+     */
+    dispatchEnabledChange (addonId, manifest, oldValue, enabled) {
         if (enabled !== oldValue) {
             // Dynamic enable is always supported.
             // Dynamic disable requires addon support.
@@ -276,6 +288,11 @@ class SettingsStore extends EventTargetShim {
             storage[settingId] = value;
         }
         this.saveToLocalStorage();
+        const off = manifest.offSetting;
+        if (off && off.id === settingId) {
+            // picking or leaving the off choice switches the addon
+            this.dispatchEnabledChange(addonId, manifest, oldValue !== off.value, value !== off.value);
+        }
         if (value !== oldValue) {
             this.dispatchEvent(new CustomEvent('setting-changed', {
                 detail: {
@@ -304,15 +321,6 @@ class SettingsStore extends EventTargetShim {
             return;
         }
         throw new Error(`Unknown preset: ${presetId}`);
-    }
-
-    resetAllAddons () {
-        for (const addon of Object.keys(addons)) {
-            this.resetAddon(addon, true);
-        }
-        // In case resetAddon missed some properties, do a hard reset on storage.
-        this.store = this.createEmptyStore();
-        this.saveToLocalStorage();
     }
 
     resetAddon (addonId, resetEverything) {
@@ -405,12 +413,15 @@ class SettingsStore extends EventTargetShim {
             }
             if (JSON.stringify(oldSettings) !== JSON.stringify(newSettings)) {
                 const manifest = this.getAddonManifest(addonId);
-                // Dynamic enable is always supported.
-                const dynamicEnable = !oldSettings.enabled && newSettings.enabled;
-                // Dynamic disable requires addon support.
-                const dynamicDisable = !!manifest.dynamicDisable && oldSettings.enabled && !newSettings.enabled;
+                // on/off as getAddonEnabled sees it (defaults, app settings and their off choice included)
+                const wasEnabled = this.getAddonEnabled(addonId);
                 // Clone to avoid pass-by-reference issues
                 this.store[addonId] = JSON.parse(JSON.stringify(newSettings));
+                const isEnabled = this.getAddonEnabled(addonId);
+                // Dynamic enable is always supported.
+                const dynamicEnable = !wasEnabled && isEnabled;
+                // Dynamic disable requires addon support.
+                const dynamicDisable = !!manifest.dynamicDisable && wasEnabled && !isEnabled;
                 this.dispatchEvent(new CustomEvent('addon-changed', {
                     detail: {
                         addonId,

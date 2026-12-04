@@ -1,8 +1,10 @@
 {
   "title": "Addon Settings",
+  "appTitle": "App Settings",
   "reset": "Reset",
   "resetAll": "Reset all",
   "confirmResetAll": "Are you sure you want to reset all addon settings to their default values?",
+  "confirmResetAllApp": "Are you sure you want to reset all app settings to their default values?",
   "dirty": "Reload tabs to apply settings.",
   "dirtyButton": "Reload now",
   "presets": "Presets",

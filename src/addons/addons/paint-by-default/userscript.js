@@ -101,10 +101,14 @@ export default async function ({ addon, console }) {
       if (!mainButton) {
         return;
       }
+      const { index } = getButtonToClick(mainButton);
+      // the library is what the button opens anyway
+      if (index === 3) {
+        return;
+      }
       e.stopPropagation();
       const moreButtonsElement = mainButton.parentElement.querySelector('[class*="action-menu_more-buttons_"]');
       const moreButtons = moreButtonsElement.children;
-      const { index } = getButtonToClick(mainButton);
       // better-img-uploads can add a button at the start, so search "from the end" for compatibility
       const buttonToClick = moreButtons[moreButtons.length - (4 - index)];
       const elementToClick = buttonToClick.querySelector("button");

@@ -62,10 +62,13 @@ if (process.env.ANNOUNCEMENT) {
     announcement.innerHTML = process.env.ANNOUNCEMENT;
 }
 
-const handleClickAddonSettings = () => {
+// the addon settings page; with ?app it shows the always-on addons as App Settings
+const openAddonSettingsPage = (query = '') => {
     const path = process.env.ROUTING_STYLE === 'wildcard' ? 'addons' : 'addons.html';
-    window.open(`${process.env.ROOT}${path}`);
+    window.open(`${process.env.ROOT}${path}${query}`);
 };
+const handleClickAddonSettings = () => openAddonSettingsPage();
+const handleClickAppSettings = () => openAddonSettingsPage('?app');
 
 const xmlEscape = function (unsafe) {
     return unsafe.replace(/[<>&'"]/g, c => {
@@ -328,6 +331,7 @@ class Interface extends React.Component {
                             canManageFiles
                             enableSeeInside
                             onClickAddonSettings={handleClickAddonSettings}
+                            onClickAppSettings={handleClickAppSettings}
                             onClickTheme={onClickTheme}
                         />
                     </div>
@@ -364,6 +368,7 @@ class Interface extends React.Component {
                     </div>}
                     <GUI
                         onClickAddonSettings={handleClickAddonSettings}
+                        onClickAppSettings={handleClickAppSettings}
                         onClickTheme={onClickTheme}
                         onUpdateProjectTitle={this.handleUpdateProjectTitle}
                         backpackVisible

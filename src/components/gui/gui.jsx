@@ -123,6 +123,7 @@ const GUIComponent = props => {
         onClickAccountNav,
         onCloseAccountNav,
         onClickAddonSettings,
+        onClickAppSettings,
         onClickNewWindow,
         onClickTheme,
         onClickPackager,
@@ -376,6 +377,7 @@ const GUIComponent = props => {
                         onClickAbout={onClickAbout}
                         onClickAccountNav={onClickAccountNav}
                         onClickAddonSettings={onClickAddonSettings}
+                        onClickAppSettings={onClickAppSettings}
                         onClickNewWindow={onClickNewWindow}
                         onClickTheme={onClickTheme}
                         onClickPackager={onClickPackager}
@@ -523,6 +525,7 @@ GUIComponent.propTypes = {
     onActivateTab: PropTypes.func,
     onClickAccountNav: PropTypes.func,
     onClickAddonSettings: PropTypes.func,
+    onClickAppSettings: PropTypes.func,
     onClickNewWindow: PropTypes.func,
     onClickTheme: PropTypes.func,
     onClickPackager: PropTypes.func,
