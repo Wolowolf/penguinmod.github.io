@@ -12,7 +12,7 @@ import {setHoveredSprite} from '../reducers/hovered-target';
 import DragConstants from '../lib/drag-constants';
 import DropAreaHOC from '../lib/drop-area-hoc.jsx';
 import ThrottledPropertyHOC from '../lib/throttled-property-hoc.jsx';
-import {emptyCostume} from '../lib/empty-assets';
+import {EMPTY_COSTUME_ASSET_ID, emptyCostume} from '../lib/empty-assets';
 import sharedMessages from '../lib/shared-messages';
 import {fetchCode} from '../lib/backpack-api';
 import {getEventXY} from '../lib/touch-utils';
@@ -210,7 +210,9 @@ class StageSelector extends React.Component {
                 onMouseEnter={this.handleMouseEnter}
                 onMouseLeave={this.handleMouseLeave}
                 onSurpriseBackdropClick={this.handleSurpriseBackdrop}
-                fitSizes={this.props.vm.pmGetBackdropFit()}
+                // section 369: no size for the shared blank backdrop
+                fitSizes={this.props.asset && this.props.asset.assetId === EMPTY_COSTUME_ASSET_ID ?
+                    null : this.props.vm.pmGetBackdropFit()}
                 onCycleFit={this.handleCycleFit}
                 onToggleFitWhole={this.handleToggleFitWhole}
                 onNextBackdrop={this.handleNextBackdrop}
