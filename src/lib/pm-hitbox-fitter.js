@@ -136,7 +136,7 @@ class HitboxFitter {
             worker.postMessage({id, job: {
                 mask: fit.job.mask, w: fit.job.w, h: fit.job.h, polygons: fit.job.polygons,
                 prices: LEVELS.filter((level, k) => k % workers.length === index).map(pmHitboxPrice),
-                rounds: ROUNDS, polish: true, seed: index + 1, costs: PM_HITBOX_COSTS
+                rounds: ROUNDS, polish: true, tidy: true, seed: index + 1, costs: PM_HITBOX_COSTS
             }});
         }));
         Promise.all(jobs).then(results => {
