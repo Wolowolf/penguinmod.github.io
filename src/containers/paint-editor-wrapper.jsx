@@ -8,6 +8,7 @@ import ErrorBoundaryHOC from '../lib/error-boundary-hoc.jsx';
 import {openFontsModal} from '../reducers/modals';
 
 import {connect} from 'react-redux';
+import {pmHitboxScore} from 'scratch-render/src/pm-hitbox-fit.js';
 
 class PaintEditorWrapper extends React.Component {
     constructor (props) {
@@ -112,6 +113,7 @@ class PaintEditorWrapper extends React.Component {
                 onGetHitboxes={vm.editingTarget && vm.editingTarget.isStage ? null : this.handleGetHitboxes}
                 onUpdateHitboxes={this.handleUpdateHitboxes}
                 onTraceHitbox={this.handleTraceHitbox}
+                hitboxScore={pmHitboxScore}
                 hitboxFitVersion={this.state.hitboxFitVersion}
                 fontInlineFn={inlineSvgFonts}
                 theme={this.props.isDark ? 'dark' : 'light'}

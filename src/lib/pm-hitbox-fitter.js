@@ -5,7 +5,7 @@
 // kept for this session (so the paint editor's level slider switches at once), and the costume's level takes its set,
 // saved in the costume (vm.pmSetCostumeAutoFit), which touching then uses in the editor and in games. The open
 // costume of the paint editor's hitbox mode goes first.
-import {pmFitHitboxWorkerSource, pmHitboxPrice, pmParetoHitbox, pmPickHitbox} from 'scratch-render/src/pm-hitbox-fit.js';
+import {PM_HITBOX_COSTS, pmFitHitboxWorkerSource, pmHitboxPrice, pmParetoHitbox, pmPickHitbox} from 'scratch-render/src/pm-hitbox-fit.js';
 import {DEFAULT_LEVEL} from 'scratch-render/src/pm-hitbox-trace.js';
 
 const LEVELS = [];
@@ -136,7 +136,7 @@ class HitboxFitter {
             worker.postMessage({id, job: {
                 mask: fit.job.mask, w: fit.job.w, h: fit.job.h, polygons: fit.job.polygons,
                 prices: LEVELS.filter((level, k) => k % workers.length === index).map(pmHitboxPrice),
-                rounds: ROUNDS, polish: true, seed: index + 1
+                rounds: ROUNDS, polish: true, seed: index + 1, costs: PM_HITBOX_COSTS
             }});
         }));
         Promise.all(jobs).then(results => {
