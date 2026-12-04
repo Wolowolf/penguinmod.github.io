@@ -15,7 +15,10 @@ class PaintEditorWrapper extends React.Component {
         bindAll(this, [
             'handleUpdateImage',
             'handleUpdateName',
-            'handleUpdateFonts'
+            'handleUpdateFonts',
+            'handleGetHitboxes',
+            'handleUpdateHitboxes',
+            'handleGetAutoHitbox'
         ]);
         this.state = {
             fonts: this.props.vm.runtime.fontManager.getFonts()
@@ -59,6 +62,30 @@ class PaintEditorWrapper extends React.Component {
                 2 /* bitmapResolution */);
         }
     }
+    // Desktop fork (hitbox editor mode): the open costume's hitboxes (section 373's `costume.hitboxes`)
+    handleGetHitboxes () {
+        const target = this.props.vm.editingTarget;
+        const costume = target && target.getCostumes()[this.props.selectedCostumeIndex];
+        return costume ? costume.hitboxes : null;
+    }
+    handleUpdateHitboxes (shapes) {
+        this.props.vm.setCostumeHitboxes(this.props.selectedCostumeIndex, shapes);
+    }
+    // The automatic hitbox (the costume's outline the renderer works out for touching) in hitbox units: stage units
+    // at 100 % size around the rotation centre, y up. Empty while the sprite is hidden (no outline is worked out).
+    handleGetAutoHitbox () {
+        const vm = this.props.vm;
+        const renderer = vm.renderer;
+        const target = vm.editingTarget;
+        if (!renderer || !target || typeof target.drawableID !== 'number') return [];
+        const drawable = renderer._allDrawables[target.drawableID];
+        if (!drawable || !drawable.skin) return [];
+        const hull = renderer._getConvexHullPointsForDrawable(target.drawableID) || [];
+        const center = drawable.skin.rotationCenter;
+        const out = [];
+        for (const point of hull) out.push(point[0] + 0.5 - center[0], center[1] - point[1] - 0.5);
+        return out;
+    }
     render () {
         if (!this.props.imageId) return null;
         const {
@@ -73,6 +100,9 @@ class PaintEditorWrapper extends React.Component {
                 image={vm.getCostume(selectedCostumeIndex)}
                 onUpdateImage={this.handleUpdateImage}
                 onUpdateName={this.handleUpdateName}
+                onGetHitboxes={vm.editingTarget && vm.editingTarget.isStage ? null : this.handleGetHitboxes}
+                onUpdateHitboxes={this.handleUpdateHitboxes}
+                onGetAutoHitbox={this.handleGetAutoHitbox}
                 fontInlineFn={inlineSvgFonts}
                 theme={this.props.isDark ? 'dark' : 'light'}
                 customFonts={this.state.fonts}
