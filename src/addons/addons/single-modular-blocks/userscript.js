@@ -30,8 +30,6 @@ export default async function ({ addon }) {
   const vm = addon.tab.traps.vm;
   addon.tab.redux.initialize();
 
-  const active = () => !addon.self.disabled && addon.settings.get("mode") !== "both";
-
   // Block types to hide now: the other set. Extension blocks declare `modular` (with `lock` for a single).
   const hiddenTypes = () => {
     const single = addon.settings.get("mode") === "single";
@@ -69,7 +67,7 @@ export default async function ({ addon }) {
 
   const originalUpdateToolbox = Blockly.WorkspaceSvg.prototype.updateToolbox;
   Blockly.WorkspaceSvg.prototype.updateToolbox = function (tree) {
-    if (!active() || this.isFlyout || !tree) return originalUpdateToolbox.call(this, tree);
+    if (this.isFlyout || !tree) return originalUpdateToolbox.call(this, tree);
     return originalUpdateToolbox.call(this, filterTree(tree));
   };
 
@@ -98,7 +96,5 @@ export default async function ({ addon }) {
     }
   });
   addon.settings.addEventListener("change", refresh);
-  addon.self.addEventListener("disabled", refresh);
-  addon.self.addEventListener("reenabled", refresh);
   refresh();
 }

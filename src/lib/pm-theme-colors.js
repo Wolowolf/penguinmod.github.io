@@ -19,13 +19,13 @@ import startContrastGuard from './pm-contrast-guard.js';
 //   ink       (text)       everything you read: text and icons (quiet and disabled strengths follow it)
 //   accent                 state and emphasis only: selected, on, focus, links, the main action
 const THEME_COLORS = [
-    {id: 'background', variable: '--ui-primary', name: 'Frame (menu bar, tab row, stage header, title bars)', light: '#d9e3f0', dark: '#101012'},
-    {id: 'panel', variable: '--ui-secondary', name: 'Panels (block palette, lists, toolbars, dialogs, menus)', light: '#edf2f8', dark: '#1d1d20'},
-    {id: 'workspace', variable: '--ui-workspace', name: 'Workspace (code area, canvas, text fields)', light: '#fbfcfe', dark: '#151517'},
-    {id: 'surface', variable: '--ui-surface', name: 'Controls (buttons, tabs, tiles, checkboxes)', light: '#ffffff', dark: '#2b2b2f'},
-    {id: 'edge', variable: '--ui-edge', name: 'Lines (borders, separators, grid, scrollbars)', light: '#c3ccd8', dark: '#3f3f45'},
-    {id: 'text', variable: '--text-primary', name: 'Ink (text and icons)', light: '#3f4860', dark: '#ececf0'},
-    {id: 'accent', variable: '--ui-accent', name: 'Accent (selected, switched on, focus, links, main action)', light: '#0096d6', dark: '#1fb6f5'}
+    {id: 'background', variable: '--ui-primary', name: 'Frame', light: '#d9e3f0', dark: '#101012'},
+    {id: 'panel', variable: '--ui-secondary', name: 'Panels', light: '#edf2f8', dark: '#1d1d20'},
+    {id: 'workspace', variable: '--ui-workspace', name: 'Workspace', light: '#fbfcfe', dark: '#151517'},
+    {id: 'surface', variable: '--ui-surface', name: 'Controls', light: '#ffffff', dark: '#2b2b2f'},
+    {id: 'edge', variable: '--ui-edge', name: 'Lines', light: '#c3ccd8', dark: '#3f3f45'},
+    {id: 'text', variable: '--text-primary', name: 'Ink', light: '#3f4860', dark: '#ececf0'},
+    {id: 'accent', variable: '--ui-accent', name: 'Accent', light: '#0096d6', dark: '#1fb6f5'}
 ];
 
 // colours worked out from the ones above in CSS (not chosen in the addon)
@@ -311,14 +311,18 @@ const customCSS = (lightValues, darkValues) => {
         block(CUSTOM_DARK_SELECTOR, theme(darkValues, 'dark'));
 };
 
-// the CSS for the "Theme colors" addon's settings; get(settingId) reads one
-// (settings "light" / "dark" switch a theme on, "light-<id>" / "dark-<id>" are its colours)
+// the CSS for the "Theme colors" addon's settings ("light-<id>" / "dark-<id>"); get(settingId) reads
+// one. A theme whose colours are all the defaults gets no CSS of its own.
 const themeColorsCSS = get => {
     const values = mode => {
-        if (get(mode) !== true) return null;
         const result = {};
-        for (const color of THEME_COLORS) result[color.id] = get(`${mode}-${color.id}`);
-        return result;
+        let changed = false;
+        for (const color of THEME_COLORS) {
+            const value = get(`${mode}-${color.id}`);
+            result[color.id] = value;
+            if (isColor(value) && value.slice(0, 7).toLowerCase() !== color[mode]) changed = true;
+        }
+        return changed ? result : null;
     };
     return customCSS(values('light'), values('dark'));
 };

@@ -53,7 +53,6 @@ import _editor_comment_previews from "../addons/editor-comment-previews/_manifes
 import _number_pad from "../addons/number-pad/_manifest_entry.js";
 import _script_snap from "../addons/script-snap/_manifest_entry.js";
 import _tw_straighten_comments from "../addons/tw-straighten-comments/_manifest_entry.js";
-import _editor_animations from "../addons/editor-animations/_manifest_entry.js";
 import _reorder_custom_inputs from "../addons/reorder-custom-inputs/_manifest_entry.js";
 import _paint_reshape_tweaks from "../addons/paint-reshape-tweaks/_manifest_entry.js";
 import _editor_tweaks from "../addons/editor-tweaks/_manifest_entry.js";
@@ -114,7 +113,6 @@ export default {
   "number-pad": _number_pad,
   "script-snap": _script_snap,
   "tw-straighten-comments": _tw_straighten_comments,
-  "editor-animations": _editor_animations,
   "reorder-custom-inputs": _reorder_custom_inputs,
   "paint-reshape-tweaks": _paint_reshape_tweaks,
   "editor-tweaks": _editor_tweaks,

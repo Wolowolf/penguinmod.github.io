@@ -302,9 +302,7 @@ const manifest = {
       ]
     }
   ],
-  "tags": [
-    "theme"
-  ],
+  "tags": [],
   "enabledByDefault": false,
   "presets": [
     {

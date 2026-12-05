@@ -20,9 +20,7 @@ const manifest = {
       "url": "userscript.css"
     }
   ],
-  "tags": [
-    "theme"
-  ],
+  "tags": [],
   "enabledByDefault": false
 };
 export default manifest;

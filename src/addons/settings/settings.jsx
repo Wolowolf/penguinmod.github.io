@@ -62,8 +62,8 @@ document.body.setAttribute('theme', theme);
 const themeColorsStylesheet = document.createElement('style');
 document.head.appendChild(themeColorsStylesheet);
 const applyPageThemeColors = () => {
-    applyThemeColors(themeColorsStylesheet, SettingsStore.getAddonEnabled('theme-colors') ?
-        themeColorsCSS(id => SettingsStore.getAddonSetting('theme-colors', id)) : '');
+    applyThemeColors(themeColorsStylesheet,
+        themeColorsCSS(id => SettingsStore.getAddonSetting('theme-colors', id)));
 };
 applyPageThemeColors();
 SettingsStore.addEventListener('setting-changed', applyPageThemeColors);
@@ -122,7 +122,6 @@ const addonOrder = [
     'theme-colors',
     'editor-tweaks',
     'pm-app-font',
-    'editor-animations',
     'editor-sounds',
     // Stage and running the project
     'mute-project',
@@ -206,16 +205,6 @@ Select.propTypes = {
 
 const Tags = ({ manifest }) => (
     <span className={styles.tagContainer}>
-        {manifest.tags.includes('theme') && (
-            <span className={classNames(styles.tag, styles.tagTheme)}>
-                {settingsTranslations.tagTheme}
-            </span>
-        )}
-        {manifest.tags.includes('beta') && (
-            <span className={classNames(styles.tag, styles.tagBeta)}>
-                {settingsTranslations.tagBeta}
-            </span>
-        )}
         {manifest.tags.includes('danger') && (
             <span className={classNames(styles.tag, styles.tagDanger)}>
                 {settingsTranslations.tagDanger}
@@ -353,6 +342,8 @@ const Setting = ({
         </label>
     );
     return (
+        <React.Fragment>
+        {setting.heading && <div className={styles.settingHeading}>{setting.heading}</div>}
         <div
             className={styles.setting}
         >
@@ -418,6 +409,7 @@ const Setting = ({
                 </React.Fragment>
             )}
         </div>
+        </React.Fragment>
     );
 };
 Setting.propTypes = {
@@ -426,6 +418,7 @@ Setting.propTypes = {
         type: PropTypes.string,
         id: PropTypes.string,
         name: PropTypes.string,
+        heading: PropTypes.string,
         min: PropTypes.number,
         max: PropTypes.number,
         default: PropTypes.oneOfType([PropTypes.string, PropTypes.number, PropTypes.bool]),
@@ -642,6 +635,7 @@ const addonToSearchItem = ({ id, manifest }) => {
     if (manifest.settings) {
         for (const setting of manifest.settings) {
             addText(0.25, setting.name);
+            addText(0.25, setting.heading);
             addText(0.25, addonTranslations[`${id}/@settings-name-${setting.id}`]);
         }
     }

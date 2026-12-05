@@ -5,8 +5,6 @@ export default async function ({ addon, console }) {
     const BlockSvg = BlocklyInstance.BlockSvg;
     var vm = addon.tab.traps.vm;
 
-    const ogFieldImageInit = BlocklyInstance.FieldImage.prototype.init;
-
     const { GRID_UNIT } = BlockSvg;
 
     function path2SegmentList(path) {
@@ -81,16 +79,8 @@ export default async function ({ addon, console }) {
       }
     }
 
-    function applyChanges(
-      paddingSize = addon.settings.get("paddingSize"),
-      notchSize = addon.settings.get("notchSize"),
-      iconSize = addon.settings.get("iconSize"),
-      // corners are always square: 0 = no corner at all (addon on), 1 = the editor's own layout (addon off)
-      cornerSize = 0
-    ) {
-      let multiplier = paddingSize / 100;
-      notchSize = notchSize / 100;
-      iconSize = iconSize / 100;
+    function applyChanges() {
+      const multiplier = addon.settings.get("paddingSize") / 100;
 
       BlockSvg.SEP_SPACE_Y = 2 * GRID_UNIT * multiplier;
       BlockSvg.MIN_BLOCK_X = 16 * GRID_UNIT * multiplier;
@@ -103,18 +93,18 @@ export default async function ({ addon, console }) {
       BlockSvg.MIN_BLOCK_Y_REPORTER = 10 * GRID_UNIT * multiplier;
       BlockSvg.MIN_STATEMENT_INPUT_HEIGHT = 6 * GRID_UNIT * multiplier;
       BlockSvg.NOTCH_WIDTH = 8 * GRID_UNIT * multiplier;
-      BlockSvg.NOTCH_HEIGHT = 2 * GRID_UNIT * multiplier * notchSize;
+      BlockSvg.NOTCH_HEIGHT = 2 * GRID_UNIT * multiplier;
       BlockSvg.NOTCH_START_PADDING = 3 * GRID_UNIT; //* multiplier
-      BlockSvg.ICON_SEPARATOR_HEIGHT = 10 * GRID_UNIT * multiplier * iconSize;
+      BlockSvg.ICON_SEPARATOR_HEIGHT = 10 * GRID_UNIT * multiplier;
 
-      // Square corners with no corner commands (the "disabled" handler draws the editor's own)
-      const r = (BlockSvg.CORNER_RADIUS = GRID_UNIT * cornerSize);
+      // Square corners with no corner commands
+      const r = (BlockSvg.CORNER_RADIUS = 0);
 
       // Triangle notches, as wide and deep as the curved ones they replaced. A block's tab (drawn leftwards
       // from NOTCH_WIDTH + NOTCH_START_PADDING + r) and a C mouth's notch line up exactly with the top notch
       // of the block below (NOTCH_START_PADDING from its left edge).
-      const notchHalf = (16 + 8 * multiplier * notchSize + 24 * (multiplier - 0.5)) / 2;
-      const notchDepth = 4 * notchSize + 4 * multiplier * notchSize;
+      const notchHalf = (16 + 8 * multiplier + 24 * (multiplier - 0.5)) / 2;
+      const notchDepth = 4 + 4 * multiplier;
       BlockSvg.NOTCH_PATH_LEFT = `l ${notchHalf} ${notchDepth} l ${notchHalf} ${-notchDepth} `;
       BlockSvg.NOTCH_PATH_RIGHT =
         `h ${2 * notchHalf - BlockSvg.NOTCH_WIDTH - r} ` +
@@ -127,8 +117,8 @@ export default async function ({ addon, console }) {
           notch.ogRight = notch.right;
         }
         const scaleX = (2 * notchHalf) / pathWidth(notch.ogLeft);
-        notch.left = scalePathXY(notch.ogLeft, scaleX, notchSize);
-        notch.right = `h ${2 * notchHalf - BlockSvg.NOTCH_WIDTH - r} ` + scalePathXY(notch.ogRight, scaleX, notchSize);
+        notch.left = scalePathXY(notch.ogLeft, scaleX, 1);
+        notch.right = `h ${2 * notchHalf - BlockSvg.NOTCH_WIDTH - r} ` + scalePathXY(notch.ogRight, scaleX, 1);
       });
 
       BlockSvg.INPUT_SHAPE_HEXAGONAL_WIDTH = 12 * GRID_UNIT * multiplier;
@@ -212,13 +202,6 @@ export default async function ({ addon, console }) {
       // C mouth wall to its notch: the same as a block's left edge to its top notch
       BlockSvg.STATEMENT_INPUT_INNER_SPACE = BlockSvg.NOTCH_START_PADDING - r;
 
-      BlocklyInstance.FieldImage.prototype.init = function (...args) {
-        this.width_ *= iconSize;
-        this.height_ *= iconSize;
-        this.size_.width *= iconSize;
-        this.size_.height *= iconSize;
-        ogFieldImageInit.call(this, ...args);
-      }
     }
 
     function squareSlotPath() {
@@ -226,28 +209,12 @@ export default async function ({ addon, console }) {
       return `m 0,0 h ${w} v ${h} h ${-w} z`;
     }
 
-    function applyAndUpdate(...args) {
-      applyChanges(...args);
+    function applyAndUpdate() {
+      applyChanges();
       updateAllBlocks();
     }
 
-    addon.settings.addEventListener("change", () => applyAndUpdate());
-
-    addon.self.addEventListener("disabled", () => {
-      // The editor's own look: Scratch 3.0 sizes with square corners
-      applyChanges(100, 100, 100, 1);
-      const r = BlockSvg.CORNER_RADIUS, d = BlockSvg.DEFINE_HAT_CORNER_RADIUS;
-      BlockSvg.TOP_LEFT_CORNER = "V 0 H " + r;
-      BlockSvg.TOP_RIGHT_CORNER = `h ${r} v ${r}`;
-      BlockSvg.BOTTOM_RIGHT_CORNER = ` v ${r} h -${r}`;
-      BlockSvg.BOTTOM_LEFT_CORNER = `h -${r} v -${r}`;
-      BlockSvg.INNER_TOP_LEFT_CORNER = ` h -${r} v ${r}`;
-      BlockSvg.INNER_BOTTOM_LEFT_CORNER = `v ${r} h ${r}`;
-      BlockSvg.TOP_RIGHT_CORNER_DEFINE_HAT = `h ${d} v ${d}`;
-      updateAllBlocks();
-    });
-
-    addon.self.addEventListener("reenabled", () => applyAndUpdate());
+    addon.settings.addEventListener("change", applyAndUpdate);
 
     applyAndUpdate();
   })(window.Blockly);

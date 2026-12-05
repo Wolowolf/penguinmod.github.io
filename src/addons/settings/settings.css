@@ -320,20 +320,12 @@ a:active, a:focus {
 .tag + .tag {
     margin-left: 0.25rem;
 }
-.tag-theme {
-    color: black;
-    background-color: #9ad4cf;
-}
-.tag-beta {
-    color: white;
-    background-color: #d84a12;
-}
 .tag-danger {
     color: white;
     background: #d81212;
 }
 @media (max-width: 550px) {
-    .tag:not(.tag-beta) {
+    .tag {
         display: none;
     }
 }
@@ -349,6 +341,13 @@ a:active, a:focus {
     flex-direction: row;
     flex-wrap: wrap;
     gap: 0.25rem 1.5rem;
+}
+
+/* starts a new line of settings; ink */
+.setting-heading {
+    flex-basis: 100%;
+    font-weight: bold;
+    color: var(--text-primary);
 }
 
 .setting {
@@ -477,13 +476,17 @@ a:active, a:focus {
 
 .select {
     display: flex;
+    flex-wrap: wrap;
+    /* neighbouring and wrapped options share one border */
+    padding: var(--line) 0 0 var(--line);
 }
 .select-option {
     cursor: pointer;
     box-sizing: border-box;
     height: var(--control);
     padding: 0 0.5rem;
-    margin: 0;
+    margin: calc(var(--line) * -1) 0 0 calc(var(--line) * -1);
+    white-space: nowrap;
     font-family: inherit;
     font-size: 12px;
     background: var(--ui-surface);
@@ -498,9 +501,6 @@ a:active, a:focus {
     --ui-tertiary: var(--hover-on-surface);
     --ui-selected: var(--selected-on-surface);
     --paint-text-primary: var(--text-on-surface);
-}
-.select-option + .select-option {
-    margin-left: calc(var(--line) * -1);
 }
 .select-option:hover {
     background: var(--ui-edge);

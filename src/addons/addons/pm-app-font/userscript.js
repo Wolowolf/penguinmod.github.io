@@ -1,5 +1,5 @@
 // Section 117: the font of the whole editor. The editor's CSS reads --pm-font (all text),
-// --pm-font-blocks (block text) and --pm-font-mono (monospace text); without this addon they
+// --pm-font-blocks (block text) and --pm-font-mono (monospace text); with the default settings they
 // fall back to Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono.
 import nextUrl from "../../../lib/tw-scratch-render-fonts/AtkinsonHyperlegibleNext.ttf";
 import nextItalicUrl from "../../../lib/tw-scratch-render-fonts/AtkinsonHyperlegibleNext-Italic.ttf";

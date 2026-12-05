@@ -10,30 +10,12 @@ const manifest = {
       "name": "pufferfish101007"
     }
   ],
-  "dynamicDisable": true,
   "userscripts": [
     {
       "url": "userscript.js"
     }
   ],
   "settings": [
-    {
-      "dynamic": true,
-      "id": "newSprites",
-      "name": "Position of new sprites",
-      "type": "select",
-      "default": "editor",
-      "potentialValues": [
-        {
-          "id": "editor",
-          "name": "Editor default"
-        },
-        {
-          "id": "custom",
-          "name": "Send to specified x/y values"
-        }
-      ]
-    },
     {
       "dynamic": true,
       "id": "x",
@@ -81,7 +63,6 @@ const manifest = {
       ]
     }
   ],
-  "tags": [],
-  "enabledByDefault": false
+  "tags": []
 };
 export default manifest;

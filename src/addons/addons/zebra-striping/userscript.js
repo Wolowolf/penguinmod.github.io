@@ -12,7 +12,7 @@ export default async function ({ addon, msg, console }) {
   const readSettings = () => {
     const shadeSetting = addon.settings.get("shade");
     const sign = shadeSetting === "darker" ? -1 : shadeSetting === "none" ? 0 : 1;
-    percent = (sign * Math.min(100, Math.max(0, Number(addon.settings.get("intensity")) || 0))) / 100;
+    percent = (sign * Math.min(50, Math.max(5, Number(addon.settings.get("intensity")) || 0))) / 100;
     cache = new Map();
   };
   readSettings();

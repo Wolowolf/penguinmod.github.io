@@ -8,12 +8,12 @@ export default async function ({ addon }) {
     if (typeof input === "object") [spriteObj, stringify] = [input, false];
     else spriteObj = JSON.parse(input);
     const isEmpty = spriteObj.costumes?.[0]?.baseLayerMD5 === "cd21514d0531fdffb22204e0ec5ed84a.svg";
-    if (!addon.self.disabled && addon.settings.get("newSprites") === "custom" && (isEmpty || !spriteObj.tags || !addon.settings.get("library"))) {
-      if (spriteObj.scratchX) {
+    if (isEmpty || !spriteObj.tags || !addon.settings.get("library")) {
+      if (spriteObj.scratchX !== undefined) {
         spriteObj.scratchX = addon.settings.get("x");
         spriteObj.scratchY = addon.settings.get("y");
       }
-      if (spriteObj.x) {
+      if (spriteObj.x !== undefined) {
         spriteObj.x = addon.settings.get("x");
         spriteObj.y = addon.settings.get("y");
       }
@@ -26,14 +26,12 @@ export default async function ({ addon }) {
     const oldDuplicate = targetPrototype.duplicate;
     targetPrototype.duplicate = function () {
       return oldDuplicate.call(this).then((newSprite) => {
-        if (!addon.self.disabled) {
-          switch (addon.settings.get("duplicate")) {
-            case "custom":
-              newSprite.setXY(addon.settings.get("x"), addon.settings.get("y"));
-              break;
-            case "keep":
-              newSprite.setXY(this.x, this.y);
-          }
+        switch (addon.settings.get("duplicate")) {
+          case "custom":
+            newSprite.setXY(addon.settings.get("x"), addon.settings.get("y"));
+            break;
+          case "keep":
+            newSprite.setXY(this.x, this.y);
         }
         return newSprite;
       });

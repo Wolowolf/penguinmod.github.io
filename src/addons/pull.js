@@ -165,8 +165,6 @@ const rewriteAssetImports = contents => {
 const normalizeManifest = (id, manifest) => {
     const KEEP_TAGS = [
         'recommended',
-        'theme',
-        'beta',
         'danger'
     ];
     manifest.tags = manifest.tags.filter(i => KEEP_TAGS.includes(i));

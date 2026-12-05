@@ -3,9 +3,7 @@ const manifest = {
   "editorOnly": true,
   "name": "HD image uploads",
   "description": "Adds an HD upload button above Upload Costume that turns bitmap images into vector images so they keep their quality. Not for images you want to edit afterwards.",
-  "tags": [
-    "beta"
-  ],
+  "tags": [],
   "credits": [
     {
       "name": "ErrorGamer2000"

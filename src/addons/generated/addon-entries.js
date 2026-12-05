@@ -54,7 +54,6 @@ export default {
   "number-pad": () => import(/* webpackChunkName: "addon-entry-number-pad" */ "../addons/number-pad/_runtime_entry.js"),
   "script-snap": () => import(/* webpackChunkName: "addon-entry-script-snap" */ "../addons/script-snap/_runtime_entry.js"),
   "tw-straighten-comments": () => import(/* webpackChunkName: "addon-entry-tw-straighten-comments" */ "../addons/tw-straighten-comments/_runtime_entry.js"),
-  "editor-animations": () => import(/* webpackChunkName: "addon-default-entry" */ "../addons/editor-animations/_runtime_entry.js"),
   "reorder-custom-inputs": () => import(/* webpackChunkName: "addon-default-entry" */ "../addons/reorder-custom-inputs/_runtime_entry.js"),
   "paint-reshape-tweaks": () => import(/* webpackChunkName: "addon-default-entry" */ "../addons/paint-reshape-tweaks/_runtime_entry.js"),
   "editor-tweaks": () => import(/* webpackChunkName: "addon-default-entry" */ "../addons/editor-tweaks/_runtime_entry.js"),

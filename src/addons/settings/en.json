@@ -9,8 +9,6 @@
   "dirtyButton": "Reload now",
   "presets": "Presets",
   "tagDanger": "Dangerous",
-  "tagTheme": "Theme",
-  "tagBeta": "Beta",
   "groupNew": "New ({number})",
   "search": "Search",
   "noResults": "No results.",

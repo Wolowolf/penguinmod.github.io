@@ -27,16 +27,6 @@ const migrateSettings = settings => {
         return settings;
     }
 
-    // Migrate 2 -> 3
-    // The default value of hide-flyout's toggle setting changed from "hover" to "cathover"
-    // We want to keep the old default value for existing users.
-    if (oldVersion < 3) {
-        const hideFlyout = settings['hide-flyout'];
-        if (hideFlyout && hideFlyout.enabled && typeof hideFlyout.toggled === 'undefined') {
-            hideFlyout.toggle = 'hover';
-        }
-    }
-
     // Migrate 3 -> 4
     // editor-devtools was broken up into find-bar and middle-click-popup.
     // If someone disabled editor-devtools, we want to keep middle-click-popup disabled.

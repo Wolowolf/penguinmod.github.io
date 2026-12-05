@@ -17,7 +17,6 @@
         "resetAll": "Restableix",
         "search": "Cerca",
         "tagDanger": "Perillos",
-        "tagTheme": "Tema",
         "title": "Configuració del addon"
     },
     "cs": {
@@ -35,7 +34,6 @@
         "resetAll": "Obnovit vše",
         "search": "Hledat",
         "tagDanger": "Nebezpečné",
-        "tagTheme": "Téma",
         "title": "Nastavení doplňků"
     },
     "de": {
@@ -53,7 +51,6 @@
         "resetAll": "Alle zurücksetzen",
         "search": "Suchen",
         "tagDanger": "Gefährlich",
-        "tagTheme": "Design",
         "title": "Addon-Einstellungen"
     },
     "es": {
@@ -70,7 +67,6 @@
         "resetAll": "Reiniciar todos",
         "search": "Buscar",
         "tagDanger": "Peligroso",
-        "tagTheme": "Tema",
         "title": "Ajustes de Addons"
     },
     "fi": {
@@ -86,9 +82,7 @@
         "reset": "Resetoi",
         "resetAll": "Resetoi Kaikki",
         "search": "Etsi",
-        "tagBeta": "Beta Ominaisuus",
         "tagDanger": "Vaarallinen",
-        "tagTheme": "Teema",
         "title": "Lisäosien Asetukset"
     },
     "fr": {
@@ -104,9 +98,7 @@
         "reset": "Réinitialiser",
         "resetAll": "Tout réinitialiser",
         "search": "Rechercher",
-        "tagBeta": "Bêta",
         "tagDanger": "Dangereux",
-        "tagTheme": "Thème",
         "title": "Paramètres des addons"
     },
     "ga": {
@@ -114,8 +106,7 @@
     },
     "he": {
         "reset": "אִתחוּל",
-        "resetAll": "לאפס הכל",
-        "tagBeta": "בטא"
+        "resetAll": "לאפס הכל"
     },
     "hu": {
         "reset": "Visszaállítás"
@@ -141,7 +132,6 @@
         "resetAll": "Resetta tutto",
         "search": "Cerca",
         "tagDanger": "Pericoloso",
-        "tagTheme": "Tema",
         "title": "Impostazioni Addon"
     },
     "ja": {
@@ -158,9 +148,7 @@
         "reset": "リセット",
         "resetAll": "全てリセットする",
         "search": "検索",
-        "tagBeta": "ベータ版",
         "tagDanger": "危険",
-        "tagTheme": "テーマ",
         "title": "アドオン設定"
     },
     "ja-hira": {
@@ -176,9 +164,7 @@
         "reset": "リセット",
         "resetAll": "すべてリセットする",
         "search": "けんさく",
-        "tagBeta": "ベータばん",
         "tagDanger": "きけん",
-        "tagTheme": "テーマ",
         "title": "アドオンせってい"
     },
     "ko": {
@@ -195,9 +181,7 @@
         "reset": "초기화",
         "resetAll": "모두 초기화",
         "search": "검색",
-        "tagBeta": "베타",
         "tagDanger": "위험한 기능",
-        "tagTheme": "테마",
         "title": "애드온 설정"
     },
     "lt": {
@@ -215,7 +199,6 @@
         "resetAll": "nustatyti viską iš naujo",
         "search": "Ieškoti",
         "tagDanger": "Pavojingas",
-        "tagTheme": "Fonas",
         "title": "Įskiepių nustatymai"
     },
     "nl": {
@@ -232,9 +215,7 @@
         "reset": "Resetten",
         "resetAll": "Alles resetten",
         "search": "Zoeken",
-        "tagBeta": "Bèta",
         "tagDanger": "Gevaarlijk",
-        "tagTheme": "Thema",
         "title": "Addonsinstellingen"
     },
     "pl": {
@@ -252,7 +233,6 @@
         "resetAll": "Resetuj wszystko",
         "search": "Szukaj",
         "tagDanger": "Niebezpieczne",
-        "tagTheme": "Motyw",
         "title": "Ustawienia Dodatków"
     },
     "pt": {
@@ -269,7 +249,6 @@
         "resetAll": "Redefinir todos",
         "search": "Buscar",
         "tagDanger": "Perigoso",
-        "tagTheme": "Tema",
         "title": "Configurações de Addon"
     },
     "pt-br": {
@@ -287,7 +266,6 @@
         "resetAll": "Redefinir todos",
         "search": "Buscar",
         "tagDanger": "Perigoso",
-        "tagTheme": "Tema",
         "title": "Configurações de Addon"
     },
     "ro": {
@@ -301,7 +279,6 @@
         "reset": "Resetează",
         "resetAll": "Resetează toate",
         "search": "Caută",
-        "tagBeta": "Beta",
         "title": "Setările Addon-urilor"
     },
     "ru": {
@@ -318,9 +295,7 @@
         "reset": "Сбросить",
         "resetAll": "Сбросить всё",
         "search": "Поиск",
-        "tagBeta": "Бета",
         "tagDanger": "Опасное",
-        "tagTheme": "Тема",
         "title": "Настройки аддонов"
     },
     "sl": {
@@ -338,7 +313,6 @@
         "resetAll": "Ponastavi vse",
         "search": "Iskanje",
         "tagDanger": "Nevarno",
-        "tagTheme": "Tema",
         "title": "Nastavitve dodatkov"
     },
     "sr": {
@@ -354,9 +328,7 @@
         "reset": "Ресетуј",
         "resetAll": "Ресетуј све",
         "search": "Претражи",
-        "tagBeta": "Бета",
         "tagDanger": "Опасно",
-        "tagTheme": "Тема",
         "title": "Подешавања додатака"
     },
     "sv": {
@@ -374,7 +346,6 @@
         "resetAll": "Starta om allt",
         "search": "Sök",
         "tagDanger": "Farliga",
-        "tagTheme": "Tema",
         "title": "Tilläggsinställningar"
     },
     "th": {
@@ -388,8 +359,6 @@
         "reset": "รีเซ็ต",
         "resetAll": "รีเซ็ตทั้งหมด",
         "search": "ค้นหา",
-        "tagBeta": "อยู่ระหว่างการพัฒนาระบบ",
-        "tagTheme": "ธีม",
         "title": "การตั้งค่า Addons"
     },
     "tr": {
@@ -407,7 +376,6 @@
         "resetAll": "Her şeyi sıfırla",
         "search": "Arama",
         "tagDanger": "Tehlikeli",
-        "tagTheme": "Tema",
         "title": "Eklenti Ayarları"
     },
     "uk": {
@@ -424,9 +392,7 @@
         "reset": "Скинути",
         "resetAll": "Скинути все",
         "search": "Пошук",
-        "tagBeta": "Бета",
         "tagDanger": "Небезпечно",
-        "tagTheme": "Тема",
         "title": "Налаштування доповненнь"
     },
     "vi": {
@@ -443,7 +409,6 @@
         "resetAll": "Cài Đặt lại tất cả",
         "search": "Tìm kiếm",
         "tagDanger": "Nguy hiểm",
-        "tagTheme": "Chủ đề",
         "title": "Cài Đặt Addon"
     },
     "zh-cn": {
@@ -460,9 +425,7 @@
         "reset": "重置",
         "resetAll": "全部重置",
         "search": "搜索",
-        "tagBeta": "测试",
         "tagDanger": "危险",
-        "tagTheme": "外观",
         "title": "插件设置"
     },
     "zh-tw": {
@@ -477,9 +440,7 @@
         "reset": "重設",
         "resetAll": "全部重設",
         "search": "搜尋……",
-        "tagBeta": "測試",
         "tagDanger": "危險",
-        "tagTheme": "外觀",
         "title": "附件設定"
     }
 }

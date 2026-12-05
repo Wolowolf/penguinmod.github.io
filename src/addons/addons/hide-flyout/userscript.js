@@ -1,5 +1,4 @@
 export default async function ({ addon, console, msg }) {
-  let placeHolderDiv = null;
   let lockObject = null;
   let lockButton = null;
   let lockIcon = null;
@@ -15,11 +14,12 @@ export default async function ({ addon, console, msg }) {
   const Blockly = await addon.tab.traps.getBlockly();
 
   function getSpeedValue() {
+    // seconds: 2X and 3X are twice and three times as fast as 1X
     let data = {
       none: "0",
-      short: "0.2",
-      default: "0.3",
-      long: "0.5",
+      "1x": "0.6",
+      "2x": "0.3",
+      "3x": "0.2",
     };
     return data[addon.settings.get("speed")];
   }
@@ -100,12 +100,7 @@ export default async function ({ addon, console, msg }) {
         // Event casted when you switch between tabs
         case "scratch-gui/navigation/ACTIVATE_TAB": {
           // always 0, 1, 2
-          const toggleSetting = getToggleSetting();
-          if (
-            e.detail.action.activeTabIndex === 0 &&
-            !addon.self.disabled &&
-            (toggleSetting === "hover" || toggleSetting === "cathover")
-          ) {
+          if (e.detail.action.activeTabIndex === 0 && getToggleSetting() !== "category") {
             onmouseleave(null, 0);
             toggle = false;
           }
@@ -124,26 +119,7 @@ export default async function ({ addon, console, msg }) {
       }
     });
 
-    if (addon.self.enabledLate && getToggleSetting() === "category") {
-      Blockly.getMainWorkspace().getToolbox().selectedItem_.setSelected(false);
-    }
-    addon.self.addEventListener("disabled", () => {
-      Blockly.getMainWorkspace().getToolbox().selectedItem_.setSelected(true);
-      // update workspace dimensions
-      Blockly.svgResize(Blockly.getMainWorkspace());
-    });
-    addon.self.addEventListener("reenabled", () => {
-      if (getToggleSetting() === "category") {
-        Blockly.getMainWorkspace().getToolbox().selectedItem_.setSelected(false);
-        onmouseleave(null, 0);
-        toggle = false;
-      }
-      // update workspace dimensions
-      Blockly.svgResize(Blockly.getMainWorkspace());
-    });
-
     addon.settings.addEventListener("change", () => {
-      if (addon.self.disabled) return;
       if (getToggleSetting() === "category") {
         // switching to category click mode
         // close the flyout unless it's locked
@@ -169,7 +145,7 @@ export default async function ({ addon, console, msg }) {
     Blockly.Toolbox.prototype.setSelectedItem = function (item, shouldScroll = true) {
       const previousSelection = this.selectedItem_;
       oldSetSelectedItem.call(this, item, shouldScroll);
-      if (addon.self.disabled || getToggleSetting() !== "category") return;
+      if (getToggleSetting() !== "category") return;
       if (!shouldScroll) {
         // ignore initial selection when updating the toolbox
         item.setSelected(false);
@@ -191,7 +167,7 @@ export default async function ({ addon, console, msg }) {
     Blockly.Toolbox.prototype.selectCategoryById = function (...args) {
       // called after populating the toolbox
       // ignore if the palette is closed
-      if (!addon.self.disabled && getToggleSetting() === "category" && !toggle) return;
+      if (getToggleSetting() === "category" && !toggle) return;
       return oldSelectCategoryById.call(this, ...args);
     };
 
@@ -211,7 +187,7 @@ export default async function ({ addon, console, msg }) {
     const oldGetMetrics = Blockly.WorkspaceSvg.getTopLevelWorkspaceMetrics_;
     Blockly.WorkspaceSvg.getTopLevelWorkspaceMetrics_ = function () {
       const metrics = oldGetMetrics.call(this);
-      if (addon.self.disabled || getToggleSetting() === "hover" || this.RTL) return metrics;
+      if (this.RTL) return metrics;
       if (this.getToolbox()?.flyout_?.getWidth() === 310) {
         // columns is enabled
         return metrics;
@@ -233,31 +209,21 @@ export default async function ({ addon, console, msg }) {
       reduxCondition: (state) => !state.scratchGui.mode.isPlayerOnly,
     });
     scrollBar = document.querySelector(".blocklyFlyoutScrollbar");
-    const blocksWrapper = document.querySelector('[class*="gui_blocks-wrapper_"]');
     const injectionDiv = document.querySelector(".injectionDiv");
 
     // Code editor left border
     const borderElement1 = document.createElement("div");
     borderElement1.className = "sa-flyout-border-1";
-    addon.tab.displayNoneWhileDisabled(borderElement1);
     injectionDiv.appendChild(borderElement1);
     const borderElement2 = document.createElement("div");
     borderElement2.className = "sa-flyout-border-2";
-    addon.tab.displayNoneWhileDisabled(borderElement2);
     injectionDiv.appendChild(borderElement2);
-
-    // Placeholder Div
-    if (placeHolderDiv) placeHolderDiv.remove();
-    placeHolderDiv = document.createElement("div");
-    blocksWrapper.appendChild(placeHolderDiv);
-    placeHolderDiv.className = "sa-flyout-placeHolder";
-    placeHolderDiv.style.display = "none"; // overridden by userstyle if the addon is enabled
 
     // Lock image
     if (lockObject) lockObject.remove();
     lockObject = document.createElementNS(SVG_NS, "foreignObject");
     lockObject.setAttribute("class", "sa-lock-object");
-    lockObject.style.display = "none"; // overridden by userstyle if the addon is enabled
+    lockObject.style.display = "none"; // overridden by userstyle
     lockButton = document.createElement("button");
     lockButton.className = "sa-lock-button";
     lockIcon = document.createElement("img");
@@ -279,25 +245,15 @@ export default async function ({ addon, console, msg }) {
 
     for (let element of [toolbox, addExtensionButton, flyOut, scrollBar]) {
       element.onmouseenter = (e) => {
-        const toggleSetting = getToggleSetting();
-        if (!addon.self.disabled && (toggleSetting === "hover" || toggleSetting === "cathover")) onmouseenter(e);
+        if (getToggleSetting() !== "category") onmouseenter(e);
       };
       element.onmouseleave = (e) => {
-        const toggleSetting = getToggleSetting();
-        if (!addon.self.disabled && (toggleSetting === "hover" || toggleSetting === "cathover")) onmouseleave(e);
+        if (getToggleSetting() !== "category") onmouseleave(e);
       };
     }
-    placeHolderDiv.onmouseenter = (e) => {
-      if (!addon.self.disabled && getToggleSetting() === "hover") onmouseenter(e);
-    };
-    placeHolderDiv.onmouseleave = (e) => {
-      if (!addon.self.disabled && getToggleSetting() === "hover") onmouseleave(e);
-    };
 
     doOneTimeSetup();
-    if (getToggleSetting() !== "hover") {
-      // update workspace dimensions
-      Blockly.svgResize(Blockly.getMainWorkspace());
-    }
+    // update workspace dimensions
+    Blockly.svgResize(Blockly.getMainWorkspace());
   }
 }

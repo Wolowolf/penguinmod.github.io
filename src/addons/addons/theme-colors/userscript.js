@@ -8,10 +8,8 @@ export default async function ({ addon }) {
   document.head.appendChild(stylesheet);
 
   const apply = () => {
-    applyThemeColors(stylesheet, addon.self.disabled ? "" : themeColorsCSS((id) => addon.settings.get(id)));
+    applyThemeColors(stylesheet, themeColorsCSS((id) => addon.settings.get(id)));
   };
   apply();
   addon.settings.addEventListener("change", apply);
-  addon.self.addEventListener("disabled", apply);
-  addon.self.addEventListener("reenabled", apply);
 }

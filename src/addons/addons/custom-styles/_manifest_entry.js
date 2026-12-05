@@ -4,7 +4,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Custom styles",
-  "description": "Changes the colors, borders, roundness and font of variable and list monitors and of the ask prompt on the stage. Adapted from TheShovel's Custom Styles extension (MIT).",
+  "description": "Changes the colors, borders, roundness and font of variable and list monitors and of the ask prompt on the stage.",
   "credits": [
     {
       "name": "TheShovel"
@@ -18,48 +18,27 @@ const manifest = {
   "settings": [
     {
       "dynamic": true,
-      "name": "Style variable monitors",
-      "id": "monitors",
-      "type": "boolean",
-      "default": false
-    },
-    {
-      "dynamic": true,
       "name": "Monitor text",
       "id": "monitor-text",
       "type": "color",
       "default": "#575e75",
-      "if": {
-        "settings": {
-          "monitors": true
-        }
-      }
+      "heading": "Variable monitors"
     },
     {
       "dynamic": true,
       "name": "Monitor background",
       "id": "monitor-background",
       "type": "color",
-      "default": "#e5f0ff",
-      "allowTransparency": true,
-      "if": {
-        "settings": {
-          "monitors": true
-        }
-      }
+      "default": "#e6f0ff",
+      "allowTransparency": true
     },
     {
       "dynamic": true,
       "name": "Monitor border",
       "id": "monitor-border",
       "type": "color",
-      "default": "#c6cad3",
-      "allowTransparency": true,
-      "if": {
-        "settings": {
-          "monitors": true
-        }
-      }
+      "default": "#c6cdd6",
+      "allowTransparency": true
     },
     {
       "dynamic": true,
@@ -68,12 +47,7 @@ const manifest = {
       "type": "integer",
       "min": 0,
       "max": 20,
-      "default": 1,
-      "if": {
-        "settings": {
-          "monitors": true
-        }
-      }
+      "default": 1
     },
     {
       "dynamic": true,
@@ -82,12 +56,7 @@ const manifest = {
       "type": "integer",
       "min": 0,
       "max": 50,
-      "default": 0,
-      "if": {
-        "settings": {
-          "monitors": true
-        }
-      }
+      "default": 0
     },
     {
       "dynamic": true,
@@ -95,24 +64,14 @@ const manifest = {
       "id": "value-background",
       "type": "color",
       "default": "#ff8c1a",
-      "allowTransparency": true,
-      "if": {
-        "settings": {
-          "monitors": true
-        }
-      }
+      "allowTransparency": true
     },
     {
       "dynamic": true,
       "name": "Variable value text",
       "id": "value-text",
       "type": "color",
-      "default": "#ffffff",
-      "if": {
-        "settings": {
-          "monitors": true
-        }
-      }
+      "default": "#ffffff"
     },
     {
       "dynamic": true,
@@ -121,24 +80,14 @@ const manifest = {
       "type": "integer",
       "min": 0,
       "max": 50,
-      "default": 0,
-      "if": {
-        "settings": {
-          "monitors": true
-        }
-      }
+      "default": 0
     },
     {
       "dynamic": true,
       "name": "Variable slider color",
       "id": "slider",
       "type": "color",
-      "default": "#ff8c1a",
-      "if": {
-        "settings": {
-          "monitors": true
-        }
-      }
+      "default": "#0096d6"
     },
     {
       "dynamic": true,
@@ -175,12 +124,7 @@ const manifest = {
           "name": "Pixel",
           "id": "Pixel"
         }
-      ],
-      "if": {
-        "settings": {
-          "monitors": true
-        }
-      }
+      ]
     },
     {
       "dynamic": true,
@@ -189,19 +133,7 @@ const manifest = {
       "type": "integer",
       "min": 50,
       "max": 300,
-      "default": 100,
-      "if": {
-        "settings": {
-          "monitors": true
-        }
-      }
-    },
-    {
-      "dynamic": true,
-      "name": "Style list monitors",
-      "id": "lists",
-      "type": "boolean",
-      "default": false
+      "default": 100
     },
     {
       "dynamic": true,
@@ -210,11 +142,7 @@ const manifest = {
       "type": "color",
       "default": "#ffffff",
       "allowTransparency": true,
-      "if": {
-        "settings": {
-          "lists": true
-        }
-      }
+      "heading": "List monitors"
     },
     {
       "dynamic": true,
@@ -222,12 +150,7 @@ const manifest = {
       "id": "list-footer",
       "type": "color",
       "default": "#ffffff",
-      "allowTransparency": true,
-      "if": {
-        "settings": {
-          "lists": true
-        }
-      }
+      "allowTransparency": true
     },
     {
       "dynamic": true,
@@ -235,24 +158,14 @@ const manifest = {
       "id": "list-value-background",
       "type": "color",
       "default": "#fc662c",
-      "allowTransparency": true,
-      "if": {
-        "settings": {
-          "lists": true
-        }
-      }
+      "allowTransparency": true
     },
     {
       "dynamic": true,
       "name": "List item text",
       "id": "list-value-text",
       "type": "color",
-      "default": "#ffffff",
-      "if": {
-        "settings": {
-          "lists": true
-        }
-      }
+      "default": "#ffffff"
     },
     {
       "dynamic": true,
@@ -261,12 +174,7 @@ const manifest = {
       "type": "integer",
       "min": 0,
       "max": 50,
-      "default": 0,
-      "if": {
-        "settings": {
-          "lists": true
-        }
-      }
+      "default": 0
     },
     {
       "dynamic": true,
@@ -283,19 +191,7 @@ const manifest = {
           "id": "disabled"
         }
       ],
-      "default": "enabled",
-      "if": {
-        "settings": {
-          "lists": true
-        }
-      }
-    },
-    {
-      "dynamic": true,
-      "name": "Style the ask prompt",
-      "id": "ask",
-      "type": "boolean",
-      "default": false
+      "default": "enabled"
     },
     {
       "dynamic": true,
@@ -304,11 +200,7 @@ const manifest = {
       "type": "color",
       "default": "#ffffff",
       "allowTransparency": true,
-      "if": {
-        "settings": {
-          "ask": true
-        }
-      }
+      "heading": "Ask prompt"
     },
     {
       "dynamic": true,
@@ -317,12 +209,7 @@ const manifest = {
       "type": "integer",
       "min": 0,
       "max": 20,
-      "default": 0,
-      "if": {
-        "settings": {
-          "ask": true
-        }
-      }
+      "default": 2
     },
     {
       "dynamic": true,
@@ -331,62 +218,37 @@ const manifest = {
       "type": "integer",
       "min": 0,
       "max": 50,
-      "default": 0,
-      "if": {
-        "settings": {
-          "ask": true
-        }
-      }
+      "default": 0
     },
     {
       "dynamic": true,
       "name": "Ask prompt question text",
       "id": "ask-question",
       "type": "color",
-      "default": "#575e75",
-      "if": {
-        "settings": {
-          "ask": true
-        }
-      }
+      "default": "#575e75"
     },
     {
       "dynamic": true,
       "name": "Ask prompt input background",
       "id": "ask-input-background",
       "type": "color",
-      "default": "#ffffff",
-      "allowTransparency": true,
-      "if": {
-        "settings": {
-          "ask": true
-        }
-      }
+      "default": "#fbfcfe",
+      "allowTransparency": true
     },
     {
       "dynamic": true,
       "name": "Ask prompt input text",
       "id": "ask-input-text",
       "type": "color",
-      "default": "#575e75",
-      "if": {
-        "settings": {
-          "ask": true
-        }
-      }
+      "default": "#3f4860"
     },
     {
       "dynamic": true,
       "name": "Ask prompt input border",
       "id": "ask-input-border",
       "type": "color",
-      "default": "#855cd6",
-      "allowTransparency": true,
-      "if": {
-        "settings": {
-          "ask": true
-        }
-      }
+      "default": "#c3ccd8",
+      "allowTransparency": true
     },
     {
       "dynamic": true,
@@ -395,12 +257,7 @@ const manifest = {
       "type": "integer",
       "min": 0,
       "max": 20,
-      "default": 1,
-      "if": {
-        "settings": {
-          "ask": true
-        }
-      }
+      "default": 1
     },
     {
       "dynamic": true,
@@ -409,25 +266,15 @@ const manifest = {
       "type": "integer",
       "min": 0,
       "max": 50,
-      "default": 0,
-      "if": {
-        "settings": {
-          "ask": true
-        }
-      }
+      "default": 0
     },
     {
       "dynamic": true,
       "name": "Ask prompt button background",
       "id": "ask-button",
       "type": "color",
-      "default": "#855cd6",
-      "allowTransparency": true,
-      "if": {
-        "settings": {
-          "ask": true
-        }
-      }
+      "default": "#0096d6",
+      "allowTransparency": true
     },
     {
       "dynamic": true,
@@ -436,16 +283,9 @@ const manifest = {
       "type": "integer",
       "min": 0,
       "max": 50,
-      "default": 0,
-      "if": {
-        "settings": {
-          "ask": true
-        }
-      }
+      "default": 0
     }
   ],
-  "tags": [],
-  "dynamicDisable": true,
-  "enabledByDefault": false
+  "tags": []
 };
 export default manifest;
