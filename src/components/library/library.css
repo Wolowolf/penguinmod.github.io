@@ -39,23 +39,10 @@
     margin-block: 0;
     margin-left: 4px;
 }
-[dir="rtl"] .library-header {
-    margin-left: initial;
-    margin-right: 6px;
-}
-[dir="rtl"] .library-item-count {
-    margin-left: initial;
-    margin-right: 4px;
-}
 
 .library-tag-count {
     margin-right: 2.5%;
     text-align: right;
-}
-[dir="rtl"] .library-tag-count {
-    margin-right: initial;
-    margin-left: 2.5%;
-    text-align: left;
 }
 
 /* extension library: the side bar is as wide as its longest category shortcut; the search box,

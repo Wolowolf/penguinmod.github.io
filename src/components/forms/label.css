@@ -23,14 +23,7 @@
     cursor: default;
 
     white-space: nowrap;
-}
-
-[dir="ltr"] .input-label, [dir="ltr"] .input-label-secondary {
     margin-right: .5rem;
-}
-
-[dir="rtl"] .input-label, [dir="rtl"] .input-label-secondary {
-    margin-left: .5rem;
 }
 
 .input-label {

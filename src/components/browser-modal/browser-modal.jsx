@@ -28,7 +28,7 @@ const BrowserModal = ({intl, ...props}) => {
             overlayClassName={styles.modalOverlay}
             onRequestClose={noop}
         >
-            <div dir={props.isRtl ? 'rtl' : 'ltr'} >
+            <div >
                 <Box className={styles.illustration}>
                     <img src={unhappyBrowser} />
                 </Box>
@@ -101,7 +101,6 @@ const BrowserModal = ({intl, ...props}) => {
 
 BrowserModal.propTypes = {
     intl: intlShape.isRequired,
-    isRtl: PropTypes.bool
 };
 
 const WrappedBrowserModal = injectIntl(BrowserModal);

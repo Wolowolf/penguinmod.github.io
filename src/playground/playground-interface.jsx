@@ -85,7 +85,6 @@ class Interface extends React.Component {
             isFullScreen,
             isLoading,
             isPlayerOnly,
-            isRtl,
             onClickTheme,
             projectId,
             /* eslint-enable no-unused-vars */
@@ -135,7 +134,6 @@ Interface.propTypes = {
     isFullScreen: PropTypes.bool,
     isLoading: PropTypes.bool,
     isPlayerOnly: PropTypes.bool,
-    isRtl: PropTypes.bool,
     onClickTheme: PropTypes.func,
     projectId: PropTypes.string
 };
@@ -147,7 +145,6 @@ const mapStateToProps = state => ({
     isFullScreen: state.scratchGui.mode.isFullScreen,
     isLoading: getIsLoading(state.scratchGui.projectState.loadingState),
     isPlayerOnly: state.scratchGui.mode.isPlayerOnly,
-    isRtl: state.locales.isRtl,
     projectId: state.scratchGui.projectState.projectId
 });
 

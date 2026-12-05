@@ -74,8 +74,7 @@ class StageResizeHandle extends React.Component {
         if (!this.dragging) return;
         const dx = e.clientX - this.startX;
         // The stage column is on the right, so dragging left makes the stage bigger.
-        // (In right-to-left languages the column is on the left, so it is reversed.)
-        const delta = this.props.isRtl ? dx : -dx;
+        const delta = -dx;
         this.applyWidth(this.startWidth + (delta / this.slope));
     }
     handlePointerUp (e) {
@@ -116,7 +115,6 @@ StageResizeHandle.propTypes = {
         width: PropTypes.number,
         height: PropTypes.number
     }),
-    isRtl: PropTypes.bool,
     onChange: PropTypes.func.isRequired
 };
 

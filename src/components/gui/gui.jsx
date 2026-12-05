@@ -112,7 +112,6 @@ const GUIComponent = props => {
         isEmbedded,
         isFullScreen,
         isPlayerOnly,
-        isRtl,
         isShared,
         isWindowFullScreen,
         isTelemetryEnabled,
@@ -291,7 +290,6 @@ const GUIComponent = props => {
                     isFullScreen={isFullScreen}
                     isEmbedded={isEmbedded}
                     isRendererSupported={isRendererSupported()}
-                    isRtl={isRtl}
                     loading={loading}
                     stageSize={STAGE_SIZE_MODES.large}
                     vm={vm}
@@ -305,13 +303,11 @@ const GUIComponent = props => {
         ) : (
             <Box
                 className={styles.pageWrapper}
-                dir={isRtl ? 'rtl' : 'ltr'}
                 {...componentProps}
             >
                 {alwaysEnabledModals}
                 {telemetryModalVisible ? (
                     <TelemetryModal
-                        isRtl={isRtl}
                         isTelemetryEnabled={isTelemetryEnabled}
                         onCancel={onTelemetryModalCancel}
                         onOptIn={onTelemetryModalOptIn}
@@ -330,7 +326,7 @@ const GUIComponent = props => {
                     />
                 ) : null}
                 {isBrowserSupported() ? null : (
-                    <BrowserModal isRtl={isRtl} />
+                    <BrowserModal />
                 )}
                 {tipsLibraryVisible ? (
                     <TipsLibrary />
@@ -455,11 +451,10 @@ const GUIComponent = props => {
                         </Box>
 
                         <Box className={classNames(styles.stageAndTargetWrapper, styles[stageSize])}>
-                            <StageResizeHandle isRtl={isRtl} />
+                            <StageResizeHandle />
                             <StageWrapper
                                 isFullScreen={isFullScreen}
                                 isRendererSupported={isRendererSupported()}
-                                isRtl={isRtl}
                                 stageSize={stageSize}
                                 vm={vm}
                             />
@@ -513,7 +508,6 @@ GUIComponent.propTypes = {
     isEmbedded: PropTypes.bool,
     isFullScreen: PropTypes.bool,
     isPlayerOnly: PropTypes.bool,
-    isRtl: PropTypes.bool,
     isShared: PropTypes.bool,
     isWindowFullScreen: PropTypes.bool,
     loading: PropTypes.bool,

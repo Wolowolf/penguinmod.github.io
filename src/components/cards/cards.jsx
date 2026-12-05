@@ -170,32 +170,32 @@ ImageStep.propTypes = {
     title: PropTypes.node.isRequired
 };
 
-const NextPrevButtons = ({isRtl, onNextStep, onPrevStep, expanded}) => (
+const NextPrevButtons = ({onNextStep, onPrevStep, expanded}) => (
     <Fragment>
         {onNextStep ? (
             <div>
-                <div className={expanded ? (isRtl ? styles.leftCard : styles.rightCard) : styles.hidden} />
+                <div className={expanded ? (styles.rightCard) : styles.hidden} />
                 <div
-                    className={expanded ? (isRtl ? styles.leftButton : styles.rightButton) : styles.hidden}
+                    className={expanded ? (styles.rightButton) : styles.hidden}
                     onClick={onNextStep}
                 >
                     <img
                         draggable={false}
-                        src={isRtl ? leftArrow : rightArrow}
+                        src={rightArrow}
                     />
                 </div>
             </div>
         ) : null}
         {onPrevStep ? (
             <div>
-                <div className={expanded ? (isRtl ? styles.rightCard : styles.leftCard) : styles.hidden} />
+                <div className={expanded ? (styles.leftCard) : styles.hidden} />
                 <div
-                    className={expanded ? (isRtl ? styles.rightButton : styles.leftButton) : styles.hidden}
+                    className={expanded ? (styles.leftButton) : styles.hidden}
                     onClick={onPrevStep}
                 >
                     <img
                         draggable={false}
-                        src={isRtl ? rightArrow : leftArrow}
+                        src={leftArrow}
                     />
                 </div>
             </div>
@@ -205,7 +205,6 @@ const NextPrevButtons = ({isRtl, onNextStep, onPrevStep, expanded}) => (
 
 NextPrevButtons.propTypes = {
     expanded: PropTypes.bool.isRequired,
-    isRtl: PropTypes.bool,
     onNextStep: PropTypes.func,
     onPrevStep: PropTypes.func
 };
@@ -281,7 +280,6 @@ const Cards = props => {
         activeDeckId,
         content,
         dragging,
-        isRtl,
         locale,
         onActivateDeckFactory,
         onCloseCards,
@@ -307,11 +305,10 @@ const Cards = props => {
     const cardHorizontalDragOffset = 400; // ~80% of card width
     const cardVerticalDragOffset = expanded ? 257 : 0; // ~80% of card height, if expanded
     const menuBarHeight = 48; // TODO: get pre-calculated from elsewhere?
-    const wideCardWidth = 500;
 
     if (x === 0 && y === 0) {
         // initialize positions
-        x = isRtl ? (-190 - wideCardWidth - cardHorizontalDragOffset) : 292;
+        x = 292;
         x += cardHorizontalDragOffset;
         // The tallest cards are about 320px high, and the default position is pinned
         // to near the bottom of the blocks palette to allow room to work above.
@@ -384,7 +381,6 @@ const Cards = props => {
                         </div>
                         <NextPrevButtons
                             expanded={expanded}
-                            isRtl={isRtl}
                             onNextStep={step < steps.length - 1 ? onNextStep : null}
                             onPrevStep={step > 0 ? onPrevStep : null}
                         />
@@ -411,7 +407,6 @@ Cards.propTypes = {
     }),
     dragging: PropTypes.bool.isRequired,
     expanded: PropTypes.bool.isRequired,
-    isRtl: PropTypes.bool.isRequired,
     locale: PropTypes.string.isRequired,
     onActivateDeckFactory: PropTypes.func.isRequired,
     onCloseCards: PropTypes.func.isRequired,

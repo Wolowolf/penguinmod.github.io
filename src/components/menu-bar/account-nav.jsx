@@ -22,7 +22,6 @@ const AccountNavComponent = ({
     classroomId,
     isEducator,
     isOpen,
-    isRtl,
     isStudent,
     menuBarMenuClassName,
     onClick,
@@ -59,9 +58,7 @@ const AccountNavComponent = ({
         <MenuBarMenu
             className={menuBarMenuClassName}
             open={isOpen}
-            // note: the Rtl styles are switched here, because this menu is justified
-            // opposite all the others
-            place={isRtl ? 'right' : 'left'}
+            place="left"
             onRequestClose={onClose}
         >
             <MenuItemContainer href={profileUrl}>
@@ -121,7 +118,6 @@ AccountNavComponent.propTypes = {
     classroomId: PropTypes.string,
     isEducator: PropTypes.bool,
     isOpen: PropTypes.bool,
-    isRtl: PropTypes.bool,
     isStudent: PropTypes.bool,
     menuBarMenuClassName: PropTypes.string,
     onClick: PropTypes.func,

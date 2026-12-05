@@ -6,8 +6,7 @@ import styles from './modal.css';
 
 export const createEditorModal = (tab, title, {isOpen = false} = {}) => {
     const container = Object.assign(document.createElement('div'), {
-        className: tab.scratchClass('modal_modal-overlay'),
-        dir: tab.direction
+        className: tab.scratchClass('modal_modal-overlay')
     });
     container.style.display = isOpen ? '' : 'none';
     document.body.appendChild(container);

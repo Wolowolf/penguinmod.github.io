@@ -187,7 +187,6 @@ export default async function ({ addon, console, msg }) {
     const oldGetMetrics = Blockly.WorkspaceSvg.getTopLevelWorkspaceMetrics_;
     Blockly.WorkspaceSvg.getTopLevelWorkspaceMetrics_ = function () {
       const metrics = oldGetMetrics.call(this);
-      if (this.RTL) return metrics;
       // the palette lies over the code area: its width (palette-width addon) is not taken off
       const flyoutWidth = this.getToolbox()?.flyout_?.getWidth() ?? 250;
       return {

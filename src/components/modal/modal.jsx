@@ -28,7 +28,6 @@ const ModalComponent = props => (
         style={{ content: props.styleContent, overlay: props.styleOverlay }}
     >
         <Box
-            dir={props.isRtl ? 'rtl' : 'ltr'}
             direction="column"
             componentRef={props.boxRef}
             grow={1}
@@ -119,7 +118,6 @@ ModalComponent.propTypes = {
     fullScreen: PropTypes.bool,
     headerClassName: PropTypes.string,
     headerImage: PropTypes.string,
-    isRtl: PropTypes.bool,
     onHelp: PropTypes.func,
     onRequestClose: PropTypes.func,
     scrollable: PropTypes.bool

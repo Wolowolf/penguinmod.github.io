@@ -16,7 +16,6 @@ const StageWrapperComponent = function (props) {
     const {
         isEmbedded,
         isFullScreen,
-        isRtl,
         isRendererSupported,
         loading,
         stageSize,
@@ -30,7 +29,6 @@ const StageWrapperComponent = function (props) {
                 {[styles.embedded]: isEmbedded},
                 {[styles.fullScreen]: isFullScreen},
             )}
-            dir={isRtl ? 'rtl' : 'ltr'}
         >
             {new URLSearchParams(location.search).has('stage-only') 
                 ? null 
@@ -66,7 +64,6 @@ StageWrapperComponent.propTypes = {
     isEmbedded: PropTypes.bool,
     isFullScreen: PropTypes.bool,
     isRendererSupported: PropTypes.bool.isRequired,
-    isRtl: PropTypes.bool.isRequired,
     loading: PropTypes.bool,
     stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)).isRequired,
     vm: PropTypes.instanceOf(VM).isRequired

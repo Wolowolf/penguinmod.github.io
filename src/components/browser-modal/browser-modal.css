@@ -34,10 +34,6 @@
     background-color: $control-primary;
 }
 
-[dir="rtl"] .illustration {
-    transform: scaleX(-1);
-}
-
 .illustration img {
     height: 80%;
     width: auto;

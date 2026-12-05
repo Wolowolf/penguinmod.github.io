@@ -51,7 +51,6 @@ const mapStateToProps = state => ({
     expanded: state.scratchGui.cards.expanded,
     x: state.scratchGui.cards.x,
     y: state.scratchGui.cards.y,
-    isRtl: state.locales.isRtl,
     locale: state.locales.locale,
     dragging: state.scratchGui.cards.dragging,
     showVideos: notScratchDesktop()

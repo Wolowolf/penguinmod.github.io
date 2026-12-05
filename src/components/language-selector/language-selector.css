@@ -20,14 +20,7 @@
     --ui-tertiary: var(--hover-on-surface);
     --ui-selected: var(--selected-on-surface);
     --paint-text-primary: var(--text-on-surface);
-}
-
-[dir="ltr"] .language-select {
     right: 0;
-}
-
-[dir="rtl"] .language-select {
-    left: 0;
 }
 
 .language-select option {

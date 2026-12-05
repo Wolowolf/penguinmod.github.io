@@ -279,12 +279,10 @@ VariablesTab.propTypes = {
     editingTarget: PropTypes.string,
     sprites: PropTypes.any,
     intl: intlShape,
-    isRtl: PropTypes.bool,
     vm: PropTypes.instanceOf(VM)
 };
 
 const mapStateToProps = state => ({
-    isRtl: state.locales.isRtl,
     editingTarget: state.scratchGui.targets.editingTarget,
     sprites: state.scratchGui.targets.sprites,
 });

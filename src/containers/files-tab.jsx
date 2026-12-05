@@ -7,7 +7,6 @@ import VM from 'scratch-vm';
 import AssetPanel from '../components/asset-panel/asset-panel.jsx';
 import placeholderIcon from '../components/asset-panel/icon--files-placeholder.svg';
 
-// import soundIconRtl from '../components/asset-panel/icon--sound-rtl.svg';
 // import addSoundFromLibraryIcon from '../components/asset-panel/icon--add-sound-lib.svg';
 // import addSoundFromRecordingIcon from '../components/asset-panel/icon--add-sound-record.svg';
 // import fileUploadIcon from '../components/action-menu/icon--file-upload.svg';
@@ -169,7 +168,6 @@ class FilesTab extends React.Component {
         const {
             dispatchUpdateRestore, // eslint-disable-line no-unused-vars
             intl,
-            isRtl,
             vm,
             // onNewSoundFromLibraryClick,
             // onNewSoundFromRecordingClick
@@ -181,7 +179,7 @@ class FilesTab extends React.Component {
 
         const files = vm.files ? vm.files.map(file => (
             {
-                url: isRtl ? fileIconRtl : fileIcon,
+                url: fileIcon,
                 name: file.name,
                 details: file.size,
                 dragPayload: file
@@ -221,7 +219,6 @@ class FilesTab extends React.Component {
                     onClick: this.handleFileUploadClick // TODO: should make a new TXT file instead
                 }]}
                 // dragType={DragConstants.SOUND}
-                isRtl={isRtl}
                 items={files}
                 selectedItemIndex={this.state.selectedFileIndex}
                 onDeleteClick={this.handleDeleteFile}
@@ -246,7 +243,6 @@ FilesTab.propTypes = {
     dispatchUpdateRestore: PropTypes.func,
     editingTarget: PropTypes.string,
     intl: intlShape,
-    isRtl: PropTypes.bool,
     // onActivateCostumesTab: PropTypes.func.isRequired,
     onCloseImporting: PropTypes.func.isRequired,
     // onNewSoundFromLibraryClick: PropTypes.func.isRequired,
@@ -272,7 +268,6 @@ FilesTab.propTypes = {
 
 const mapStateToProps = state => ({
     editingTarget: state.scratchGui.targets.editingTarget,
-    isRtl: state.locales.isRtl,
     // sprites: state.scratchGui.targets.sprites,
     // stage: state.scratchGui.targets.stage,
     // soundLibraryVisible: state.scratchGui.modals.soundLibrary,

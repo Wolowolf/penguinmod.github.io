@@ -46,14 +46,7 @@
 
 .stage-size-toggle-group {
     display: flex;
-}
-
-[dir="ltr"] .stage-size-toggle-group {
     margin-right: .2rem;
-}
-
-[dir="rtl"] .stage-size-toggle-group {
-    margin-left: .2rem;
 }
 
 .stage-button {
@@ -82,30 +75,15 @@
     height: 100%;
 }
 
-[dir="rtl"] .stage-button-icon {
-    transform: scaleX(-1);
-}
-
-[dir="ltr"] .stage-button-first {
+.stage-button-first {
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
 }
 
-[dir="ltr"] .stage-button-last {
+.stage-button-last {
     border-left: none;
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
-}
-
-[dir="rtl"] .stage-button-first {
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
-}
-
-[dir="rtl"] .stage-button-last {
-    border-right: none;
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
 }
 /* for the fullscreen button */
 [theme="dark"] .stage-button:not(.stage-button-first):not(.stage-button-last) img {
@@ -117,11 +95,8 @@
     display: flex;
 }
 /* section 289: the buttons touch, neighbours share one border line; the hovered one is drawn on top */
-[dir="ltr"] .embed-buttons > *:not(:last-child) {
+.embed-buttons > *:not(:last-child) {
     margin-right: -1px;
-}
-[dir="rtl"] .embed-buttons > *:not(:last-child) {
-    margin-left: -1px;
 }
 .embed-buttons > *:hover,
 .embed-buttons > *:focus-visible {

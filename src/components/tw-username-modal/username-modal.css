@@ -59,12 +59,8 @@
 .button-row button[disabled] {
     opacity: 0.5;
 }
-[dir="ltr"] .button-row button + button {
+.button-row button + button {
     margin-left: 0.5rem;
-}
-
-[dir="rtl"] .button-row button + button {
-    margin-right: 0.5rem;
 }
 
 .button-row button.ok-button {

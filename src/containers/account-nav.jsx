@@ -25,7 +25,6 @@ const AccountNav = function (props) {
 AccountNav.propTypes = {
     classroomId: PropTypes.string,
     isEducator: PropTypes.bool,
-    isRtl: PropTypes.bool,
     isStudent: PropTypes.bool,
     profileUrl: PropTypes.string,
     thumbnailUrl: PropTypes.string,

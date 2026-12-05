@@ -12,10 +12,12 @@
 // Icelandic, Tswana, Filipino
 // Slovak, Croatian, Estonian, Latvian, Lithuanian, Xhosa, Azerbaijani, Uzbek, Kazakh, Mongolian,
 // Danish, Latin American Spanish
+// Arabic, Central Kurdish, Persian, Hebrew (the right-to-left ones)
 const REMOVED = [
     'rap', 'an', 'ab', 'ast', 'oc', 'gd', 'fy', 'eo', 'ja-Hira', 'nso',
     'cy', 'ga', 'mi', 'nn', 'gl', 'ca', 'eu', 'qu', 'be', 'af', 'is', 'tn', 'fil',
-    'sk', 'hr', 'et', 'lv', 'lt', 'xh', 'az', 'uz', 'kk', 'mn', 'da', 'es-419'
+    'sk', 'hr', 'et', 'lv', 'lt', 'xh', 'az', 'uz', 'kk', 'mn', 'da', 'es-419',
+    'ar', 'ckb', 'fa', 'he'
 ];
 
 const escape = code => code.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');
@@ -43,8 +45,15 @@ module.exports = function (source) {
                 .replace(
                     new RegExp(`(?:^[ \\t]*//[^\\n]*\\n)?^[ \\t]*'${c}': \\{\\n[^}]*\\},?[ \\t]*\\n`, 'm'), '');
         }
-        return source;
+        // the editor lays out left to right only: the package's right-to-left list and check go too
+        const trimmed = source
+            .replace(/\/\/ list of RTL locales[\s\S]*?(?=export \{)/, '')
+            .replace(/, isRtl\};/, '};');
+        if (/rtl/i.test(trimmed)) throw new Error(`Unexpected format: ${file}`);
+        return trimmed;
     }
+
+    if (file.endsWith('/src/index.js')) return source.replace(/, isRtl(?=[ ,}])/g, '');
 
     // src/locale-data.js: number and date data, one import and one list entry per language
     if (file.endsWith('/src/locale-data.js')) {

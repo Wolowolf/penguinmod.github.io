@@ -1,8 +1,4 @@
 {
-    "ar": {
-        "reset": "إعادة تعيين",
-        "resetAll": "إعادة ضبط الجميع"
-    },
     "ca": {
         "addonFeedback": "Comentaris del addon",
         "confirmResetAll": "Segur que vols restablir tota la configuració del addon als valors predeterminats?",
@@ -103,10 +99,6 @@
     },
     "ga": {
         "title": "socruithe addon"
-    },
-    "he": {
-        "reset": "אִתחוּל",
-        "resetAll": "לאפס הכל"
     },
     "hu": {
         "reset": "Visszaállítás"

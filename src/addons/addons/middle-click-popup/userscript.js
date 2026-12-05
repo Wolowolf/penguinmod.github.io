@@ -13,7 +13,6 @@ export default async function ({ addon, msg, console }) {
 
   const popupRoot = document.body.appendChild(document.createElement("div"));
   popupRoot.classList.add("sa-mcp-root");
-  popupRoot.dir = addon.tab.direction;
   popupRoot.style.display = "none";
 
   const popupContainer = popupRoot.appendChild(document.createElement("div"));

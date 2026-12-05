@@ -115,26 +115,16 @@
     --ui-tertiary: var(--hover-on-surface);
     --ui-selected: var(--selected-on-surface);
     --paint-text-primary: var(--text-on-surface);
+    margin-left: 0;
 }
 .tab > div {
     display: flex;
     justify-content: center;
     align-items: center;
 }
-[dir="ltr"] .tab {
+
+.tab:nth-of-type(1) {
     margin-left: 0;
-}
-
-[dir="rtl"] .tab {
-    margin-right: 0;
-}
-
-[dir="ltr"] .tab:nth-of-type(1) {
-    margin-left: 0;
-}
-
-[dir="rtl"] .tab:nth-of-type(1) {
-    margin-right: 0;
 }
 
 /* Use z-indices to force left-on-top for tabs */
@@ -169,6 +159,7 @@
 
 .tab img {
     width: 1.375rem;
+    margin-right: 0.125rem;
 }
 /* the icon in one colour (pm-themed-icons.js): dim text, the accent when selected */
 .tab img[data-pm-themed] {
@@ -178,14 +169,6 @@
 }
 .tab.is-selected img[data-pm-themed] {
     background-color: $ui-accent-symbol;
-}
-
-[dir="ltr"] .tab img {
-    margin-right: 0.125rem;
-}
-
-[dir="rtl"] .tab img {
-    margin-left: 0.125rem;
 }
 
 /* Only the selected tab shows its name; the others show just the icon
@@ -199,22 +182,11 @@
     white-space: nowrap;
 }
 
-[dir="ltr"] .tab:not(.is-selected) img {
+.tab:not(.is-selected) img {
     margin-right: 0;
 }
 
-[dir="rtl"] .tab:not(.is-selected) img {
-    margin-left: 0;
-}
-
 /* mirror blocks and sound tab icons */
-[dir="rtl"] .tab:nth-of-type(1) img {
-    transform: scaleX(-1);
-}
-
-[dir="rtl"] .tab:nth-of-type(3) img {
-    transform: scaleX(-1);
-}
 
 
 /* Tab style overrides from react-tabs */
@@ -310,13 +282,6 @@
     pointer-events: none;
 }
 
-[dir="rtl"] .extension-button-container {
-    left: auto;
-    right: 0;
-    border-left: none;
-    border-right: 1px solid transparent;
-}
-
 .extension-button {
     display: flex;
     align-items: center;
@@ -357,14 +322,7 @@
     position: absolute;
     top: 1.25rem;
     pointer-events: none;
-}
-
-[dir="ltr"] .watermark {
     right: 1.25rem;
-}
-
-[dir="rtl"] .watermark {
-    left: 1.25rem;
 }
 
 /* Menu */

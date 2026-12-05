@@ -466,11 +466,11 @@ class Tab extends EventTargetShim {
 
         this.traps.getBlockly().then(ScratchBlocks => {
             const oldShow = ScratchBlocks.ContextMenu.show;
-            ScratchBlocks.ContextMenu.show = function (event, items, rtl) {
+            ScratchBlocks.ContextMenu.show = function (event, items) {
                 const gesture = ScratchBlocks.mainWorkspace.currentGesture_;
                 // abbort the injection as we have no clue wtf this is
                 if (!gesture) {
-                    oldShow.call(this, event, items, rtl);
+                    oldShow.call(this, event, items);
                     return;
                 }
                 const block = gesture.targetBlock_;
@@ -495,7 +495,7 @@ class Tab extends EventTargetShim {
                     }
                 }
 
-                oldShow.call(this, event, items, rtl);
+                oldShow.call(this, event, items);
 
                 const blocklyContextMenu = ScratchBlocks.WidgetDiv.DIV.firstChild;
                 items.forEach((item, i) => {
@@ -561,9 +561,6 @@ class Tab extends EventTargetShim {
         el.classList.add(getDisplayNoneWhileDisabledClass(this._id));
     }
 
-    get direction () {
-        return this.redux.state.locales.isRtl ? 'rtl' : 'ltr';
-    }
 
     createModal (title, {isOpen = false} = {}) {
         const createdModal = modal.createEditorModal(this, title, {isOpen});

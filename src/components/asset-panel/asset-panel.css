@@ -18,16 +18,8 @@
     --ui-selected: var(--selected-on-panel);
     --paint-text-primary: var(--text-on-panel);
     color: var(--text-primary); /* context */
-}
-
-[dir="ltr"] .wrapper {
     border-top-right-radius: $space;
     border-bottom-right-radius: $space;
-}
-
-[dir="rtl"] .wrapper {
-    border-top-left-radius: $space;
-    border-bottom-left-radius: $space;
 }
 
 .detail-area {
@@ -38,12 +30,5 @@
     /* section 330: the paint / sound editor is sized by the panel and draws only inside it (colour
        pickers, "More" menus, font menu and dialogs live in <body>), so its redraws stay inside it */
     contain: strict;
-}
-
-[dir="ltr"] .detail-area {
     border-left: 1px solid $ui-edge;
-}
-
-[dir="rtl"] .detail-area {
-    border-right: 1px solid $ui-edge;
 }

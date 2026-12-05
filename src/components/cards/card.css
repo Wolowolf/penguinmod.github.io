@@ -268,27 +268,13 @@
 
 .help-icon {
     height: 1.25rem;
+    margin-right: 0.25rem;
 }
 
 .close-icon {
     height: 1.25rem;
     margin: .125rem 0; /* To offset the .25rem difference in icon size */
-}
-
-[dir="ltr"] .help-icon {
-    margin-right: 0.25rem;
-}
-
-[dir="rtl"] .help-icon {
     margin-left: 0.25rem;
-}
-
-[dir="ltr"] .close-icon {
-    margin-left: 0.25rem;
-}
-
-[dir="rtl"] .close-icon {
-    margin-right: 0.25rem;
 }
 
 .see-all {
@@ -323,12 +309,8 @@
     --paint-text-primary: var(--text-on-accent);
 }
 
-[dir="ltr"] .see-all-button img {
+.see-all-button img {
     margin-left: 0.5rem;
-}
-
-[dir="rtl"] .see-all-button img {
-    margin-right: 0.5rem;
 }
 
 .steps-list {

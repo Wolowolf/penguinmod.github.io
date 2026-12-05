@@ -323,8 +323,7 @@ const drawComment = (topId, info) => {
 const blockBox = (block, whole) => {
     const xy = block.getRelativeToSurfaceXY();
     const size = whole ? block.getHeightWidth() : {width: block.width, height: block.height};
-    const left = workspace.RTL ? xy.x - size.width : xy.x;
-    return {left, top: xy.y, right: left + size.width, bottom: xy.y + size.height};
+    return {left: xy.x, top: xy.y, right: xy.x + size.width, bottom: xy.y + size.height};
 };
 const joinBox = (box, other) => ({
     left: Math.min(box.left, other.left),

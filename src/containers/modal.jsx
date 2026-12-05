@@ -56,7 +56,6 @@ Modal.propTypes = {
         PropTypes.func,
         PropTypes.shape({ current: PropTypes.instanceOf(Element) })
     ]),
-    isRtl: PropTypes.bool,
     onRequestClose: PropTypes.func,
     onRequestOpen: PropTypes.func,
     styleContent: PropTypes.object,
@@ -65,7 +64,6 @@ Modal.propTypes = {
 };
 
 const mapStateToProps = state => ({
-    isRtl: state.locales.isRtl
 });
 
 export default connect(

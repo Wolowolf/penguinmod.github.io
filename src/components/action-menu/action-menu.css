@@ -81,12 +81,8 @@ button::-moz-focus-inner {
 
 /* desktop: in the target pane's bottom bar the main button fills its square exactly: no overhang, no growing on hover;
    a line keeps it apart from the button or selected stage next to it */
-[dir="ltr"] .flush {
+.flush {
     border-left: 1px solid $ui-edge;
-}
-
-[dir="rtl"] .flush {
-    border-right: 1px solid $ui-edge;
 }
 
 .flush .main-button {
@@ -102,10 +98,6 @@ button::-moz-focus-inner {
 .flush .main-icon {
     width: calc($main-button-size - 1rem);
     height: calc($main-button-size - 1rem);
-}
-
-[dir="rtl"] .main-icon {
-    transform: scaleX(-1);
 }
 
 .more-buttons-outer {

@@ -166,8 +166,7 @@ export default function patchLazyPalette (ScratchBlocks, vm) {
     const placeButton = (fl, seg, button, y) => {
         const root = button.svgGroup_ || button.createDom();
         const width = fl.getWidth() / fl.workspace_.scale;
-        if (fl.RTL) button.moveTo(width - fl.MARGIN - button.width, y);
-        else button.moveTo(fl.MARGIN, y);
+        button.moveTo(fl.MARGIN, y);
         button.show();
         seg.listeners.push(B.bindEventWithChecks_(root, 'mousedown', fl, fl.onMouseDown_));
     };
@@ -201,17 +200,17 @@ export default function patchLazyPalette (ScratchBlocks, vm) {
                     const root = block.getSvgRoot();
                     const hw = block.getHeightWidth();
                     let x = block.getRelativeToSurfaceXY().x;
-                    x = fl.RTL ? width - fl.MARGIN - x : fl.MARGIN;
+                    x = fl.MARGIN;
                     const item = {block, y};
                     if (block.hasCheckboxInFlyout()) {
                         fl.createCheckbox_(block, fl.MARGIN, y, hw);
-                        item.cbX = fl.RTL ? width - (fl.CHECKBOX_SIZE + fl.CHECKBOX_MARGIN) : fl.MARGIN;
+                        item.cbX = fl.MARGIN;
                         item.cbY = y + hw.height / 2 - fl.CHECKBOX_SIZE / 2;
-                        x = fl.RTL ? x - (fl.CHECKBOX_SIZE + fl.CHECKBOX_MARGIN) : x + (fl.CHECKBOX_SIZE + fl.CHECKBOX_MARGIN);
+                        x += fl.CHECKBOX_SIZE + fl.CHECKBOX_MARGIN;
                     }
                     const hat = block.startHat_ ? START_HAT() : 0;
                     block.moveBy(x, y + hat);
-                    item.rect = fl.createRect_(block, fl.RTL ? x - hw.width : x, y, hw, 0);
+                    item.rect = fl.createRect_(block, x, y, hw, 0);
                     fl.backgroundButtons_.length = 0; // the rectangles are kept per category instead
                     fl.addBlockListeners_(root, block, item.rect);
                     if (block.disabled) fl.permanentlyDisabled_.push(block);
@@ -455,7 +454,7 @@ export default function patchLazyPalette (ScratchBlocks, vm) {
                         seg.labelListener = holder.listeners[0];
                     } else {
                         const width = this.getWidth() / this.workspace_.scale;
-                        seg.label.moveTo(this.RTL ? width - this.MARGIN - seg.label.width : this.MARGIN, y);
+                        seg.label.moveTo(this.MARGIN, y);
                     }
                     y += seg.label.height + seg.labelItem.gap;
                 }

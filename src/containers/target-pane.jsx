@@ -178,12 +178,7 @@ class TargetPane extends React.Component {
             // Determine position of the top-level block based on the target's workspace metrics.
             const {scrollX, scrollY, scale} = metrics;
             const posY = -scrollY + 30;
-            let posX;
-            if (this.props.isRtl) {
-                posX = scrollX + 30;
-            } else {
-                posX = -scrollX + 30;
-            }
+            const posX = -scrollX + 30;
 
             // Actually apply the position!
             topBlock.x = posX / scale;
@@ -236,7 +231,6 @@ class TargetPane extends React.Component {
         /* eslint-disable no-unused-vars */
         const {
             dispatchUpdateRestore,
-            isRtl,
             onActivateTab,
             onCloseImporting,
             onHighlightTarget,
@@ -286,7 +280,6 @@ TargetPane.propTypes = {
 const mapStateToProps = state => ({
     editingTarget: state.scratchGui.targets.editingTarget,
     hoveredTarget: state.scratchGui.hoveredTarget,
-    isRtl: state.locales.isRtl,
     spriteLibraryVisible: state.scratchGui.modals.spriteLibrary,
     sprites: state.scratchGui.targets.sprites,
     stage: state.scratchGui.targets.stage,

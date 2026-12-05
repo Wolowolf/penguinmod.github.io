@@ -1,9 +1,6 @@
 /* section 289: touches the next stage button (they share one border line) */
-[dir="ltr"] .sa-gamepad-container {
+.sa-gamepad-container {
   margin-right: -1px;
-}
-[dir="rtl"] .sa-gamepad-container {
-  margin-left: -1px;
 }
 
 .sa-gamepad-popup-outer {

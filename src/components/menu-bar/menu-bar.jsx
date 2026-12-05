@@ -137,11 +137,10 @@ MenuBarItemTooltip.propTypes = {
     place: PropTypes.oneOf(['top', 'bottom', 'left', 'right'])
 };
 
-const MenuItemTooltip = ({ id, isRtl, children, className }) => (
+const MenuItemTooltip = ({ id, children, className }) => (
     <ComingSoonTooltip
         className={classNames(styles.comingSoon, className)}
-        isRtl={isRtl}
-        place={isRtl ? 'left' : 'right'}
+        place="right"
         tooltipClassName={styles.comingSoonTooltip}
         tooltipId={id}
     >
@@ -153,7 +152,6 @@ MenuItemTooltip.propTypes = {
     children: PropTypes.node,
     className: PropTypes.string,
     id: PropTypes.string,
-    isRtl: PropTypes.bool
 };
 
 class MenuBar extends React.Component {
@@ -406,7 +404,7 @@ class MenuBar extends React.Component {
                                 <MenuBarMenu
                                     className={classNames(styles.menuBarMenu)}
                                     open={this.props.errorsMenuOpen}
-                                    place={this.props.isRtl ? 'left' : 'right'}
+                                    place="right"
                                     onRequestClose={this.props.onRequestCloseErrors}
                                 >
                                     <MenuSection>
@@ -446,12 +444,11 @@ class MenuBar extends React.Component {
                                 <MenuBarMenu
                                     className={classNames(styles.menuBarMenu)}
                                     open={this.props.fileMenuOpen}
-                                    place={this.props.isRtl ? 'left' : 'right'}
+                                    place="right"
                                     onRequestClose={this.props.onRequestCloseFile}
                                 >
                                     <MenuSection>
                                         <MenuItem
-                                            isRtl={this.props.isRtl}
                                             onClick={this.handleClickNew}
                                         >
                                             {newProjectMessage}
@@ -459,7 +456,6 @@ class MenuBar extends React.Component {
                                     </MenuSection>
                                     {this.props.onClickNewWindow && (
                                         <MenuItem
-                                            isRtl={this.props.isRtl}
                                             onClick={this.handleClickNewWindow}
                                         >
                                             <FormattedMessage
@@ -608,7 +604,7 @@ class MenuBar extends React.Component {
                             <MenuBarMenu
                                 className={classNames(styles.menuBarMenu)}
                                 open={this.props.editMenuOpen}
-                                place={this.props.isRtl ? 'left' : 'right'}
+                                place="right"
                                 onRequestClose={this.props.onRequestCloseEdit}
                             >
                                 {this.props.isPlayerOnly ? null : (
@@ -706,7 +702,7 @@ class MenuBar extends React.Component {
                             <MenuBarMenu
                                 className={classNames(styles.menuBarMenu)}
                                 open={this.props.settingsMenuOpen}
-                                place={this.props.isRtl ? 'left' : 'right'}
+                                place="right"
                                 onRequestClose={this.props.onRequestCloseSettings}
                             >
                                 <MenuItem onClick={this.props.onClickSettings}>
@@ -792,7 +788,6 @@ MenuBar.propTypes = {
     intl: intlShape,
     isDirectoryPickerSupported: PropTypes.bool,
     isPlayerOnly: PropTypes.bool,
-    isRtl: PropTypes.bool,
     isShared: PropTypes.bool,
     isShowingProject: PropTypes.bool,
     isUpdating: PropTypes.bool,
@@ -879,7 +874,6 @@ const mapStateToProps = (state, ownProps) => {
         editMenuOpen: editMenuOpen(state),
         settingsMenuOpen: settingsMenuOpen(state),
         isPlayerOnly: state.scratchGui.mode.isPlayerOnly,
-        isRtl: state.locales.isRtl,
         isUpdating: getIsUpdating(loadingState),
         isShowingProject: getIsShowingProject(loadingState),
         languageMenuOpen: languageMenuOpen(state),

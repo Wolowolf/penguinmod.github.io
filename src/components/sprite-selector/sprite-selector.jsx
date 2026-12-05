@@ -7,7 +7,6 @@ import SpriteInfo from '../../containers/sprite-info.jsx';
 import SpriteList from './sprite-list.jsx';
 import ActionMenu from '../action-menu/action-menu.jsx';
 import {STAGE_DISPLAY_SIZES} from '../../lib/layout-constants';
-import {isRtl} from '@turbowarp/scratch-l10n';
 
 import styles from './sprite-selector.css';
 
@@ -108,7 +107,7 @@ const SpriteSelectorComponent = function (props) {
                 onSelectSprite={onSelectSprite}
             />
             {/* desktop: the bottom bar (stage on the left, add buttons in the right corner). It is drawn
-                right to left so the add-sprite menu comes first in the page: the drag-drop addon uses
+                in reverse order so the add-sprite menu comes first in the page: the drag-drop addon uses
                 the first file input inside the sprite selector. */}
             <div className={styles.bar}>
                 <ActionMenu
@@ -139,7 +138,7 @@ const SpriteSelectorComponent = function (props) {
                         }
                     ]}
                     title={intl.formatMessage(messages.addSpriteFromLibrary)}
-                    tooltipPlace={isRtl(intl.locale) ? 'right' : 'left'}
+                    tooltipPlace="left"
                     onClick={onNewSpriteClick}
                 />
                 {stageSelector}

@@ -47,16 +47,13 @@ const LoginDropdownMessages = defineMessages({ // eslint-disable-line no-unused-
 const LoginDropdown = ({
     className,
     isOpen,
-    isRtl,
     onClose,
     renderLogin
 }) => (
     <MenuBarMenu
         className={className}
         open={isOpen}
-        // note: the Rtl styles are switched here, because this menu is justified
-        // opposite all the others
-        place={isRtl ? 'right' : 'left'}
+        place="left"
         onRequestClose={onClose}
     >
         <div
@@ -74,7 +71,6 @@ const LoginDropdown = ({
 LoginDropdown.propTypes = {
     className: PropTypes.string,
     isOpen: PropTypes.bool,
-    isRtl: PropTypes.bool,
     onClose: PropTypes.func,
     renderLogin: PropTypes.func
 };

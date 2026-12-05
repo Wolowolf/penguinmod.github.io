@@ -29,13 +29,6 @@
     border-bottom-right-radius: $space;
 }
 
-[dir="rtl"] .blocks :global(.injectionDiv) {
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-    border-top-left-radius: $space;
-    border-bottom-left-radius: $space;
-}
-
 .blocks :global(.blocklyMainBackground) {
     stroke: none;
 }
@@ -57,11 +50,6 @@
     -ms-overflow-style: none;
 }
 
-[dir="rtl"] .blocks :global(.blocklyToolboxDiv) {
-    border-right: none;
-    border-left: 1px solid $ui-edge;
-}
-
 .blocks :global(.blocklyToolboxDiv::-webkit-scrollbar) {
     display: none;
 }
@@ -69,11 +57,6 @@
 .blocks :global(.blocklyFlyout) {
     border-right: 1px solid $ui-edge;
     box-sizing: content-box;
-}
-
-[dir="rtl"] .blocks :global(.blocklyFlyout) {
-    border-right: none;
-    border-left: 1px solid $ui-edge;
 }
 
 

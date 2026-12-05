@@ -46,28 +46,15 @@
 
     color: $text-on-accent;
     background: $motion-primary;
-}
-
-[dir="ltr"] .question-submit-button {
     right: calc($space / 2);
-}
-
-[dir="rtl"] .question-submit-button {
-    left: calc($space / 2);
 }
 
 /* Input overrides: width, font-weight, focus outline and padding */
 .question-input > input {
     width: 100%;
     font-weight: normal;
-}
-
-[dir="ltr"] .question-input > input {
-    padding: 0 2rem 0 .75rem; /* To make room for the submit button */
-}
-
-[dir="rtl"] .question-input > input {
-    padding: 0 .75rem 0 2rem; /* To make room for the submit button */
+    padding: 0 2rem 0 .75rem;
+    /* To make room for the submit button */
 }
 
 

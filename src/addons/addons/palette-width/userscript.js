@@ -102,7 +102,7 @@ export default async function ({ addon }) {
   // measure once per frame at most, whatever asked for it (scroll, refresh, settings)
   let measureQueued = false;
   function update(f) {
-    if (f.RTL || f !== flyout || measureQueued) return;
+    if (f !== flyout || measureQueued) return;
     measureQueued = true;
     requestAnimationFrame((time) => {
       measureQueued = false;
@@ -119,7 +119,7 @@ export default async function ({ addon }) {
   const isMain = (f) => {
     if (f === flyout) return true;
     const ws = Blockly.getMainWorkspace();
-    if (!ws || f.RTL || ws.getFlyout() !== f) return false;
+    if (!ws || ws.getFlyout() !== f) return false;
     flyout = f;
     target = f.pmWidth || f.DEFAULT_WIDTH;
     // scrolling calls the palette workspace's setMetrics, bound to the flyout when it was made

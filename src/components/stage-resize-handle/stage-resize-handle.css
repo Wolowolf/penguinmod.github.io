@@ -16,11 +16,6 @@
     user-select: none;
 }
 
-[dir="rtl"] .handle {
-    left: auto;
-    right: -3px;
-}
-
 .handle::before {
     content: "";
     position: absolute;

@@ -102,7 +102,7 @@ const patchZoomButtons = ScratchBlocks => {
     const originalPosition = ZoomControls.prototype.position;
     ZoomControls.prototype.position = function () {
         originalPosition.apply(this, arguments);
-        if (!this.svgGroup_ || !this.workspace_ || this.workspace_.RTL || typeof this.left_ !== 'number') return;
+        if (!this.svgGroup_ || !this.workspace_ || typeof this.left_ !== 'number') return;
         this.left_ -= ROW_WIDTH - SIZE;
         this.svgGroup_.setAttribute('transform', `translate(${this.left_},${this.top_})`);
     };

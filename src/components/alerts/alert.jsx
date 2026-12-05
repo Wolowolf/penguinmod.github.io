@@ -31,7 +31,6 @@ const AlertComponent = ({
     <Box
         className={classNames(styles.alert, styles[level])}
     >
-        {/* TODO: implement Rtl handling */}
         {(iconSpinner || iconURL) && (
             <div className={styles.iconSection}>
                 {iconSpinner && (

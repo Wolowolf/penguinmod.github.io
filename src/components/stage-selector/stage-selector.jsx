@@ -8,7 +8,6 @@ import ActionMenu from '../action-menu/action-menu.jsx';
 import Input from '../forms/input.jsx';
 import BufferedInputHOC from 'scratch-paint/src/components/forms/buffered-input-hoc.jsx';
 import styles from './stage-selector.css';
-import {isRtl} from '@turbowarp/scratch-l10n';
 
 import backdropIcon from '../action-menu/icon--backdrop.svg';
 import fileUploadIcon from '../action-menu/icon--file-upload.svg';
@@ -289,7 +288,7 @@ const StageSelector = props => {
                     }
                 ]}
                 title={intl.formatMessage(messages.addBackdropFromLibrary)}
-                tooltipPlace={isRtl(intl.locale) ? 'right' : 'left'}
+                tooltipPlace="left"
                 onClick={onNewBackdropClick}
             />
         </Box>

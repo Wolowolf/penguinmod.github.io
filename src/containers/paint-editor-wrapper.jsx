@@ -38,7 +38,6 @@ class PaintEditorWrapper extends React.Component {
     }
     shouldComponentUpdate(nextProps, nextState) {
         return this.props.imageId !== nextProps.imageId ||
-            this.props.rtl !== nextProps.rtl ||
             this.props.name !== nextProps.name ||
             this.props.isDark !== nextProps.isDark ||
             this.props.customStageSize !== nextProps.customStageSize ||
@@ -138,7 +137,6 @@ PaintEditorWrapper.propTypes = {
     name: PropTypes.string,
     rotationCenterX: PropTypes.number,
     rotationCenterY: PropTypes.number,
-    rtl: PropTypes.bool,
     selectedCostumeIndex: PropTypes.number.isRequired,
     vm: PropTypes.instanceOf(VM)
 };
@@ -157,7 +155,6 @@ const mapStateToProps = (state, {selectedCostumeIndex}) => {
         rotationCenterY: costume && costume.rotationCenterY,
         imageFormat: costume && costume.dataFormat,
         imageId: targetId && `${targetId}${costume.skinId}`,
-        rtl: state.locales.isRtl,
         selectedCostumeIndex: index,
         vm: state.scratchGui.vm,
         zoomLevelId: targetId

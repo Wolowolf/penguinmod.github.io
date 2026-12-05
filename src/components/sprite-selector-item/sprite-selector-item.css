@@ -401,14 +401,7 @@
     position: absolute;
     top: calc(-.625rem + 2px);
     z-index: auto;
-}
-
-[dir="ltr"] .delete-button {
     right: calc(-.625rem + 2px);
-}
-
-[dir="rtl"] .delete-button {
-    left: calc(-.625rem + 2px);
 }
 
 .number {
@@ -417,14 +410,7 @@
     font-size: 0.625rem;
     font-weight: bold;
     z-index: 2;
-}
-
-[dir="ltr"] .number {
     left: 0.15rem;
-}
-
-[dir="rtl"] .number {
-    right: 0.15rem;
 }
 
 /*

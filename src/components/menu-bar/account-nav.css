@@ -19,12 +19,8 @@
     font-weight: normal;
 }
 
-[dir="ltr"] .user-info .avatar {
+.user-info .avatar {
     margin-right: calc($space * .8125);
-}
-
-[dir="rtl"] .user-info .avatar {
-    margin-left: calc($space * .8125);
 }
 
 .user-info .avatar {
@@ -32,12 +28,8 @@
     height: 2rem;
 }
 
-[dir="ltr"] .user-info .dropdown-caret-position {
+.user-info .dropdown-caret-position {
   margin-left: calc($space * .8125);
-}
-
-[dir="rtl"] .user-info .dropdown-caret-position {
-  margin-right: calc($space * .8125);
 }
 
 .user-info .dropdown-caret-position {

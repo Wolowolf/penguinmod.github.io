@@ -233,7 +233,7 @@ export default async function({ addon }) {
     }
 
     if (this.customContextMenu) this.customContextMenu(menuOptions);
-    Blockly.ContextMenu.show(e, menuOptions, this.RTL);
+    Blockly.ContextMenu.show(e, menuOptions);
     Blockly.ContextMenu.currentBlock = this;
 
     if (shouldPatchClasses) {

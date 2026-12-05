@@ -15,7 +15,6 @@ const InlineMessageComponent = ({
     <div
         className={classNames(styles.inlineMessage, styles[level])}
     >
-        {/* TODO: implement Rtl handling */}
         {iconSpinner && (
             <Spinner
                 small

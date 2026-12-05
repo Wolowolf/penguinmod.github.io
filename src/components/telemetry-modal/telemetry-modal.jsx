@@ -139,7 +139,7 @@ class TelemetryModal extends React.PureComponent {
             overlayClassName={styles.modalOverlay}
             onRequestClose={this.handleCancel}
         >
-            <div dir={this.props.isRtl ? 'rtl' : 'ltr'} >
+            <div >
                 <Box className={styles.illustration} />
 
                 <Box className={styles.body}>
@@ -203,7 +203,6 @@ class TelemetryModal extends React.PureComponent {
 
 TelemetryModal.propTypes = {
     intl: intlShape.isRequired,
-    isRtl: PropTypes.bool,
     isTelemetryEnabled: PropTypes.bool, // false=disabled, true=enabled, undefined=undecided
     onCancel: PropTypes.func,
     onOptIn: PropTypes.func.isRequired,

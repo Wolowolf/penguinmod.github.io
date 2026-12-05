@@ -15,7 +15,6 @@ const Selector = props => {
         buttons,
         containerRef,
         dragType,
-        isRtl,
         items,
         selectedItemIndex,
         draggingIndex,
@@ -42,7 +41,7 @@ const Selector = props => {
                     img={img}
                     moreButtons={moreButtons}
                     title={title}
-                    tooltipPlace={isRtl ? 'left' : 'right'}
+                    tooltipPlace="right"
                     onClick={onClick}
                 />
             </Box>
@@ -101,7 +100,6 @@ Selector.propTypes = {
     dragType: PropTypes.oneOf(Object.keys(DragConstants)),
     draggingIndex: PropTypes.number,
     draggingType: PropTypes.oneOf(Object.keys(DragConstants)),
-    isRtl: PropTypes.bool,
     items: PropTypes.arrayOf(PropTypes.shape({
         url: PropTypes.string,
         // eslint-disable-next-line react/forbid-prop-types
