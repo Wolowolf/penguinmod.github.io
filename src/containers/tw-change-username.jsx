@@ -4,7 +4,6 @@ import React from 'react';
 import {connect} from 'react-redux';
 import {defineMessages, injectIntl, intlShape} from 'react-intl';
 import {openUsernameModal} from '../reducers/modals';
-import {closeEditMenu} from '../reducers/menus';
 import isScratchDesktop from '../lib/isScratchDesktop';
 
 const messages = defineMessages({
@@ -49,7 +48,6 @@ const mapStateToProps = state => ({
 const mapDispatchToProps = dispatch => ({
     onOpenUsernameModal: () => {
         dispatch(openUsernameModal());
-        dispatch(closeEditMenu());
     }
 });
 

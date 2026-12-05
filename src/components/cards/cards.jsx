@@ -304,7 +304,7 @@ const Cards = props => {
     // edges of the workspace.
     const cardHorizontalDragOffset = 400; // ~80% of card width
     const cardVerticalDragOffset = expanded ? 257 : 0; // ~80% of card height, if expanded
-    const menuBarHeight = 48; // TODO: get pre-calculated from elsewhere?
+    const menuBarHeight = 24; // $menu-bar-height (1.5rem)
 
     if (x === 0 && y === 0) {
         // initialize positions

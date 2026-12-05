@@ -57,19 +57,51 @@
     cursor: pointer;
 }
 
-.language-icon {
-    height:  1.5rem;
-    vertical-align: middle;
+/* section 396: the bar's icons (16 px, in the bar's ink) */
+.menu-icon {
+    display: block;
+    width: 1rem;
+    height: 1rem;
 }
 
-.language-caret {
+.menu-icon svg {
+    display: block;
+}
+
+.errors-caret {
     margin: 0 .125rem;
 }
 
-.language-menu {
-    box-sizing: border-box;
-    display: inline-flex;
-    width: $language-selector-width;
+/* section 396: the language picker in the settings menu; flags keep their own colours on purpose */
+.language-row {
+    display: flex;
+    align-items: center;
+}
+
+.flag {
+    display: inline-block;
+    flex: none;
+    width: 1.25rem;
+    height: .9375rem;
+    margin-right: .5rem;
+    outline: var(--pm-hairline) solid $ui-edge;
+    /* not turned black or white like the menus' one-colour pictures (pm-theme-uses.css) */
+    filter: none !important;
+}
+
+.language-list {
+    list-style: none;
+}
+
+.language-list > ul {
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 0;
+    margin: 0;
+}
+
+.language-current {
+    background-color: var(--ui-selected);
 }
 
 .menu-bar-item {
@@ -94,16 +126,6 @@
     background-color: $ui-black-transparent;
 }
 
-.menu-bar-item.growable {
-    max-width: $menu-bar-item-max-width;
-    flex: 1;
-}
-
-.title-field-growable {
-    flex-grow: 1;
-    width: 2rem;
-}
-
 .file-group {
     display: flex;
     flex-direction: row;
@@ -111,21 +133,12 @@
 }
 
 .file-group .menu-bar-item {
-    padding: 0 0.75rem;
-}
-
-.menu-bar-item.language-menu {
     padding: 0 0.5rem;
 }
 
 .menu-bar-menu {
     margin-top: $menu-bar-height;
     z-index: $z-index-menu-bar;
-}
-
-.divider {
-    margin: 0 .5rem;
-    height: 34px;
 }
 
 .author-info {

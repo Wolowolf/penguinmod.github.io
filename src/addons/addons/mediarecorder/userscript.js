@@ -1,4 +1,5 @@
 import downloadBlob from "scratch-vm/src/web-shared/download-blob.js";
+import menuIconMarkup from "../../../lib/pm-menu-icons.js";
 
 export default async ({ addon, console, msg }) => {
     let recordElem;
@@ -11,6 +12,12 @@ export default async ({ addon, console, msg }) => {
     let recorder;
     let timeout;
     const isMp4CodecSupported = false;
+    // Section 396: a camera icon named "Record" when hovered; while waiting or recording, the state follows it.
+    const setRecordLabel = (text, title) => {
+        recordElem.innerHTML = menuIconMarkup("record");
+        if (text) recordElem.appendChild(Object.assign(document.createElement("span"), { className: "sa-record-text", textContent: text }));
+        recordElem.title = title || text || msg("record");
+    };
     // const isMp4CodecSupported = MediaRecorder.isTypeSupported('video/webm;codecs=h264');
     while (true) {
         const elem = await addon.tab.waitForElement('div[class*="menu-bar_file-group"] > div:last-child:not(.sa-record)', {
@@ -211,8 +218,7 @@ export default async ({ addon, console, msg }) => {
         };
         const disposeRecorder = () => {
             isRecording = false;
-            recordElem.textContent = msg("record");
-            recordElem.title = "";
+            setRecordLabel();
             recorder = null;
             recordBuffer = [];
             clearTimeout(timeout);
@@ -281,10 +287,7 @@ export default async ({ addon, console, msg }) => {
             }
             if (opts.waitUntilFlag) {
                 isWaitingForFlag = true;
-                Object.assign(recordElem, {
-                    textContent: msg("click-flag"),
-                    title: msg("click-flag-description"),
-                });
+                setRecordLabel(msg("click-flag"), msg("click-flag-description"));
                 abortController = new AbortController();
                 try {
                     await Promise.race([
@@ -367,11 +370,11 @@ export default async ({ addon, console, msg }) => {
             const delay = opts.delay || 0;
             const roundedDelay = Math.floor(delay);
             for (let index = 0; index < roundedDelay; index++) {
-                recordElem.textContent = msg("starting-in", { secs: roundedDelay - index });
+                setRecordLabel(msg("starting-in", { secs: roundedDelay - index }));
                 await new Promise((resolve) => setTimeout(resolve, 975));
             }
             setTimeout(() => {
-                recordElem.textContent = msg("stop");
+                setRecordLabel(msg("stop"));
                 
                 recorder.start(1000);
             }, (delay - roundedDelay) * 1000);
@@ -379,8 +382,8 @@ export default async ({ addon, console, msg }) => {
         if (!recordElem) {
             recordElem = Object.assign(document.createElement("div"), {
                 className: "sa-record " + elem.className,
-                textContent: msg("record"),
             });
+            setRecordLabel();
             recordElem.addEventListener("click", async () => {
                 if (isRecording) {
                     stopRecording();

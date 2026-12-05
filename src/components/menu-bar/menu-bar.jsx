@@ -11,21 +11,15 @@ import VM from 'scratch-vm';
 
 import Box from 'scratch-paint/src/components/box/box.jsx';
 import Button from '../button/button.jsx';
-import { ComingSoonTooltip } from '../coming-soon/coming-soon.jsx';
-import Divider from '../divider/divider.jsx';
-import LanguageSelector from '../../containers/language-selector.jsx';
+import LanguageMenu from './language-menu.jsx';
 import MenuBarMenu from './menu-bar-menu.jsx';
 import { MenuItem, MenuSection } from '../menu/menu.jsx';
-import ProjectTitleInput from './project-title-input.jsx';
 import AuthorInfo from './author-info.jsx';
 import SB3Downloader from '../../containers/sb3-downloader.jsx';
 import DeletionRestorer from '../../containers/deletion-restorer.jsx';
-import TurboMode from '../../containers/turbo-mode.jsx';
 import MenuBarHOC from '../../containers/menu-bar-hoc.jsx';
 
-import FramerateChanger from '../../containers/tw-framerate-changer.jsx';
-
-import { openTipsLibrary, openSettingsModal, openRestorePointModal, openProfilerModal } from '../../reducers/modals';
+import { openTipsLibrary, openSettingsModal, openRestorePointModal } from '../../reducers/modals';
 import { setPlayer } from '../../reducers/mode';
 import {
     autoUpdateProject,
@@ -46,18 +40,12 @@ import {
     openFileMenu,
     closeFileMenu,
     fileMenuOpen,
-    openEditMenu,
-    closeEditMenu,
-    editMenuOpen,
     openSettingsMenu,
     closeSettingsMenu,
     settingsMenuOpen,
     openErrorsMenu,
     closeErrorsMenu,
     errorsMenuOpen,
-    openLanguageMenu,
-    closeLanguageMenu,
-    languageMenuOpen,
     openLoginMenu,
     closeLoginMenu,
     loginMenuOpen
@@ -69,7 +57,6 @@ import collectMetadata from '../../lib/collect-metadata';
 import styles from './menu-bar.css';
 
 import dropdownCaret from './dropdown-caret.svg';
-import languageIcon from '../language-selector/language-icon.svg';
 import errorIcon from './tw-error.svg';
 import themeIcon from './tw-moon.svg';
 
@@ -77,20 +64,30 @@ import scratchLogo from './scratch-logo.svg';
 
 import sharedMessages from '../../lib/shared-messages';
 
-import { notScratchDesktop } from '../../lib/isScratchDesktop.js';
-
 import { downloadLogs } from '../../lib/pm-log-capture.js';
+import menuIconMarkup from '../../lib/pm-menu-icons.js';
 
-const ariaMessages = defineMessages({
-    language: {
-        id: 'gui.menuBar.LanguageSelector',
-        defaultMessage: 'language selector',
-        description: 'accessibility text for the language selection menu'
+const messages = defineMessages({
+    file: {
+        id: 'gui.menuBar.file',
+        defaultMessage: 'File',
+        description: 'Text for file dropdown menu'
     },
-    tutorials: {
-        id: 'gui.menuBar.tutorialsLibrary',
-        defaultMessage: 'Tutorials',
-        description: 'accessibility text for the tutorials button'
+    settings: {
+        id: 'gui.menuBar.settings',
+        defaultMessage: 'Settings',
+        description: 'Name of the settings menu'
+    },
+    addons: {
+        // Note: this string is used by scratch-vm for the addons blocks category
+        id: 'tw.menuBar.addons',
+        defaultMessage: 'Addons',
+        description: 'Menu bar item for addon settings'
+    },
+    theme: {
+        id: 'pm.menuBar.theme',
+        defaultMessage: 'Theme',
+        description: 'Name shown when hovering the menu bar button that switches between light and dark theme'
     }
 });
 
@@ -101,58 +98,6 @@ const twMessages = defineMessages({
         description: 'Error message in error menu'
     }
 });
-
-const MenuBarItemTooltip = ({
-    children,
-    className,
-    enable,
-    id,
-    place = 'bottom'
-}) => {
-    if (enable) {
-        return (
-            <React.Fragment>
-                {children}
-            </React.Fragment>
-        );
-    }
-    return (
-        <ComingSoonTooltip
-            className={classNames(styles.comingSoon, className)}
-            place={place}
-            tooltipClassName={styles.comingSoonTooltip}
-            tooltipId={id}
-        >
-            {children}
-        </ComingSoonTooltip>
-    );
-};
-
-
-MenuBarItemTooltip.propTypes = {
-    children: PropTypes.node,
-    className: PropTypes.string,
-    enable: PropTypes.bool,
-    id: PropTypes.string,
-    place: PropTypes.oneOf(['top', 'bottom', 'left', 'right'])
-};
-
-const MenuItemTooltip = ({ id, children, className }) => (
-    <ComingSoonTooltip
-        className={classNames(styles.comingSoon, className)}
-        place="right"
-        tooltipClassName={styles.comingSoonTooltip}
-        tooltipId={id}
-    >
-        {children}
-    </ComingSoonTooltip>
-);
-
-MenuItemTooltip.propTypes = {
-    children: PropTypes.node,
-    className: PropTypes.string,
-    id: PropTypes.string,
-};
 
 class MenuBar extends React.Component {
     constructor(props) {
@@ -167,7 +112,6 @@ class MenuBar extends React.Component {
             'handleClickAppSettings',
             'handleClickDownloadLogs',
             'handleKeyPress',
-            'handleLanguageMouseUp',
             'handleRestoreOption',
             'getSaveToComputerHandler',
             'restoreOptionMessage'
@@ -175,6 +119,10 @@ class MenuBar extends React.Component {
     }
     componentDidMount() {
         document.addEventListener('keydown', this.handleKeyPress);
+        document.documentElement.lang = this.props.locale;
+    }
+    componentDidUpdate(prevProps) {
+        if (prevProps.locale !== this.props.locale) document.documentElement.lang = this.props.locale;
     }
     componentWillUnmount() {
         document.removeEventListener('keydown', this.handleKeyPress);
@@ -221,7 +169,7 @@ class MenuBar extends React.Component {
     handleRestoreOption(restoreFun) {
         return () => {
             restoreFun();
-            this.props.onRequestCloseEdit();
+            this.props.onRequestCloseFile();
         };
     }
     handleKeyPress(event) {
@@ -240,11 +188,6 @@ class MenuBar extends React.Component {
                 this.props.onProjectTelemetryEvent('projectDidSave', metadata);
             }
         };
-    }
-    handleLanguageMouseUp(e) {
-        if (!this.props.languageMenuOpen) {
-            this.props.onClickLanguage(e);
-        }
     }
 
     handleClickMode(effect) {
@@ -305,7 +248,10 @@ class MenuBar extends React.Component {
             }
         }
     }
-    handleClickDownloadLogs() { downloadLogs(); }
+    handleClickDownloadLogs() {
+        downloadLogs();
+        this.props.onRequestCloseFile();
+    }
     render() {
         const saveNowMessage = (
             <FormattedMessage
@@ -328,6 +274,12 @@ class MenuBar extends React.Component {
                 id="gui.menuBar.new"
             />
         );
+        const {intl} = this.props;
+        // Section 396: the bar shows icons; each one's name appears when hovered (title, like the window buttons).
+        const fileName = intl.formatMessage(messages.file);
+        const settingsName = intl.formatMessage(messages.settings);
+        const addonsName = intl.formatMessage(messages.addons);
+        const themeName = intl.formatMessage(messages.theme);
         return (
             <Box
                 className={classNames(
@@ -350,39 +302,6 @@ class MenuBar extends React.Component {
                                 />
                             </div>
                         ) : null}
-                        {(this.props.canChangeLanguage) && (<div
-                            className={classNames(styles.menuBarItem, styles.hoverable, styles.languageMenu)}
-                        >
-                            <div>
-                                <img
-                                    className={styles.languageIcon}
-                                    src={languageIcon}
-                                    width="24"
-                                    height="24"
-                                />
-                                <img
-                                    className={styles.languageCaret}
-                                    src={dropdownCaret}
-                                    width="8"
-                                    height="5"
-                                />
-                            </div>
-                            <LanguageSelector label={this.props.intl.formatMessage(ariaMessages.language)} />
-                        </div>)}
-                        {/* tw: theme toggler */}
-                        {this.props.onClickTheme && (
-                            <div
-                                className={classNames(styles.menuBarItem, styles.hoverable)}
-                                onMouseUp={this.props.onClickTheme}
-                            >
-                                <img
-                                    src={themeIcon}
-                                    width="24"
-                                    height="24"
-                                    draggable={false}
-                                />
-                            </div>
-                        )}
                         {/* tw: display compile errors */}
                         {this.props.compileErrors.length > 0 && <div>
                             <div
@@ -393,11 +312,11 @@ class MenuBar extends React.Component {
                             >
                                 <div className={classNames(styles.errorsMenu)}>
                                     <img
-                                        className={styles.languageIcon}
+                                        className={styles.menuIcon}
                                         src={errorIcon}
                                     />
                                     <img
-                                        className={styles.languageCaret}
+                                        className={styles.errorsCaret}
                                         src={dropdownCaret}
                                     />
                                 </div>
@@ -419,7 +338,7 @@ class MenuBar extends React.Component {
                                     <MenuSection>
                                         {this.props.compileErrors.map(({ id, sprite, error }) => (
                                             <MenuItem key={id}>
-                                                {this.props.intl.formatMessage(twMessages.compileError, {
+                                                {intl.formatMessage(twMessages.compileError, {
                                                     sprite,
                                                     error
                                                 })}
@@ -429,17 +348,85 @@ class MenuBar extends React.Component {
                                 </MenuBarMenu>
                             </div>
                         </div>}
+                        {/* tw: theme toggler */}
+                        {this.props.onClickTheme && (
+                            <div
+                                aria-label={themeName}
+                                className={classNames(styles.menuBarItem, styles.hoverable)}
+                                title={themeName}
+                                onMouseUp={this.props.onClickTheme}
+                            >
+                                <img
+                                    className={styles.menuIcon}
+                                    src={themeIcon}
+                                    draggable={false}
+                                />
+                            </div>
+                        )}
+                        <div
+                            aria-label={settingsName}
+                            className={classNames(styles.menuBarItem, styles.hoverable, {
+                                [styles.active]: this.props.settingsMenuOpen
+                            })}
+                            title={settingsName}
+                            onMouseUp={this.props.onClickSettingsMenu}
+                        >
+                            <span
+                                className={styles.menuIcon}
+                                dangerouslySetInnerHTML={{__html: menuIconMarkup('settings')}}
+                            />
+                            <MenuBarMenu
+                                className={classNames(styles.menuBarMenu)}
+                                open={this.props.settingsMenuOpen}
+                                place="right"
+                                onRequestClose={this.props.onRequestCloseSettings}
+                            >
+                                <MenuItem onClick={this.props.onClickSettings}>
+                                    <FormattedMessage
+                                        defaultMessage="Game settings"
+                                        description="Menu bar item for the project's gameplay settings"
+                                        id="pm.menuBar.moreSettings"
+                                    />
+                                </MenuItem>
+                                {this.props.onClickAppSettings && (
+                                    <MenuItem onClick={this.handleClickAppSettings}>
+                                        <FormattedMessage
+                                            defaultMessage="App settings"
+                                            description="Menu bar item for the editor's always-on settings"
+                                            id="pm.menuBar.appSettings"
+                                        />
+                                    </MenuItem>
+                                )}
+                                <MenuSection>
+                                    <LanguageMenu />
+                                </MenuSection>
+                            </MenuBarMenu>
+                        </div>
+                        {this.props.onClickAddonSettings && (
+                            <div
+                                aria-label={addonsName}
+                                className={classNames(styles.menuBarItem, styles.hoverable)}
+                                title={addonsName}
+                                onMouseUp={this.props.onClickAddonSettings}
+                            >
+                                <span
+                                    className={styles.menuIcon}
+                                    dangerouslySetInnerHTML={{__html: menuIconMarkup('addons')}}
+                                />
+                            </div>
+                        )}
                         {(this.props.canManageFiles) && (
                             <div
+                                aria-label={fileName}
                                 className={classNames(styles.menuBarItem, styles.hoverable, {
                                     [styles.active]: this.props.fileMenuOpen
                                 })}
+                                title={fileName}
                                 onMouseUp={this.props.onClickFile}
                             >
-                                <FormattedMessage
-                                    defaultMessage="File"
-                                    description="Text for file dropdown menu"
-                                    id="gui.menuBar.file"
+                                <span
+                                    className={styles.menuIcon}
+                                    dangerouslySetInnerHTML={{__html: menuIconMarkup('file')}}
                                 />
                                 <MenuBarMenu
                                     className={classNames(styles.menuBarMenu)}
@@ -484,84 +471,33 @@ class MenuBar extends React.Component {
                                         <MenuItem
                                             onClick={this.props.onStartSelectingFileUpload}
                                         >
-                                            {this.props.intl.formatMessage(sharedMessages.loadFromComputerTitle)}
+                                            {intl.formatMessage(sharedMessages.loadFromComputerTitle)}
                                         </MenuItem>
-                                        <SB3Downloader>{(_className, downloadProject, extended) => (
+                                        <SB3Downloader>{(_className, _downloadProject, extended) => (
                                             <React.Fragment>
+                                                {/* Section 396: "Save" writes to the opened or last saved file
+                                                    (asks for one the first time), like Ctrl+S */}
+                                                <MenuItem onClick={this.getSaveToComputerHandler(extended.smartSave)}>
+                                                    <FormattedMessage
+                                                        defaultMessage="Save"
+                                                        description="Title of the button to save trimmed sound" /* the sound editor's translated "Save" */
+                                                        id="gui.soundEditor.save"
+                                                    />
+                                                </MenuItem>
                                                 {extended.available && (
-                                                    <React.Fragment>
-                                                        {extended.name !== null && (
+                                                    // eslint-disable-next-line max-len
+                                                    <MenuItem onClick={this.getSaveToComputerHandler(extended.saveAsNew)}>
+                                                        <FormattedMessage
+                                                            defaultMessage="Save as..."
                                                             // eslint-disable-next-line max-len
-                                                            <MenuItem onClick={this.getSaveToComputerHandler(extended.saveToLastFile)}>
-                                                                <FormattedMessage
-                                                                    defaultMessage="Save to {file}"
-                                                                    // eslint-disable-next-line max-len
-                                                                    description="Menu bar item to save project to an existing file on the user's computer"
-                                                                    id="tw.saveTo"
-                                                                    values={{
-                                                                        file: extended.name
-                                                                    }}
-                                                                />
-                                                            </MenuItem>
-                                                        )}
-                                                        {/* eslint-disable-next-line max-len */}
-                                                        <MenuItem onClick={this.getSaveToComputerHandler(extended.saveAsNew)}>
-                                                            <FormattedMessage
-                                                                defaultMessage="Save as..."
-                                                                // eslint-disable-next-line max-len
-                                                                description="Menu bar item to select a new file to save the project as"
-                                                                id="tw.saveAs"
-                                                            />
-                                                        </MenuItem>
-                                                    </React.Fragment>
-                                                )}
-                                                {notScratchDesktop() && (
-                                                    <MenuItem onClick={this.getSaveToComputerHandler(downloadProject)}>
-                                                        {extended.available ? (
-                                                            <FormattedMessage
-                                                                defaultMessage="Save to separate file..."
-                                                                // eslint-disable-next-line max-len
-                                                                description="Download the project once, without being able to easily save to the same spot"
-                                                                id="tw.oldDownload"
-                                                            />
-                                                        ) : (
-                                                            <FormattedMessage
-                                                                defaultMessage="Save to your computer"
-                                                                description="Menu bar item for downloading a project to your computer" // eslint-disable-line max-len
-                                                                id="gui.menuBar.downloadToComputer"
-                                                            />
-                                                        )}
+                                                            description="Menu bar item to select a new file to save the project as"
+                                                            id="tw.saveAs"
+                                                        />
                                                     </MenuItem>
                                                 )}
                                             </React.Fragment>
                                         )}</SB3Downloader>
                                     </MenuSection>
-                                    {this.props.isDirectoryPickerSupported && (
-                                        <MenuSection>
-                                            <MenuItem
-                                                onClick={this.props.onStartFolderUpload}
-                                            >
-                                                <FormattedMessage
-                                                    defaultMessage="Load from a folder"
-                                                    description="Loads the contents of a folder as if it was a project zip"
-                                                    id="pm.menuBar.loadFromFolder"
-                                                />
-                                            </MenuItem>
-                                            <SB3Downloader>{(_className, downloadProject, extended) => (
-                                                <React.Fragment>
-                                                    <MenuItem
-                                                        onClick={this.getSaveToComputerHandler(extended.saveAsFolder)}
-                                                    >
-                                                        <FormattedMessage
-                                                            defaultMessage="Export project to folder"
-                                                            description="Exports the contents of a project save to a folder"
-                                                            id="pm.menuBar.ExportToFolder"
-                                                        />
-                                                    </MenuItem>
-                                                </React.Fragment>
-                                            )}</SB3Downloader>
-                                        </MenuSection>
-                                    )}
                                     {this.props.onClickPackager && (
                                         <MenuSection>
                                             <MenuItem
@@ -584,171 +520,33 @@ class MenuBar extends React.Component {
                                                 id="tw.menuBar.restorePoints"
                                             />
                                         </MenuItem>
+                                        {this.props.isPlayerOnly ? null : (
+                                            <DeletionRestorer>{(handleRestore, { restorable, deletedItem }) => (
+                                                <MenuItem
+                                                    className={classNames({ [styles.disabled]: !restorable })}
+                                                    onClick={this.handleRestoreOption(handleRestore)}
+                                                >
+                                                    {this.restoreOptionMessage(deletedItem)}
+                                                </MenuItem>
+                                            )}</DeletionRestorer>
+                                        )}
+                                    </MenuSection>
+                                    <MenuSection>
+                                        <MenuItem onClick={this.handleClickDownloadLogs}>
+                                            <FormattedMessage
+                                                defaultMessage="Download Logs"
+                                                description="Menu bar button to download all logs stored by the browser."
+                                                id="pm.menuBar.downloadLogs"
+                                            />
+                                        </MenuItem>
                                     </MenuSection>
                                 </MenuBarMenu>
                             </div>
                         )}
-                        <div
-                            className={classNames(styles.menuBarItem, styles.hoverable, {
-                                [styles.active]: this.props.editMenuOpen
-                            })}
-                            onMouseUp={this.props.onClickEdit}
-                        >
-                            <div className={classNames(styles.editMenu)}>
-                                <FormattedMessage
-                                    defaultMessage="Edit"
-                                    description="Text for edit dropdown menu"
-                                    id="gui.menuBar.edit"
-                                />
-                            </div>
-                            <MenuBarMenu
-                                className={classNames(styles.menuBarMenu)}
-                                open={this.props.editMenuOpen}
-                                place="right"
-                                onRequestClose={this.props.onRequestCloseEdit}
-                            >
-                                {this.props.isPlayerOnly ? null : (
-                                    <DeletionRestorer>{(handleRestore, { restorable, deletedItem }) => (
-                                        <MenuItem
-                                            className={classNames({ [styles.disabled]: !restorable })}
-                                            onClick={this.handleRestoreOption(handleRestore)}
-                                        >
-                                            {this.restoreOptionMessage(deletedItem)}
-                                        </MenuItem>
-                                    )}</DeletionRestorer>
-                                )}
-                                <MenuSection>
-                                    <TurboMode>{(toggleTurboMode, { turboMode }) => (
-                                        <MenuItem onClick={toggleTurboMode}>
-                                            {turboMode ? (
-                                                <FormattedMessage
-                                                    defaultMessage="Turn off Turbo Mode"
-                                                    description="Menu bar item for turning off turbo mode"
-                                                    id="gui.menuBar.turboModeOff"
-                                                />
-                                            ) : (
-                                                <FormattedMessage
-                                                    defaultMessage="Turn on Turbo Mode"
-                                                    description="Menu bar item for turning on turbo mode"
-                                                    id="gui.menuBar.turboModeOn"
-                                                />
-                                            )}
-                                        </MenuItem>
-                                    )}</TurboMode>
-                                    <FramerateChanger>{(changeFramerate, { framerate }) => (
-                                        <MenuItem onClick={changeFramerate}>
-                                            {framerate === 60 ? (
-                                                <FormattedMessage
-                                                    defaultMessage="Turn off 60 FPS Mode"
-                                                    description="Menu bar item for turning off 60 FPS mode"
-                                                    id="tw.menuBar.60off"
-                                                />
-                                            ) : (
-                                                <FormattedMessage
-                                                    defaultMessage="Turn on 60 FPS Mode"
-                                                    description="Menu bar item for turning on 60 FPS mode"
-                                                    id="tw.menuBar.60on"
-                                                />
-                                            )}
-                                        </MenuItem>
-                                    )}</FramerateChanger>
-                                </MenuSection>
-                                <MenuSection>
-                                    <MenuItem onClick={this.props.onClickProfiler}>
-                                        <FormattedMessage
-                                            defaultMessage="Profiler"
-                                            description="Menu bar item that opens the profiler window"
-                                            id="pm.menuBar.profiler"
-                                        />
-                                    </MenuItem>
-                                    <MenuItem onClick={this.handleClickDownloadLogs}>
-                                        <FormattedMessage
-                                            defaultMessage="Download Logs"
-                                            description="Menu bar button to download all logs stored by the browser."
-                                            id="pm.menuBar.downloadLogs"
-                                        />
-                                    </MenuItem>
-                                </MenuSection>
-                            </MenuBarMenu>
-                        </div>
-                        {this.props.onClickAddonSettings && (
-                            <div
-                                className={classNames(styles.menuBarItem, styles.hoverable)}
-                                onMouseUp={this.props.onClickAddonSettings}
-                            >
-                                <div>
-                                    <FormattedMessage
-                                        // Note: this string is used by scratch-vm for the addons blocks category
-                                        defaultMessage="Addons"
-                                        description="Menu bar item for addon settings"
-                                        id="tw.menuBar.addons"
-                                    />
-                                </div>
-                            </div>
-                        )}
-                        <div
-                            className={classNames(styles.menuBarItem, styles.hoverable, {
-                                [styles.active]: this.props.settingsMenuOpen
-                            })}
-                            onMouseUp={this.props.onClickSettingsMenu}
-                        >
-                            <div>
-                                <FormattedMessage
-                                    defaultMessage="Settings"
-                                    description="Text for the settings dropdown menu"
-                                    id="pm.menuBar.gameplaySettings"
-                                />
-                            </div>
-                            <MenuBarMenu
-                                className={classNames(styles.menuBarMenu)}
-                                open={this.props.settingsMenuOpen}
-                                place="right"
-                                onRequestClose={this.props.onRequestCloseSettings}
-                            >
-                                <MenuItem onClick={this.props.onClickSettings}>
-                                    <FormattedMessage
-                                        defaultMessage="Game settings"
-                                        description="Menu bar item for the project's gameplay settings"
-                                        id="pm.menuBar.moreSettings"
-                                    />
-                                </MenuItem>
-                                {this.props.onClickAppSettings && (
-                                    <MenuItem onClick={this.handleClickAppSettings}>
-                                        <FormattedMessage
-                                            defaultMessage="App settings"
-                                            description="Menu bar item for the editor's always-on settings"
-                                            id="pm.menuBar.appSettings"
-                                        />
-                                    </MenuItem>
-                                )}
-                            </MenuBarMenu>
-                        </div>
                     </div>
-                    <Divider className={classNames(styles.divider)} />
-                    {/* {(this.props.authorUsername && this.props.authorUsername !== this.props.username) ? (
-                        <AuthorInfo
-                            className={styles.authorInfo}
-                            imageUrl={this.props.authorThumbnailUrl}
-                            projectId={this.props.projectId}
-                            // projectTitle={this.props.projectTitle}
-                            userId={this.props.authorId}
-                            username={this.props.authorUsername}
-                        />
-                    ) : null} */}
-                    {this.props.canEditTitle ? (
-                        <div className={classNames(styles.menuBarItem, styles.growable)}>
-                            <MenuBarItemTooltip
-                                enable
-                                id="title-field"
-                            >
-                                <ProjectTitleInput
-                                    className={classNames(styles.titleFieldGrowable)}
-                                />
-                            </MenuBarItemTooltip>
-                        </div>
-                    ) : null}
                     {/* PMDESKTOP_STAGE_PATCH: "See Project Page" and "Upload" buttons removed */}
                     {/* PMDESKTOP_STAGE_PATCH: "Back to Home" button removed */}
+                    {/* Section 396: project title field removed; the window buttons sit at the bar's right end */}
                 </div>
                 {/* PMDESKTOP: save status and its messages removed from the menu bar */}
             </Box>
@@ -765,10 +563,8 @@ MenuBar.propTypes = {
     authorThumbnailUrl: PropTypes.string,
     authorUsername: PropTypes.oneOfType([PropTypes.string, PropTypes.bool]),
     autoUpdateProject: PropTypes.func,
-    canChangeLanguage: PropTypes.bool,
     canCreateCopy: PropTypes.bool,
     canCreateNew: PropTypes.bool,
-    canEditTitle: PropTypes.bool,
     canManageFiles: PropTypes.bool,
     canRemix: PropTypes.bool,
     canSave: PropTypes.bool,
@@ -780,18 +576,15 @@ MenuBar.propTypes = {
         id: PropTypes.number
     })),
     confirmReadyToReplaceProject: PropTypes.func,
-    editMenuOpen: PropTypes.bool,
     settingsMenuOpen: PropTypes.bool,
     enableCommunity: PropTypes.bool,
     fileMenuOpen: PropTypes.bool,
     handleSaveProject: PropTypes.func,
     intl: intlShape,
-    isDirectoryPickerSupported: PropTypes.bool,
     isPlayerOnly: PropTypes.bool,
     isShared: PropTypes.bool,
     isShowingProject: PropTypes.bool,
     isUpdating: PropTypes.bool,
-    languageMenuOpen: PropTypes.bool,
     locale: PropTypes.string.isRequired,
     loginMenuOpen: PropTypes.bool,
     logo: PropTypes.string,
@@ -810,10 +603,8 @@ MenuBar.propTypes = {
     onClickTheme: PropTypes.func,
     onClickPackager: PropTypes.func,
     onClickRestorePoints: PropTypes.func,
-    onClickEdit: PropTypes.func,
     onClickSettingsMenu: PropTypes.func,
     onClickFile: PropTypes.func,
-    onClickLanguage: PropTypes.func,
     onClickLogin: PropTypes.func,
     onClickLogo: PropTypes.func,
     onClickNew: PropTypes.func,
@@ -822,7 +613,6 @@ MenuBar.propTypes = {
     onClickSave: PropTypes.func,
     onClickSaveAsCopy: PropTypes.func,
     onClickSettings: PropTypes.func,
-    onClickProfiler: PropTypes.func,
     onClickErrors: PropTypes.func,
     onRequestCloseErrors: PropTypes.func,
     onLogOut: PropTypes.func,
@@ -832,15 +622,12 @@ MenuBar.propTypes = {
     onRequestOpenAbout: PropTypes.func,
     onRequestCloseAbout: PropTypes.func,
     onRequestCloseAccount: PropTypes.func,
-    onRequestCloseEdit: PropTypes.func,
     onRequestCloseSettings: PropTypes.func,
     onRequestCloseFile: PropTypes.func,
-    onRequestCloseLanguage: PropTypes.func,
     onRequestCloseLogin: PropTypes.func,
     onSeeCommunity: PropTypes.func,
     onShare: PropTypes.func,
     onStartSelectingFileUpload: PropTypes.func,
-    onStartFolderUpload: PropTypes.func,
     onToggleLoginOpen: PropTypes.func,
     projectId: PropTypes.string,
     projectTitle: PropTypes.string,
@@ -871,12 +658,10 @@ const mapStateToProps = (state, ownProps) => {
         authorUsername: state.scratchGui.tw.author.username,
         compileErrors: state.scratchGui.tw.compileErrors,
         fileMenuOpen: fileMenuOpen(state),
-        editMenuOpen: editMenuOpen(state),
         settingsMenuOpen: settingsMenuOpen(state),
         isPlayerOnly: state.scratchGui.mode.isPlayerOnly,
         isUpdating: getIsUpdating(loadingState),
         isShowingProject: getIsShowingProject(loadingState),
-        languageMenuOpen: languageMenuOpen(state),
         locale: state.locales.locale,
         loginMenuOpen: loginMenuOpen(state),
         projectId: state.scratchGui.projectState.projectId,
@@ -899,12 +684,8 @@ const mapDispatchToProps = dispatch => ({
     onRequestCloseAccount: () => dispatch(closeAccountMenu()),
     onClickFile: () => dispatch(openFileMenu()),
     onRequestCloseFile: () => dispatch(closeFileMenu()),
-    onClickEdit: () => dispatch(openEditMenu()),
-    onRequestCloseEdit: () => dispatch(closeEditMenu()),
     onClickSettingsMenu: () => dispatch(openSettingsMenu()),
     onRequestCloseSettings: () => dispatch(closeSettingsMenu()),
-    onClickLanguage: () => dispatch(openLanguageMenu()),
-    onRequestCloseLanguage: () => dispatch(closeLanguageMenu()),
     onClickLogin: () => dispatch(openLoginMenu()),
     onRequestCloseLogin: () => dispatch(closeLoginMenu()),
     onClickErrors: () => dispatch(openErrorsMenu()),
@@ -922,10 +703,6 @@ const mapDispatchToProps = dispatch => ({
     onClickSettings: () => {
         dispatch(openSettingsModal());
         dispatch(closeSettingsMenu());
-    },
-    onClickProfiler: () => {
-        dispatch(openProfilerModal());
-        dispatch(closeEditMenu());
     },
     onSeeCommunity: () => dispatch(setPlayer(true))
 });

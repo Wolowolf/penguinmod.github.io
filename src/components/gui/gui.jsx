@@ -92,9 +92,7 @@ const GUIComponent = props => {
         backpackVisible,
         blocksTabVisible,
         cardsVisible,
-        canChangeLanguage,
         canCreateNew,
-        canEditTitle,
         canManageFiles,
         canRemix,
         canSave,
@@ -144,7 +142,6 @@ const GUIComponent = props => {
         onShare,
         onShowPrivacyPolicy,
         onStartSelectingFileUpload,
-        onStartFolderUpload,
         onTelemetryModalCancel,
         onTelemetryModalOptIn,
         onTelemetryModalOptOut,
@@ -355,17 +352,14 @@ const GUIComponent = props => {
                         authorId={authorId}
                         authorThumbnailUrl={authorThumbnailUrl}
                         authorUsername={authorUsername}
-                        canChangeLanguage={canChangeLanguage}
                         canCreateCopy={canCreateCopy}
                         canCreateNew={canCreateNew}
-                        canEditTitle={canEditTitle}
                         canManageFiles={canManageFiles}
                         canRemix={canRemix}
                         canSave={canSave}
                         canShare={canShare}
                         className={styles.menuBarPosition}
                         enableCommunity={enableCommunity}
-                        isDirectoryPickerSupported={!!window.showDirectoryPicker}
                         isShared={isShared}
                         logo={logo}
                         renderLogin={renderLogin}
@@ -385,7 +379,6 @@ const GUIComponent = props => {
                         onSeeCommunity={onSeeCommunity}
                         onShare={onShare}
                         onStartSelectingFileUpload={onStartSelectingFileUpload}
-                        onStartFolderUpload={onStartFolderUpload}
                         onToggleLoginOpen={onToggleLoginOpen}
                     />
                 ) : null}
@@ -484,10 +477,8 @@ GUIComponent.propTypes = {
     backpackVisible: PropTypes.bool,
     basePath: PropTypes.string,
     blocksTabVisible: PropTypes.bool,
-    canChangeLanguage: PropTypes.bool,
     canCreateCopy: PropTypes.bool,
     canCreateNew: PropTypes.bool,
-    canEditTitle: PropTypes.bool,
     canManageFiles: PropTypes.bool,
     canRemix: PropTypes.bool,
     canSave: PropTypes.bool,
@@ -535,7 +526,6 @@ GUIComponent.propTypes = {
     onShare: PropTypes.func,
     onShowPrivacyPolicy: PropTypes.func,
     onStartSelectingFileUpload: PropTypes.func,
-    onStartFolderUpload: PropTypes.func,
     onTabSelect: PropTypes.func,
     onTelemetryModalCancel: PropTypes.func,
     onTelemetryModalOptIn: PropTypes.func,
@@ -560,9 +550,7 @@ GUIComponent.defaultProps = {
     backpackHost: null,
     backpackVisible: false,
     basePath: './',
-    canChangeLanguage: true,
     canCreateNew: false,
-    canEditTitle: false,
     canManageFiles: true,
     canRemix: false,
     canSave: false,

@@ -48,3 +48,8 @@ p.mediaRecorderPopupOption {
 .mediaRecorderPopupButtons button:nth-of-type(1) {
   color: black;
 }
+
+/* section 396: state text after the camera icon while waiting or recording */
+.sa-record-text {
+  margin-left: 0.25rem;
+}

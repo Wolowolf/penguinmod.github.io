@@ -9,7 +9,6 @@ const RenderGUI = props => (
         cloudHost={cloudHost}
         canSave={false}
         basePath={process.env.ROOT}
-        canEditTitle
         enableCommunity
         {...props}
     />

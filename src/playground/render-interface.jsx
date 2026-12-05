@@ -326,7 +326,6 @@ class Interface extends React.Component {
                 {isHomepage ? (
                     <div className={styles.menu}>
                         <WrappedMenuBar
-                            canChangeLanguage
                             canManageFiles
                             enableSeeInside
                             onClickAddonSettings={handleClickAddonSettings}
