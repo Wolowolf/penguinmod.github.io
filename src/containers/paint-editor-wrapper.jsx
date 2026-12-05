@@ -88,7 +88,8 @@ class PaintEditorWrapper extends React.Component {
     // at 100 % size around the rotation centre, y up. Empty while the sprite is hidden (no outline is worked out).
     handleTraceHitbox (level) {
         // Desktop fork (sections 379, 381, 383): the costume's automatic hitbox at this level, as shapes: the thorough
-        // fit when it is done, else the quick fit until it is (the fitter starts on this costume first)
+        // fit when it is done, else (section 389) the best set its search has found so far and how far it is (the
+        // fitter starts on this costume first); the quick fit only where the editor cannot search (no workers)
         const vm = this.props.vm;
         const target = vm.editingTarget;
         if (!vm.renderer || !target || typeof target.drawableID !== 'number') return [];
