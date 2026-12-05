@@ -15,8 +15,6 @@ import leftArrow from './icon--prev.svg';
 import helpIcon from '../../lib/assets/icon--tutorials.svg';
 import closeIcon from './icon--close.svg';
 
-import {translateVideo} from '../../lib/libraries/decks/translate-video.js';
-import {translateImage} from '../../lib/libraries/decks/translate-image.js';
 
 const CardHeader = ({onCloseCards, onShrinkExpandCards, onShowAll, totalSteps, step, expanded}) => (
     <div className={expanded ? styles.headerButtons : classNames(styles.headerButtons, styles.headerButtonsHidden)}>
@@ -362,7 +360,7 @@ const Cards = props => {
                                         <VideoStep
                                             dragging={dragging}
                                             expanded={expanded}
-                                            video={translateVideo(steps[step].video, locale)}
+                                            video={steps[step].video}
                                         />
                                     ) : ( // Else show the deck image and title
                                         <ImageStep
@@ -372,7 +370,7 @@ const Cards = props => {
                                     )
                                 ) : (
                                     <ImageStep
-                                        image={translateImage(steps[step].image, locale)}
+                                        image={steps[step].image}
                                         title={steps[step].title}
                                     />
                                 )

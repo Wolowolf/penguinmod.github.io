@@ -1,9 +1,6 @@
 import React from 'react';
 import {mountWithIntl} from '../../helpers/intl-helpers.jsx';
 
-// Mock this utility because it uses dynamic imports that do not work with jest
-jest.mock('../../../src/lib/libraries/decks/translate-image.js', () => {});
-
 import Cards, {ImageStep, VideoStep} from '../../../src/components/cards/cards.jsx';
 
 describe('Cards component', () => {
