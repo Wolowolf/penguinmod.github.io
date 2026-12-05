@@ -9,6 +9,7 @@ export default {
   "jump-to-def": () => require("../addons/jump-to-def/_runtime_entry.js"),
   "editor-searchable-dropdowns": () => import(/* webpackChunkName: "addon-default-entry" */ "../addons/editor-searchable-dropdowns/_runtime_entry.js"),
   "hide-flyout": () => import(/* webpackChunkName: "addon-entry-hide-flyout" */ "../addons/hide-flyout/_runtime_entry.js"),
+  "palette-width": () => import(/* webpackChunkName: "addon-entry-palette-width" */ "../addons/palette-width/_runtime_entry.js"),
   "mediarecorder": () => import(/* webpackChunkName: "addon-entry-mediarecorder" */ "../addons/mediarecorder/_runtime_entry.js"),
   "drag-drop": () => require("../addons/drag-drop/_runtime_entry.js"),
   "mute-project": () => require("../addons/mute-project/_runtime_entry.js"),

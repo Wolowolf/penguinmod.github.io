@@ -78,13 +78,25 @@
     stroke-linejoin: round;
 }
 
-/* context menus */
+/* menus: the menu bar's menus, right-click menus (GUI and code area) are as wide as their
+   longest item, with the same space on all four sides of each item and none around them */
+:root {
+    --pm-menu-pad: 8px;
+}
 .blocklyWidgetDiv .goog-menu {
     background: var(--ui-secondary);
     border-color: var(--ui-edge);
 }
+.blocklyWidgetDiv .goog-menu.blocklyContextMenu {
+    padding: 0;
+}
 .blocklyWidgetDiv .goog-menuitem {
     color: var(--text-primary);
+}
+/* three classes: beats the library's highlight/hover padding; a separator's inline border-top stays */
+.blocklyWidgetDiv .blocklyContextMenu .goog-menuitem {
+    padding: var(--pm-menu-pad);
+    border-width: 0;
 }
 .blocklyWidgetDiv .goog-menuitem.goog-menuitem-highlight,
 .blocklyWidgetDiv .goog-menuitem-hover {

@@ -7,9 +7,7 @@
     background-color: $ui-secondary;
     padding: 0;
     margin: 0;
-    min-width: 186px;
-    /* tw: no max width */
-    /* max-width: 260px; */
+    /* as wide as its longest item (pm-theme-uses.css "menus") */
     overflow: visible;
     color: var(--text-primary);
     /* section 222: this background's ink, accent and tints */
@@ -32,9 +30,8 @@
 
 .menu-item {
     display: block;
-    line-height: 34px;
     white-space: nowrap;
-    padding: 0 10px;
+    padding: var(--pm-menu-pad);
     font-size: .75rem;
     margin: 0;
     font-weight: bold;

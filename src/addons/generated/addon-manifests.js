@@ -8,6 +8,7 @@ import _paint_tool_panel from "../addons/paint-tool-panel/_manifest_entry.js";
 import _jump_to_def from "../addons/jump-to-def/_manifest_entry.js";
 import _editor_searchable_dropdowns from "../addons/editor-searchable-dropdowns/_manifest_entry.js";
 import _hide_flyout from "../addons/hide-flyout/_manifest_entry.js";
+import _palette_width from "../addons/palette-width/_manifest_entry.js";
 import _mediarecorder from "../addons/mediarecorder/_manifest_entry.js";
 import _drag_drop from "../addons/drag-drop/_manifest_entry.js";
 import _mute_project from "../addons/mute-project/_manifest_entry.js";
@@ -68,6 +69,7 @@ export default {
   "jump-to-def": _jump_to_def,
   "editor-searchable-dropdowns": _editor_searchable_dropdowns,
   "hide-flyout": _hide_flyout,
+  "palette-width": _palette_width,
   "mediarecorder": _mediarecorder,
   "drag-drop": _drag_drop,
   "mute-project": _mute_project,

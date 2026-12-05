@@ -7,6 +7,7 @@ const addons = [
     'jump-to-def',
     'editor-searchable-dropdowns',
     'hide-flyout',
+    'palette-width',
     'mediarecorder',
     'drag-drop',
     'pause',

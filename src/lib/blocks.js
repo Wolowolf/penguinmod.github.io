@@ -59,8 +59,8 @@ export default function (vm) {
                 .forEach(pmMarkCut));
         }
 
-        // The blocks library assumes the category menu is 60 px wide (toolbox width =
-        // menu + flyout). Ours is wider, so add the difference; otherwise the menu would
+        // The blocks library assumes the category menu is 60 px wide and the palette 250 px (toolbox
+        // width = menu + flyout). Ours is wider, so add the difference; otherwise the menu would
         // cover the left edge of the block palette.
         const toolboxProto = ScratchBlocks.Toolbox.prototype;
         const originalGetWidth = toolboxProto.getWidth;
@@ -70,7 +70,11 @@ export default function (vm) {
             const table = this.categoryMenu_ && this.categoryMenu_.table;
             const width = (box && box.offsetWidth) || (table && table.offsetWidth);
             if (width) this.pmMenuWidth = width;
-            return originalGetWidth.apply(this, arguments) + Math.max(0, (this.pmMenuWidth || 60) - 60);
+            // the palette's width can change (palette-width addon): Toolbox.width counts it as 250
+            const flyout = this.flyout_;
+            const flyoutExtra = flyout ? flyout.getWidth() - flyout.DEFAULT_WIDTH : 0;
+            return originalGetWidth.apply(this, arguments) + Math.max(0, (this.pmMenuWidth || 60) - 60) +
+                flyoutExtra;
         };
     }
 
