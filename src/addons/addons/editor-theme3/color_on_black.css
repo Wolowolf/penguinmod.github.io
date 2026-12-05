@@ -4,9 +4,6 @@
 .u-dropdown-searchbar:focus {
   background-color: var(--editorTheme3-hoveredItem);
 }
-.blocklyDropDownDiv .goog-menuitem-checkbox {
-  filter: brightness(0) invert(1);
-}
 
 .scratchCommentRect {
   fill: #282828;

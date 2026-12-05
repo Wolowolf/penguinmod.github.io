@@ -98,6 +98,23 @@
     padding: var(--pm-menu-pad);
     border-width: 0;
 }
+/* block drop-down menus: no strip around them, items as in the menus above; the chosen item
+   gets an outline in the menu's ink (the check mark needed 28 px of room on the left) */
+.blocklyDropDownDiv:has(.blocklyDropdownMenu) {
+    padding: 0;
+}
+.blocklyDropDownDiv .blocklyDropdownMenu .goog-menuitem {
+    padding: var(--pm-menu-pad);
+    min-height: 0;
+    border-width: 0;
+}
+.blocklyDropDownDiv .blocklyDropdownMenu .goog-menuitem-checkbox {
+    display: none;
+}
+.blocklyDropDownDiv .blocklyDropdownMenu .goog-option-selected {
+    outline: var(--pm-hairline) solid currentColor;
+    outline-offset: calc(-1 * var(--pm-hairline));
+}
 .blocklyWidgetDiv .goog-menuitem.goog-menuitem-highlight,
 .blocklyWidgetDiv .goog-menuitem-hover {
     background-color: var(--ui-tertiary);
