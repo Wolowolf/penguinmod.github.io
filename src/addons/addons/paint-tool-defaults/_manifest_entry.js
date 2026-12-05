@@ -4,7 +4,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Costume editor tool defaults",
-  "description": "Changes the default fill and outline colors, the outline size and the Brush, Eraser and Pen smoothing used by the costume editor.",
+  "description": "Sets the costume editor's default fill and outline colors, outline size and Brush, Eraser and Pen smoothing.",
   "credits": [
     {
       "name": "GarboMuffin"

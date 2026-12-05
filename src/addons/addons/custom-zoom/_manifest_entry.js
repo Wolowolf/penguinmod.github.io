@@ -4,7 +4,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Customizable code area zoom",
-  "description": "Choose custom settings for the minimum, maximum, speed, and start size of the zoom of scripts in the code area, and autohide the controls.",
+  "description": "Sets the code area's minimum, maximum and start zoom and the zoom speed, and can hide the zoom buttons.",
   "tags": [],
   "credits": [
     {

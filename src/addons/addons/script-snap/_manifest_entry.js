@@ -3,7 +3,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Snap scripts to grid",
-  "description": "Drag a script to automatically align its position to the code area dots.",
+  "description": "Aligns dropped scripts to the dots of the code area.",
   "tags": [],
   "credits": [
     {

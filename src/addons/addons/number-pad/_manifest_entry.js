@@ -3,7 +3,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Always show number pad",
-  "description": "Show Scratch's number pad input when editing number fields on all devices, instead of only touchscreen devices.",
+  "description": "Shows the number pad when editing number fields on every device, not only on touchscreens.",
   "credits": [
     {
       "name": "GarboMuffin"

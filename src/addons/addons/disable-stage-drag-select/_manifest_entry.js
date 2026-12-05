@@ -3,7 +3,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Non-draggable sprites in editor",
-  "description": "Removes the ability to drag sprites around on the stage in the editor, except those explicitly set as draggable. Hold Shift while dragging a sprite to move it normally.",
+  "description": "Stops sprites from being dragged on the stage in the editor, except draggable ones. Hold Shift to drag any sprite.",
   "credits": [
     {
       "name": "Chrome_Cat"

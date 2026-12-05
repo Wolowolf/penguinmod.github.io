@@ -4,7 +4,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Block transparency",
-  "description": "Adjust the transparency for blocks in the editor, with separate options for orphaned blocks (those without a hat block at the top) and blocks that are being dragged.",
+  "description": "Makes blocks see-through, with separate amounts for loose blocks (no hat block on top) and dragged blocks.",
   "tags": [],
   "dynamicDisable": true,
   "credits": [

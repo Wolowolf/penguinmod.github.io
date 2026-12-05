@@ -5,7 +5,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Customizable block colors",
-  "description": "Edit block colors for each category in the editor.",
+  "description": "Changes the block colors of each category, of block inputs and comments, and the block text color.",
   "credits": [
     {
       "name": "NitroCipher/ZenithRogue"

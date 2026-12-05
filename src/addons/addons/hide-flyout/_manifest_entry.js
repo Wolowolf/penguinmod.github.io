@@ -5,19 +5,13 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Auto-hiding block palette",
-  "description": "Hides the block palette if not hovered. Click the lock icon to lock it in place temporarily. Alternatively, use \"category click\" mode.",
+  "description": "Hides the block palette until you hover over it or a category, or click a category; the lock icon keeps it open. With palette area hover, blocks dropped there are still deleted.",
   "credits": [
     {
       "name": "TheColaber"
     },
     {
       "name": "Maximouse"
-    }
-  ],
-  "info": [
-    {
-      "text": "\"Palette area hover\" mode only extends the viewing area. If you want to be able to drag blocks into that area without them getting trashed, use one of the other modes.",
-      "id": "hoverExplanation"
     }
   ],
   "dynamicDisable": true,

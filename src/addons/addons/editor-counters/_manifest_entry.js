@@ -2,7 +2,7 @@
 const manifest = {
   "editorOnly": true,
   "name": "Mouse, clone and block counters",
-  "description": "Shows the mouse x/y position and the number of clones above the stage, and the total number of blocks in the project in the menu bar. Each one can be turned off.",
+  "description": "Shows the mouse x/y and the number of clones above the stage and the project's block count in the menu bar. Each one can be turned off.",
   "credits": [
     {
       "name": "Jeffalo"

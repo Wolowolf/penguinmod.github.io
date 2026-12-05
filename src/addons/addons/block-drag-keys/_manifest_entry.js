@@ -4,7 +4,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Drag blocks with Ctrl and Alt",
-  "description": "Hold Ctrl/Cmd while dragging to grab a single block out of the middle of a script instead of the whole stack below it. Hold Alt/Option while dragging to duplicate a script; hold Ctrl/Cmd as well to duplicate only that one block.",
+  "description": "Ctrl/Cmd+drag grabs one block out of a script instead of the whole stack below it. Alt/Option+drag duplicates the script; with Ctrl/Cmd as well, only that one block.",
   "credits": [
     {
       "name": "lisa_wolfgang"

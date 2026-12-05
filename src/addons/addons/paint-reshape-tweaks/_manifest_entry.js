@@ -4,7 +4,7 @@ const manifest = {
   "offSetting": { "id": "handleShape", "value": "default" },
   "editorOnly": true,
   "name": "Reshape Tool Tweaks",
-  "description": "Tweaks the reshape tool in the costume editor. Square handles, customized size, and more!",
+  "description": "Changes the size and shape of the reshape tool's handles in the costume editor.",
   "tags": [
     "new",
     "theme"

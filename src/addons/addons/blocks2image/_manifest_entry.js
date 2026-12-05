@@ -2,7 +2,7 @@
 const manifest = {
   "editorOnly": true,
   "name": "Save blocks as image",
-  "description": "Right click the code area to export blocks as SVG/PNG images.",
+  "description": "Right-click the code area to save blocks as SVG or PNG images.",
   "tags": [],
   "credits": [
     {

@@ -5,7 +5,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Single or modular blocks",
-  "description": "Shows only one of the two kinds of blocks in the block palette, for built-in and extension blocks: single blocks (two inputs, one symbol, like \"( ) + ( )\") or modular blocks (− / + buttons add inputs or branches, like \"( ) [+] ( ) [+] ( )\"). Blocks already in your project stay and keep working. Modular mode also hides Controls Expansion \"if … else if\" blocks and Extra Controls \"if [ID]\" / \"else [ID]\". Search (Insert blocks by name) only finds the blocks shown.",
+  "description": "Shows only single blocks (like \"( ) + ( )\") or only modular blocks (− / + add inputs, like \"( ) [+] ( ) [+] ( )\") in the block palette and block search, for built-in and extension blocks. Blocks already in a project keep working. Modular mode also hides \"if … else if\" and \"if [ID]\" / \"else [ID]\".",
   "userscripts": [
     {
       "url": "userscript.js"

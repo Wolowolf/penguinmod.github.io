@@ -2,16 +2,9 @@
 const manifest = {
   "editorOnly": true,
   "name": "HD image uploads",
-  "description": "Adds a new button above the \"upload costume\" button that automatically converts uploaded bitmap images into SVG (vector) images to avoid losing quality.",
+  "description": "Adds an HD upload button above Upload Costume that turns bitmap images into vector images so they keep their quality. Not for images you want to edit afterwards.",
   "tags": [
     "beta"
-  ],
-  "info": [
-    {
-      "type": "notice",
-      "text": "Avoid using the HD upload button if you plan to edit the image after uploading.",
-      "id": "notSuitableEdit"
-    }
   ],
   "credits": [
     {

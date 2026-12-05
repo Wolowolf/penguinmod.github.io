@@ -4,7 +4,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Paint costume by default",
-  "description": "Changes the default action of \"Choose a Sprite/Costume/Backdrop/Sound\" buttons, which open the library by default.",
+  "description": "Sets what the Choose a Sprite, Costume, Backdrop and Sound buttons do when clicked: library, paint, record, surprise or upload.",
   "credits": [
     {
       "name": "GarboMuffin"

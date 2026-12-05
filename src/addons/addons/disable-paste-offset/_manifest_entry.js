@@ -3,13 +3,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Do not shift pasted items",
-  "description": "Paste copied items at their original position instead of shifted slightly in the costume editor.",
-  "info": [
-    {
-      "text": "This behavior can also be achieved without this addon by Alt+Clicking the item.",
-      "id": "vanilla"
-    }
-  ],
+  "description": "Pastes items in the costume editor at their original position instead of slightly shifted.",
   "credits": [
     {
       "name": "GarboMuffin"

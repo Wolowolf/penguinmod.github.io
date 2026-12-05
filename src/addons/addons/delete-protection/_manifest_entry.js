@@ -2,7 +2,7 @@
 const manifest = {
   "editorOnly": true,
   "name": "Delete protection",
-  "description": "Hides the delete button (trash can icon) on costumes and sounds, which can still be deleted from the right-click menu, and asks if you are sure before a sprite is deleted. Each part can be turned off.",
+  "description": "Hides the delete button of costumes and sounds (the right-click menu still deletes them) and asks before deleting a sprite. Each part can be turned off.",
   "tags": [],
   "dynamicDisable": true,
   "userscripts": [

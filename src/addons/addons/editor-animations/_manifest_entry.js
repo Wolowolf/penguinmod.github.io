@@ -4,25 +4,13 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Editor Animations",
-  "description": "Adds smooth animations to various aspects of the editor!",
+  "description": "Animates buttons, libraries and dialogs in the editor. Does nothing while animations are turned off in your system; some animation types ignore the direction.",
   "credits": [
     {
       "name": "reflow"
     },
     {
       "name": "SharkPool"
-    }
-  ],
-  "info": [
-    {
-      "type": "notice",
-      "text": "This addon will not take effect if you have animations turned off on your system. See https://mgik.dev/turn-on-motion for how to turn it on.",
-      "id": "reduced-motion-notice"
-    },
-    {
-      "type": "notice",
-      "text": "Some animation types don't support animation direction; therefore, the animation direction may be ignored.",
-      "id": "animation-support"
     }
   ],
   "settings": [

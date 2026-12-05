@@ -3,7 +3,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Colored context menus",
-  "description": "Makes block right click context menus colorful.",
+  "description": "Colors a block's right-click menu in its category color.",
   "credits": [
     {
       "name": "GarboMuffin"

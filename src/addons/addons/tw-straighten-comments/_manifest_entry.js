@@ -3,7 +3,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Keep block comment connections straight",
-  "description": "Forces block comments to always be connected to their source block by a horizontal straight line, not at an angle.",
+  "description": "Keeps the line from a block comment to its block straight and horizontal.",
   "tags": [],
   "credits": [
     {

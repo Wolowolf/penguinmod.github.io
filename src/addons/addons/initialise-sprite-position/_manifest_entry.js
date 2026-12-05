@@ -4,7 +4,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Customizable new sprite position",
-  "description": "Change the default x/y position of new sprites.",
+  "description": "Places new sprites at a chosen x/y, library sprites optionally at random, and duplicates at the original's, the chosen or a random position.",
   "credits": [
     {
       "name": "pufferfish101007"

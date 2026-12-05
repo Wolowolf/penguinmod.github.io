@@ -2,7 +2,6 @@
 const manifest = {
   "editorOnly": true,
   "noTranslations": true,
-  "noCompiler": true,
   "name": "Running block border",
   "description": "Adds a colored highlight to the blocks that are currently being executed in a project.",
   "dynamicDisable": true,

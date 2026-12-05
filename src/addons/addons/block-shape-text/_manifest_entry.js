@@ -5,7 +5,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Block shape and text",
-  "description": "Adjust the padding, notch height and icon size of blocks, and make the text on blocks bold or give it a shadow.",
+  "description": "Changes the padding, notch height and icon size of blocks and makes their text bold or shadowed. Less padding is only seen by you: for others, your scripts may overlap.",
   "tags": [
     "theme"
   ],
@@ -49,13 +49,6 @@ const manifest = {
           "shadow": true
         }
       }
-    }
-  ],
-  "info": [
-    {
-      "type": "notice",
-      "text": "Decreasing the padding size is only visible to you, so when your projects are viewed by other users, your scripts may overlap.",
-      "id": "paddingWarning"
     }
   ],
   "settings": [

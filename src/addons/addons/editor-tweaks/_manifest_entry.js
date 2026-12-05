@@ -2,13 +2,12 @@
 const manifest = {
   "editorOnly": true,
   "name": "Editor Tweaks",
-  "description": "Implements various tweaks to the PenguinMod Editor for better a experience.",
+  "description": "Shows or hides the checkboxes in the Boolean inputs of block palette and custom blocks.",
   "credits": [
     {
       "name": "SharkPool"
     }
   ],
-  "info": [],
   "settings": [
     {
       "dynamic": true,

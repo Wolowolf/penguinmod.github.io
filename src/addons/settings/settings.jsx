@@ -29,8 +29,6 @@ import { getInitialDarkMode } from '../../lib/tw-theme-hoc.jsx';
 import { themeColorsCSS, applyThemeColors } from '../../lib/pm-theme-colors.js';
 import SettingsStore from '../settings-store-singleton';
 import Channels from '../channels';
-import undoImage from './icons/undo.svg';
-import infoImage from './icons/info.svg';
 import styles from './settings.css';
 import '../polyfill';
 import '../../lib/normalize.css';
@@ -69,6 +67,14 @@ const applyPageThemeColors = () => {
 };
 applyPageThemeColors();
 SettingsStore.addEventListener('setting-changed', applyPageThemeColors);
+// Section 342: thin lines are whole screen pixels at every display scale and zoom, as in the editor
+// (there set by scratch-blocks, which this page does not load)
+const setHairline = () => {
+    const ratio = window.devicePixelRatio || 1;
+    document.documentElement.style.setProperty('--pm-hairline', `${Math.max(1, Math.round(ratio)) / ratio}px`);
+    window.matchMedia(`(resolution: ${ratio}dppx)`).addEventListener('change', setHairline, {once: true});
+};
+setHairline();
 SettingsStore.addEventListener('addon-changed', applyPageThemeColors);
 
 let _throttleTimeout;
@@ -311,25 +317,20 @@ ColorInput.propTypes = {
 
 const ResetButton = ({
     addonId,
-    settingId,
-    forTextInput
+    settingId
 }) => (
     <button
         className={classNames(styles.button, styles.resetSettingButton)}
         onClick={() => SettingsStore.setAddonSetting(addonId, settingId, null)}
         title={settingsTranslations.reset}
-        data-for-text-input={forTextInput}
+        aria-label={settingsTranslations.reset}
     >
-        <img
-            src={undoImage}
-            alt={settingsTranslations.reset}
-        />
+        <span className={styles.resetIcon} />
     </button>
 );
 ResetButton.propTypes = {
     addonId: PropTypes.string,
-    settingId: PropTypes.string,
-    forTextInput: PropTypes.bool
+    settingId: PropTypes.string
 };
 
 const Setting = ({
@@ -369,34 +370,37 @@ const Setting = ({
             {setting.type === 'integer' && (
                 <React.Fragment>
                     {label}
-                    <TextInput
-                        id={uniqueId}
-                        type="number"
-                        min={setting.min}
-                        max={setting.max}
-                        step="1"
-                        value={value}
-                        onChange={newValue => SettingsStore.setAddonSetting(addonId, settingId, newValue)}
-                    />
-                    <ResetButton
-                        addonId={addonId}
-                        settingId={settingId}
-                        forTextInput
-                    />
+                    <div className={styles.joined}>
+                        <TextInput
+                            id={uniqueId}
+                            type="number"
+                            min={setting.min}
+                            max={setting.max}
+                            step="1"
+                            value={value}
+                            onChange={newValue => SettingsStore.setAddonSetting(addonId, settingId, newValue)}
+                        />
+                        <ResetButton
+                            addonId={addonId}
+                            settingId={settingId}
+                        />
+                    </div>
                 </React.Fragment>
             )}
             {setting.type === 'color' && (
                 <React.Fragment>
                     {label}
-                    <ColorInput
-                        id={uniqueId}
-                        value={value}
-                        onChange={e => SettingsStore.setAddonSetting(addonId, settingId, e.target.value)}
-                    />
-                    <ResetButton
-                        addonId={addonId}
-                        settingId={settingId}
-                    />
+                    <div className={styles.joined}>
+                        <ColorInput
+                            id={uniqueId}
+                            value={value}
+                            onChange={e => SettingsStore.setAddonSetting(addonId, settingId, e.target.value)}
+                        />
+                        <ResetButton
+                            addonId={addonId}
+                            settingId={settingId}
+                        />
+                    </div>
                 </React.Fragment>
             )}
             {setting.type === 'select' && (
@@ -436,32 +440,6 @@ Setting.propTypes = {
         })
     }),
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.bool, PropTypes.number])
-};
-
-const Notice = ({
-    type,
-    text
-}) => (
-    <div
-        className={styles.notice}
-        type={type}
-    >
-        <div>
-            <img
-                className={styles.noticeIcon}
-                src={infoImage}
-                alt=""
-                draggable={false}
-            />
-        </div>
-        <div>
-            {text}
-        </div>
-    </div>
-);
-Notice.propTypes = {
-    type: PropTypes.string,
-    text: PropTypes.string
 };
 
 const Presets = ({
@@ -527,7 +505,7 @@ const Addon = ({
                     />
                 </div>
                 )}
-                <div className={styles.addonTitleText}>
+                <div>
                     {addonTranslations[`${id}/@name`] || manifest.name}
                 </div>
                 {extended && (
@@ -558,13 +536,9 @@ const Addon = ({
                             className={styles.resetButton}
                             onClick={() => SettingsStore.resetAddon(id)}
                             title={settingsTranslations.reset}
+                            aria-label={settingsTranslations.reset}
                         >
-                            <img
-                                src={undoImage}
-                                className={styles.resetButtonImage}
-                                alt={settingsTranslations.reset}
-                                draggable={false}
-                            />
+                            <span className={styles.resetIcon} />
                         </button>
                     )}
                 </div>
@@ -572,24 +546,9 @@ const Addon = ({
         </div>
         {open && (
             <div className={styles.addonDetails}>
-                <div className={styles.description}>
+                <div>
                     {addonTranslations[`${id}/@description`] || manifest.description}
                 </div>
-                {manifest.info && (
-                    manifest.info.map(info => (
-                        <Notice
-                            key={info.id}
-                            type={info.type}
-                            text={addonTranslations[`${id}/@info-${info.id}`] || info.text}
-                        />
-                    ))
-                )}
-                {manifest.noCompiler && (
-                    <Notice
-                        type="warning"
-                        text={settingsTranslations.noCompiler}
-                    />
-                )}
                 {manifest.settings && (
                     <div className={styles.settingContainer}>
                         {manifest.settings.map(setting => (
@@ -623,15 +582,11 @@ Addon.propTypes = {
         name: PropTypes.string,
         description: PropTypes.string,
         credits: PropTypes.arrayOf(PropTypes.shape({})),
-        info: PropTypes.arrayOf(PropTypes.shape({
-            id: PropTypes.string
-        })),
         settings: PropTypes.arrayOf(PropTypes.shape({
             id: PropTypes.string
         })),
         presets: PropTypes.arrayOf(PropTypes.shape({})),
         tags: PropTypes.arrayOf(PropTypes.string),
-        noCompiler: PropTypes.bool,
         appSetting: PropTypes.bool
     }),
     extended: PropTypes.bool
@@ -702,12 +657,6 @@ const addonToSearchItem = ({ id, manifest }) => {
         const key = `tags.${tag}`;
         if (settingsTranslations[key]) {
             addText(0.25, settingsTranslations[key]);
-        }
-    }
-    if (manifest.info) {
-        for (const info of manifest.info) {
-            addText(0.25, info.text);
-            addText(0.25, addonTranslations[`${id}/@info-${info.id}`]);
         }
     }
     return texts;
@@ -961,19 +910,19 @@ class AddonSettingsComponent extends React.Component {
                             />
                             <div className={styles.footerButtons}>
                                 <button
-                                    className={classNames(styles.button, styles.resetAllButton)}
+                                    className={styles.button}
                                     onClick={this.handleResetAll}
                                 >
                                     {settingsTranslations.resetAll}
                                 </button>
                                 <button
-                                    className={classNames(styles.button, styles.exportButton)}
+                                    className={styles.button}
                                     onClick={this.handleExport}
                                 >
                                     {settingsTranslations.export}
                                 </button>
                                 <button
-                                    className={classNames(styles.button, styles.importButton)}
+                                    className={styles.button}
                                     onClick={this.handleImport}
                                 >
                                     {settingsTranslations.import}

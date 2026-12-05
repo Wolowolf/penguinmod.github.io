@@ -2,7 +2,7 @@
 const manifest = {
   "editorOnly": true,
   "name": "2D color picker",
-  "description": "Replaces saturation and brightness sliders in the costume editor with a 2D color picker. Hold Shift while dragging the cursor to change the values on a single axis.",
+  "description": "Replaces the costume editor's saturation and brightness sliders with one 2D picker. Hold Shift while dragging to change only one of the two.",
   "tags": [],
   "credits": [
     {

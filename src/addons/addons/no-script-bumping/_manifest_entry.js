@@ -3,7 +3,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Do not automatically space overlapping scripts",
-  "description": "Allows scripts to be moved and modified without causing overlapping scripts to move around.",
+  "description": "Stops overlapping scripts from being moved apart when you move or edit scripts.",
   "credits": [
     {
       "name": "GarboMuffin"

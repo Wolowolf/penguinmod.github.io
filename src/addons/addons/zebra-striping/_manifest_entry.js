@@ -5,7 +5,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Alternating nested block colors",
-  "description": "Makes blocks of the same category alternate between lighter and darker shades when nested inside each other. This is also known as zebra striping.",
+  "description": "Gives blocks nested in a block of the same category alternately lighter or darker shades.",
   "credits": [
     {
       "name": "CST1229"

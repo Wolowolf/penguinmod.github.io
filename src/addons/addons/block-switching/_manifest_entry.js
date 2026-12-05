@@ -2,7 +2,7 @@
 const manifest = {
   "editorOnly": true,
   "name": "Block switching",
-  "description": "Right click on a block to switch it to a related block.",
+  "description": "Right-click a block to switch it to a related block.",
   "credits": [
     {
       "name": "GarboMuffin"

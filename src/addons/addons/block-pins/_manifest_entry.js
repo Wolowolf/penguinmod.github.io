@@ -2,7 +2,7 @@
 const manifest = {
   "editorOnly": true,
   "name": "Block Pinning",
-  "description": "Pin your favourite Blocks to the top of the Toolbox.",
+  "description": "Right-click a block and choose Pin to add it to a Pinned category at the top of the block palette.",
   "credits": [
     {
       "name": "SharkPool"

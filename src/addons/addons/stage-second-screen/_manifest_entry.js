@@ -3,7 +3,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Stage on second screen",
-  "description": "Adds a button above the stage (shown only while a second screen is connected) that moves the stage full screen onto the other screen, with its variable displays, ask box and everything else, and you can play it there. The editor shows no stage until you press the button again.",
+  "description": "Adds a button above the stage, shown while a second screen is connected, that plays the stage full screen on it with monitors and ask box. The editor shows no stage until you press the button again.",
   "userscripts": [
     {
       "url": "userscript.js"

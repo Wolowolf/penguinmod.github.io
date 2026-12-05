@@ -4,7 +4,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Custom styles",
-  "description": "Changes the colors, borders, roundness and font of variable and list monitors and of the ask prompt on the stage. Adapted from the Custom Styles extension by TheShovel (MIT).",
+  "description": "Changes the colors, borders, roundness and font of variable and list monitors and of the ask prompt on the stage. Adapted from TheShovel's Custom Styles extension (MIT).",
   "credits": [
     {
       "name": "TheShovel"

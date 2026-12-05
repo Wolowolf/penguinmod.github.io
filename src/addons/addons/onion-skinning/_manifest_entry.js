@@ -2,7 +2,7 @@
 const manifest = {
   "editorOnly": true,
   "name": "Onion skinning",
-  "description": "Shows transparent overlays of previous or next costumes when editing a costume. Controlled by buttons under the costume editor by the zoom buttons.",
+  "description": "Shows the previous and next costumes see-through while you edit a costume. The buttons by the costume editor's zoom buttons control it.",
   "credits": [
     {
       "name": "GarboMuffin"

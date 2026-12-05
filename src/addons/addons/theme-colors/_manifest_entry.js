@@ -5,7 +5,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Theme colors",
-  "description": "Changes the 7 colors the light and dark themes are made of, one for each kind of thing: the frame you navigate with, the panels you take things from, the workspace where you make things, the controls you press, lines, ink (text and icons) and the accent for what is selected or switched on. Text and icons are kept readable whatever you choose. Turn on a theme to show its colors.",
+  "description": "Changes the 7 colors the light and dark themes are made of: frame, panels, workspace, controls, lines, ink and accent. Text and icons stay readable whatever you choose.",
   "userscripts": [
     {
       "url": "userscript.js"

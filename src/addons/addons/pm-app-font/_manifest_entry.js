@@ -4,7 +4,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "App font",
-  "description": "Changes the font of the whole editor (menus, blocks, paint editor, dialogs) and how its text looks. Weights work with Atkinson Hyperlegible and Lexend; Comic Sans MS, Arial and Verdana are the fonts of Windows. Atkinson Hyperlegible Next is the default even when this addon is off.",
+  "description": "Changes the font of the whole editor and how its text looks. Weights work with Atkinson Hyperlegible and Lexend; Comic Sans MS, Arial and Verdana are Windows fonts. Without this addon the font is Atkinson Hyperlegible Next.",
   "tags": [
     "theme",
     "new"
