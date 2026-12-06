@@ -130,16 +130,6 @@ const messages = defineMessages({
         defaultMessage: 'Script turns',
         description: 'Profiler row: how often a script got a turn',
         id: 'pm.profiler.part.thread'
-    },
-    executeName: {
-        defaultMessage: 'Block stacks run',
-        description: 'Profiler row: how often a stack of blocks was run',
-        id: 'pm.profiler.part.execute'
-    },
-    blockName: {
-        defaultMessage: 'Block {opcode}',
-        description: 'Profiler row: one kind of block',
-        id: 'pm.profiler.part.block'
     }
 });
 
@@ -148,8 +138,7 @@ const KNOWN = {
     'Sequencer.stepThreads': 'threadsName',
     'RenderWebGL.draw': 'drawName',
     'Sequencer.stepThreads#inner': 'innerName',
-    'Sequencer.stepThread': 'threadName',
-    'execute': 'executeName'
+    'Sequencer.stepThread': 'threadName'
 };
 
 const COLUMNS = ['name', 'calls', 'total', 'self'];
@@ -218,9 +207,7 @@ class ProfilerModal extends React.Component {
         const steps = Math.max(1, this.state.report.steps);
         const out = this.state.report.rows.map(r => {
             let label;
-            if (r.name === 'blockFunction') {
-                label = intl.formatMessage(messages.blockName, {opcode: r.arg});
-            } else if (KNOWN[r.name]) {
+            if (KNOWN[r.name]) {
                 label = intl.formatMessage(messages[KNOWN[r.name]]);
             } else {
                 label = r.arg ? `${r.name} ${r.arg}` : r.name;
@@ -228,7 +215,7 @@ class ProfilerModal extends React.Component {
             return {
                 key: `${r.name}\u0000${r.arg}`,
                 name: label,
-                detail: r.name === 'blockFunction' || !KNOWN[r.name] ? '' : r.name,
+                detail: KNOWN[r.name] ? r.name : '',
                 timed: r.timed,
                 calls: r.count / steps,
                 total: r.timed ? r.total / steps : -1,

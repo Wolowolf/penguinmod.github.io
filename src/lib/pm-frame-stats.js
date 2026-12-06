@@ -7,7 +7,7 @@
 //     keeps the last few seconds of step times (acquire / release, counted: it listens while at least
 //     one user holds it);
 //   * the profiler window also switches the engine's own profiler on (startProfiler / stopProfiler),
-//     which times Runtime._step, Sequencer.stepThreads, RenderWebGL.draw and counts blocks.
+//     which times Runtime._step, Sequencer.stepThreads and RenderWebGL.draw and counts script turns.
 
 const PREF = 'pmdesktop:frameMeter';
 const SAMPLES = 300; // about 5 s at 60 steps a second
