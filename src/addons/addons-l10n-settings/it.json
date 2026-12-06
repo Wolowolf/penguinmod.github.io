@@ -167,8 +167,5 @@
     "script-snap/@preset-name-default": "Predefinito",
     "script-snap/@preset-name-half-block": "Dimensione di mezzo blocco",
     "script-snap/@preset-name-whole-block": "Dimensione di un blocco intero",
-    "script-snap/@settings-name-grid": "Dimensione della griglia (px)",
-    "editor-stepping/@description": "Aggiunge un bordo colorato ai blocchi in esecuzione nel progetto.",
-    "editor-stepping/@name": "Bordo blocchi in esecuzione",
-    "editor-stepping/@settings-name-highlight-color": "Colore evidenziazione"
+    "script-snap/@settings-name-grid": "Dimensione della griglia (px)"
 }

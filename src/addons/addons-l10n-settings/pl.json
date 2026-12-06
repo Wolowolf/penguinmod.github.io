@@ -162,8 +162,5 @@
     "script-snap/@preset-name-default": "Domyślny",
     "script-snap/@preset-name-half-block": "Połowa bloku",
     "script-snap/@preset-name-whole-block": "Cały blok kodu",
-    "script-snap/@settings-name-grid": "Wielkość siatki (px)",
-    "editor-stepping/@description": "Dodaje kolorowe podkreślenie do bloków, których kod wykonuje się w danym momencie.",
-    "editor-stepping/@name": "Obramowanie wykonujących się bloków",
-    "editor-stepping/@settings-name-highlight-color": "Kolor podkreślenia"
+    "script-snap/@settings-name-grid": "Wielkość siatki (px)"
 }

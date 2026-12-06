@@ -141,8 +141,5 @@
     "script-snap/@preset-name-default": "기본",
     "script-snap/@preset-name-half-block": "반 블록 크기",
     "script-snap/@preset-name-whole-block": "한 블록 크기",
-    "script-snap/@settings-name-grid": "격자 크기 (px)",
-    "editor-stepping/@description": "프로젝트에서 현재 실행 중인 블록을 색으로 강조합니다.",
-    "editor-stepping/@name": "실행 블록 테두리",
-    "editor-stepping/@settings-name-highlight-color": "강조색"
+    "script-snap/@settings-name-grid": "격자 크기 (px)"
 }

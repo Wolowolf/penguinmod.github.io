@@ -146,8 +146,5 @@
     "script-snap/@preset-name-default": "Par défaut",
     "script-snap/@preset-name-half-block": "Demi-bloc",
     "script-snap/@preset-name-whole-block": "Bloc entier",
-    "script-snap/@settings-name-grid": "Taille de la grille (pixels)",
-    "editor-stepping/@description": "Ajoute un contour bleu sur les blocs qui sont actuellement exécutés dans un projet.",
-    "editor-stepping/@name": "Bordure du bloc executé",
-    "editor-stepping/@settings-name-highlight-color": "Couleurs de surbrillance"
+    "script-snap/@settings-name-grid": "Taille de la grille (pixels)"
 }

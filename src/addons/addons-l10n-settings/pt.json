@@ -140,8 +140,5 @@
     "script-snap/@preset-name-default": "Padrão",
     "script-snap/@preset-name-half-block": "Meio bloco",
     "script-snap/@preset-name-whole-block": "Bloco inteiro",
-    "script-snap/@settings-name-grid": "Tamanho da grade (px)",
-    "editor-stepping/@description": "Adiciona uma borda colorida aos blocos que estão rodando em um projeto.",
-    "editor-stepping/@name": "Destacar blocos em execução",
-    "editor-stepping/@settings-name-highlight-color": "Cor de destaque"
+    "script-snap/@settings-name-grid": "Tamanho da grade (px)"
 }

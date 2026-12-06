@@ -169,8 +169,5 @@
     "script-snap/@preset-name-default": "Standaard",
     "script-snap/@preset-name-half-block": "Half blok",
     "script-snap/@preset-name-whole-block": "Heel blok",
-    "script-snap/@settings-name-grid": "Rastergrootte (px)",
-    "editor-stepping/@description": "Voegt een gekleurde markering toe aan de blokken die op dit moment worden uitgevoerd in een project.",
-    "editor-stepping/@name": "Rand om uitvoerende blokken",
-    "editor-stepping/@settings-name-highlight-color": "Markeringskleur"
+    "script-snap/@settings-name-grid": "Rastergrootte (px)"
 }

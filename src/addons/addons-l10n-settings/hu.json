@@ -166,8 +166,5 @@
     "script-snap/@preset-name-default": "Alap",
     "script-snap/@preset-name-half-block": "Fél-blokk",
     "script-snap/@preset-name-whole-block": "Egész-blokk",
-    "script-snap/@settings-name-grid": "Rács méret (px)",
-    "editor-stepping/@description": "Hozzáad egy színes körvonalat azon blokkokhoz, amik éppen futnak egy projektben.",
-    "editor-stepping/@name": "Futó blokkok körvonalai",
-    "editor-stepping/@settings-name-highlight-color": "Kiemelés színe"
+    "script-snap/@settings-name-grid": "Rács méret (px)"
 }
