@@ -110,10 +110,6 @@ const vmListenerHOC = function (WrappedComponent) {
             if (errorMessage.includes('edge-activated hat')) {
                 return;
             }
-            // Ignore intentonal errors
-            if (errorMessage.includes('Script explicitly disables compilation')) {
-                return;
-            }
             this.props.onCompileError({
                 sprite: target.getName(),
                 error: errorMessage,

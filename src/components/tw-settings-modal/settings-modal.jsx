@@ -302,8 +302,6 @@ SettingsModalComponent.propTypes = {
     onInterpolationChange: PropTypes.func,
     warpTimer: PropTypes.bool,
     onWarpTimerChange: PropTypes.func,
-    disableCompiler: PropTypes.bool,
-    onDisableCompilerChange: PropTypes.func,
     stageWidth: PropTypes.number,
     stageHeight: PropTypes.number,
     onStageSizeChange: PropTypes.func,

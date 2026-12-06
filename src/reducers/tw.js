@@ -26,7 +26,6 @@ export const initialState = {
     username: '',
     highQualityPen: true,
     compilerOptions: {
-        enabled: true,
         warpTimer: true
     },
     runtimeOptions: {

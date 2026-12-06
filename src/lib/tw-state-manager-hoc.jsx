@@ -346,14 +346,6 @@ const TWStateManager = function (WrappedComponent) {
                 });
             }
 
-            /*
-            if (urlParams.has('nocompile')) {
-                this.props.vm.setCompilerOptions({
-                    enabled: false
-                });
-            }
-            */
-
             if (urlParams.has('livetests') || String(window.location.href).startsWith(`http://localhost:`)) {
                 // massive mega brained hack bc i cant figure out how to make a state
                 // ok so now i do know how to make it a state but because of the way
@@ -480,12 +472,6 @@ const TWStateManager = function (WrappedComponent) {
                     searchParams.delete('nohqpen');
                 }
 
-                /*
-                if (compilerOptions.enabled) {
-                    searchParams.delete('nocompile');
-                }
-                */
-
                 if (this.props.isPlayerOnly) {
                     if (compilerOptions.warpTimer) {
                         searchParams.set('stuck', '');
@@ -607,7 +593,6 @@ const TWStateManager = function (WrappedComponent) {
         projectChanged: PropTypes.bool,
         projectId: PropTypes.string,
         compilerOptions: PropTypes.shape({
-            enabled: PropTypes.bool,
             warpTimer: PropTypes.bool
         }),
         runtimeOptions: PropTypes.shape({

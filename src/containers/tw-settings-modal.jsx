@@ -19,7 +19,6 @@ class UsernameModal extends React.Component {
             'handleInterpolationChange',
             'handleWarpTimerChange',
             'handleStageSizeChange',
-            'handleDisableCompilerChange',
             'handleStoreProjectOptions',
             'handleDisableOffscreenRenderingChange',
             'handleDisableDirectionClamping'
@@ -53,11 +52,6 @@ class UsernameModal extends React.Component {
             warpTimer: e.target.checked
         });
     }
-    handleDisableCompilerChange (e) {
-        this.props.vm.setCompilerOptions({
-            enabled: !e.target.checked
-        });
-    }
     handleStageSizeChange (width, height) {
         this.props.vm.setStageSize(width, height);
     }
@@ -82,7 +76,6 @@ class UsernameModal extends React.Component {
                 onDisableDirectionClamping={this.handleDisableDirectionClamping}
                 onWarpTimerChange={this.handleWarpTimerChange}
                 onStageSizeChange={this.handleStageSizeChange}
-                onDisableCompilerChange={this.handleDisableCompilerChange}
                 stageWidth={this.props.customStageSize.width}
                 stageHeight={this.props.customStageSize.height}
                 onStoreProjectOptions={this.handleStoreProjectOptions}
@@ -112,8 +105,7 @@ UsernameModal.propTypes = {
     customStageSize: PropTypes.shape({
         width: PropTypes.number,
         height: PropTypes.number
-    }),
-    disableCompiler: PropTypes.bool
+    })
 };
 
 const mapStateToProps = state => ({
@@ -124,8 +116,7 @@ const mapStateToProps = state => ({
     disableOffscreenRendering: state.scratchGui.tw.runtimeOptions.disableOffscreenRendering,
     disableDirectionClamping: state.scratchGui.tw.runtimeOptions.disableDirectionClamping,
     warpTimer: state.scratchGui.tw.compilerOptions.warpTimer,
-    customStageSize: state.scratchGui.customStageSize,
-    disableCompiler: !state.scratchGui.tw.compilerOptions.enabled
+    customStageSize: state.scratchGui.customStageSize
 });
 
 const mapDispatchToProps = dispatch => ({
