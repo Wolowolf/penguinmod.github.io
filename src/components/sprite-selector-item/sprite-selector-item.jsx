@@ -230,20 +230,20 @@ const SpriteSelectorItem = props => (
             <div className={styles.tileSidebar}>
                 {props.onLayerUp && props.layer ? (
                     <React.Fragment>
+                        {/* section 430: each arrow button also covers its half of the number (drawn over them) */}
                         <ArrowButton
+                            className={styles.layerUp}
                             direction="up"
                             disabled={props.layer >= props.layerCount}
-                            title="Forward a layer"
+                            title="Forward a layer (layer 1 = back)"
                             onClick={props.onLayerUp}
                         />
-                        <div
-                            className={styles.layerNumber}
-                            title="Layer (1 = back)"
-                        >{props.layer}</div>
+                        <div className={styles.layerNumber}>{props.layer}</div>
                         <ArrowButton
+                            className={styles.layerDown}
                             direction="down"
                             disabled={props.layer <= 1}
-                            title="Back a layer"
+                            title="Back a layer (layer 1 = back)"
                             onClick={props.onLayerDown}
                         />
                     </React.Fragment>
