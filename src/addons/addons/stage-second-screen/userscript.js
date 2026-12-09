@@ -43,13 +43,13 @@ export default async function ({ addon }) {
 
   // ---- renderer: while the stage is away, draw at the second screen's resolution ----
   const originalResize = renderer.resize;
-  renderer.resize = function (pixelsWide, pixelsTall) {
+  renderer.resize = function (pixelsWide, pixelsTall, ...devicePixels) {
     if (feed && holder) {
       const [w, h] = feedPixels();
       const dpr = window.devicePixelRatio || 1;
       return originalResize.call(this, w / dpr, h / dpr);
     }
-    return originalResize.call(this, pixelsWide, pixelsTall);
+    return originalResize.call(this, pixelsWide, pixelsTall, ...devicePixels);
   };
 
   // The stage's size in the second screen's pixels (stage aspect ratio, as large as fits).

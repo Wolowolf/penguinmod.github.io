@@ -45,6 +45,7 @@ class Stage extends React.Component {
             'onWheel',
             'onContextMenu',
             'updateRect',
+            'resizeRenderer',
             'questionListener',
             'setDragCanvas',
             'clearDragCanvas',
@@ -101,8 +102,16 @@ class Stage extends React.Component {
     componentDidMount () {
         this.attachRectEvents();
         this.attachMouseEvents(this.canvas);
-        this.updateRect();
-        this.renderer.resize(this.rect.width, this.rect.height);
+        this.resizeRenderer();
+        // section 412: the canvas gets exactly the screen pixels it is shown on, so it is never resampled (blurred).
+        // Also catches display scale and zoom changes; fires after layout, before paint.
+        this.pixelObserver = new ResizeObserver(entries => {
+            const box = entries[entries.length - 1].devicePixelContentBoxSize[0];
+            if (!box.inlineSize || !box.blockSize) return;
+            this.devicePixels = [box.inlineSize, box.blockSize];
+            this.resizeRenderer();
+        });
+        this.pixelObserver.observe(this.canvas, {box: 'device-pixel-content-box'});
         this.props.vm.runtime.addListener('QUESTION', this.questionListener);
     }
     shouldComponentUpdate (nextProps, nextState) {
@@ -124,10 +133,11 @@ class Stage extends React.Component {
         } else if (!this.props.isColorPicking && prevProps.isColorPicking) {
             this.stopColorPickingLoop();
         }
+        // section 412: size changes reach the renderer through pixelObserver
         this.updateRect();
-        this.renderer.resize(this.rect.width, this.rect.height);
     }
     componentWillUnmount () {
+        this.pixelObserver.disconnect();
         this.detachMouseEvents(this.canvas);
         this.detachRectEvents();
         this.stopColorPickingLoop();
@@ -183,6 +193,11 @@ class Stage extends React.Component {
     }
     updateRect () {
         this.rect = this.canvas.getBoundingClientRect();
+    }
+    resizeRenderer () {
+        this.updateRect();
+        const d = this.devicePixels;
+        this.renderer.resize(this.rect.width, this.rect.height, d && d[0], d && d[1]);
     }
     elementListToArray (list) {
         const array = [];
