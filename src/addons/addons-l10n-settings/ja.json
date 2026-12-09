@@ -84,8 +84,6 @@
     "variable-manager/@description": "エディターに変数とリストを管理するためのタブを追加する。",
     "variable-manager/@name": "変数マネージャー",
     "variable-manager/@update": "リスト項目がShiftキーを押さずに追加できるようになりました。",
-    "gamepad/@name": "ゲームパッド",
-    "gamepad/@settings-name-hide": "コントローラーが検出されない場合に設定ボタンを隠す",
     "editor-sounds/@name": "エディター効果音",
     "block-switching/@name": "ブロック置換",
     "block-switching/@settings-name-control": "制御ブロック",

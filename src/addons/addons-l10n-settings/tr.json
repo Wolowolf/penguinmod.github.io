@@ -85,8 +85,6 @@
     "variable-manager/@description": "Editörde \"sesler\" sekmesinin yanına değişken ve listelerinizi kolaylıkla yönetebileceğiniz bir sekme ekler.",
     "variable-manager/@name": "Değişken yöneticisi",
     "variable-manager/@update": "Liste ögeleri artık Shift tuşuna basılmadan eklenebilir.",
-    "gamepad/@name": "Oyun kumandası desteği",
-    "gamepad/@settings-name-hide": "Hiçbir denetleyici algılanmadığında ayarlar düğmesini gizle",
     "editor-sounds/@name": "Editör ses efektleri",
     "block-switching/@name": "Blok değiştirme",
     "block-switching/@settings-name-control": "Kontrol blokları",

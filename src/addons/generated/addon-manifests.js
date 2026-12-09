@@ -31,7 +31,6 @@ import _editor_theme3 from "../addons/editor-theme3/_manifest_entry.js";
 import _pm_app_font from "../addons/pm-app-font/_manifest_entry.js";
 import _editor_colored_context_menus from "../addons/editor-colored-context-menus/_manifest_entry.js";
 import _search_sprites from "../addons/search-sprites/_manifest_entry.js";
-import _gamepad from "../addons/gamepad/_manifest_entry.js";
 import _editor_sounds from "../addons/editor-sounds/_manifest_entry.js";
 import _folders from "../addons/folders/_manifest_entry.js";
 import _block_switching from "../addons/block-switching/_manifest_entry.js";
@@ -92,7 +91,6 @@ export default {
   "pm-app-font": _pm_app_font,
   "editor-colored-context-menus": _editor_colored_context_menus,
   "search-sprites": _search_sprites,
-  "gamepad": _gamepad,
   "editor-sounds": _editor_sounds,
   "folders": _folders,
   "block-switching": _block_switching,

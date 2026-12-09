@@ -79,8 +79,6 @@
     "editor-colored-context-menus/@name": "Kolorowe menu zawartości",
     "variable-manager/@description": "Dodaje nową zakładkę obok \"dźwięków\" w edytorze, aby łatwo edytować zmienne i listy.",
     "variable-manager/@name": "Menedżer zmiennych",
-    "gamepad/@name": "Wsparcie dla Gamepadów",
-    "gamepad/@settings-name-hide": "Ukryj przycisk ustawień, gdy system nie wykryje żadnych kontrolerów ",
     "editor-sounds/@name": "Efekty dźwiękowe w edytorze",
     "block-switching/@name": "Zmiana bloków",
     "block-switching/@settings-name-control": "Bloki kontroli",

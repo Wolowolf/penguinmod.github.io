@@ -68,8 +68,6 @@
     "variable-manager/@description": "Ajoute un nouvel onglet à côté de \"sons\" dans l'éditeur pour mettre à jour facilement les variables et les listes.",
     "variable-manager/@name": "Gestionnaire de variables",
     "variable-manager/@update": "Les éléments de liste peuvent désormais être insérés sans maintenir la touche Maj enfoncée.",
-    "gamepad/@name": "Support manette",
-    "gamepad/@settings-name-hide": "Cacher le bouton des paramètres lorsque aucune manette n'est détectée",
     "editor-sounds/@name": "Effets sonores dans l'éditeur",
     "block-switching/@name": "Échanger de bloc",
     "block-switching/@settings-name-control": "Blocs de contrôle",

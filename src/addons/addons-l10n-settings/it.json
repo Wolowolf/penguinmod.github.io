@@ -85,8 +85,6 @@
     "variable-manager/@description": "Aggiunge una scheda nell'editor a fianco a \"suoni\" per gestire facilmente variabili e liste.",
     "variable-manager/@name": "Gestore variabili",
     "variable-manager/@update": "Gli elementi delle liste possono ora essere aggiunti senza premere il tasto Shift. ",
-    "gamepad/@name": "Supporto Gamepad",
-    "gamepad/@settings-name-hide": "Nascondi pulsante impostazioni quando non è rilevato nessun controller",
     "editor-sounds/@name": "Effetti sonori dell'editor",
     "block-switching/@name": "Sostituzione blocchi",
     "block-switching/@settings-name-control": "Blocchi Controllo",

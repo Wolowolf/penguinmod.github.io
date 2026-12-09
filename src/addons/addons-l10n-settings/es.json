@@ -83,8 +83,6 @@
     "variable-manager/@description": "Agrega una pestaña al lado de \"sonidos\" en el editor para que pueda fácilmente editar variables y listas.",
     "variable-manager/@name": "Gestor de variables",
     "variable-manager/@update": "Los elementos de las listas ahora pueden ser insertados sin estar manteniendo la tecla Shift.",
-    "gamepad/@name": "Soporte de mando de videojuegos",
-    "gamepad/@settings-name-hide": "Esconder botón de ajustes cuando no hay mandos conectados",
     "editor-sounds/@name": "Efectos de sonido en editor",
     "block-switching/@name": "Cambio entre bloques",
     "block-switching/@settings-name-control": "Bloques de control",

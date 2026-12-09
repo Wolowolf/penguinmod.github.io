@@ -85,8 +85,6 @@
     "variable-manager/@description": "Добавляет вкладку рядом с \"звуки\" в редакторе для удобного обновления переменных и списков.",
     "variable-manager/@name": "Менеджер переменных",
     "variable-manager/@update": "Элементы в списках можно добавлять без зажатой клавиши shift",
-    "gamepad/@name": "Поддержка геймпада",
-    "gamepad/@settings-name-hide": "Спрятать кнопку настроек, если контроллеров не обнаружено",
     "editor-sounds/@name": "Звуковые эффекты редактора",
     "block-switching/@name": "Замена блоков",
     "block-switching/@settings-name-control": "Блоки управления",

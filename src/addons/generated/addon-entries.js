@@ -32,7 +32,6 @@ export default {
   "pm-app-font": () => import(/* webpackChunkName: "addon-entry-pm-app-font" */ "../addons/pm-app-font/_runtime_entry.js"),
   "editor-colored-context-menus": () => import(/* webpackChunkName: "addon-entry-editor-colored-context-menus" */ "../addons/editor-colored-context-menus/_runtime_entry.js"),
   "search-sprites": () => import(/* webpackChunkName: "addon-entry-search-sprites" */ "../addons/search-sprites/_runtime_entry.js"),
-  "gamepad": () => import(/* webpackChunkName: "addon-entry-gamepad" */ "../addons/gamepad/_runtime_entry.js"),
   "editor-sounds": () => import(/* webpackChunkName: "addon-entry-editor-sounds" */ "../addons/editor-sounds/_runtime_entry.js"),
   "folders": () => import(/* webpackChunkName: "addon-default-entry" */ "../addons/folders/_runtime_entry.js"),
   "block-switching": () => import(/* webpackChunkName: "addon-default-entry" */ "../addons/block-switching/_runtime_entry.js"),

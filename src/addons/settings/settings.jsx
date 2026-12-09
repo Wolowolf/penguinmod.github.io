@@ -129,7 +129,6 @@ const addonOrder = [
     'editor-counters',
     'custom-styles',
     'disable-stage-drag-select',
-    'gamepad',
     // Sprite pane, costume and sound lists
     'initialise-sprite-position',
     'delete-protection',

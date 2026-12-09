@@ -63,8 +63,6 @@
     "editor-colored-context-menus/@name": "Menus de contexto coloridos",
     "variable-manager/@description": "Adiciona uma aba do lado de \"Sons\" no editor para facilmente editar variáveis e listas.",
     "variable-manager/@name": "Administrador de variáveis",
-    "gamepad/@name": "Suporte para controle",
-    "gamepad/@settings-name-hide": "Esconder botão de configuração quando não houver controle detectado",
     "editor-sounds/@name": "Sons no editor",
     "block-switching/@name": "Trocar blocos",
     "block-switching/@settings-name-control": "Blocos de controle",

@@ -84,8 +84,6 @@
     "variable-manager/@description": "Hozzáad egy fület a \"hangok\" mellé a szerkesztőben, melyben könnyen frissítheted a változókat és listákat.",
     "variable-manager/@name": "Változó kezelő",
     "variable-manager/@update": "Lista elemek már Shift nyomvatartása nélkül is beszúrhatók.",
-    "gamepad/@name": "Gamepad támogatás",
-    "gamepad/@settings-name-hide": "Tüntesd el a beállítások gombot, amikor nem érzékelhetők kontrollerek",
     "editor-sounds/@name": "Szerkesztő hangeffektekkel",
     "block-switching/@name": "Blokk lecserélés",
     "block-switching/@settings-name-control": "Vezérlés blokkok",

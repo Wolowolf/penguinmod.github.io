@@ -68,8 +68,6 @@
     "variable-manager/@description": "Doda zavihek za enostavno urejanje spremenljivk in seznamov v urejevalnik, poleg zavihka \"zvoki\".",
     "variable-manager/@name": "Upravitelj spremenljivk",
     "variable-manager/@update": "Za dodajanje predmetov v sezname ni več treba držati tipke Shift.",
-    "gamepad/@name": "Podpora igralnih ploščkov",
-    "gamepad/@settings-name-hide": "Skrij gumb za nastavitve, ko noben plošček ni zaznan",
     "editor-sounds/@name": "Zvočni učinki v urejevalniku",
     "block-switching/@name": "Menjava blokov",
     "block-switching/@settings-name-control": "Bloki za krmiljenje",

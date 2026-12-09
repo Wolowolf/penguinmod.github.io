@@ -85,8 +85,6 @@
     "variable-manager/@description": "Fügt einen Tab neben \"Klänge\" im Editor hinzu, um Variablen und Listen einfach zu aktualisieren.",
     "variable-manager/@name": "Variablenmanager",
     "variable-manager/@update": "Listenelemente können jetzt ohne Gedrückthalten der Umschlttaste eingefügt werden.",
-    "gamepad/@name": "Gamepad-Unterstützung",
-    "gamepad/@settings-name-hide": "Einstellungenknopf ausblenden, wenn keine Controller erkannt wurden",
     "editor-sounds/@name": "Soundeffekte im Editor",
     "block-switching/@name": "Block-Austausch",
     "block-switching/@settings-name-control": "Steuerung-Blöcke",

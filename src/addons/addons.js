@@ -32,7 +32,6 @@ const addons = [
     'editor-colored-context-menus',
     'variable-manager',
     'search-sprites',
-    'gamepad',
     'editor-sounds',
     'folders',
     'block-switching',

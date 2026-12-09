@@ -85,8 +85,6 @@
     "variable-manager/@description": "Voegt een tabblad naast \"geluiden\" toe in de editor om makkelijk variabelen en lijsten aan te passen.",
     "variable-manager/@name": "Variabele manager",
     "variable-manager/@update": "Lijstvoorwerpen kunnen nu ingevoegd worden zonder de Shifttoets ingedrukt te houden.",
-    "gamepad/@name": "Gamepad-ondersteuning",
-    "gamepad/@settings-name-hide": "Instellingsknop verbergen als er geen controllers gevonden zijn",
     "editor-sounds/@name": "Editor-geluidseffecten",
     "block-switching/@name": "Blokken wisselen",
     "block-switching/@settings-name-control": "Besturen-blokken",
