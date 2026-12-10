@@ -20,6 +20,7 @@ const difficultyByKey = {
     'Sprite-Parenting.js': 2,
     'jgTailgating': 2,
     'SharkPool/Tile-Grids.js': 2,
+    'pmTilemap': 2,
     // Costumes / Effects
     'MubiLop/spritesheeter.js': 2,
     'GIF-Manager.js': 2,

@@ -41,6 +41,7 @@ const keysByTag = {
         'Sprite-Parenting.js',
         'jgTailgating',
         'SharkPool/Tile-Grids.js',
+        'pmTilemap',
         'pooiod/Box2D.js'
     ],
     // moving and animating sprites, then how sprites and the stage look

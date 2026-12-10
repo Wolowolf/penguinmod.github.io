@@ -27,6 +27,7 @@ import jwProtoExtensionIcon from './penguinmod/extensions/proto.svg';
 
 // thank yo godslayerakp for makin pmCamera :good:
 import pmCameraExtensionIcon from './penguinmod/extensions/pmcamera_thumbnail.png';
+import pmTilemapExtensionIcon from './penguinmod/extensions/tilemap.svg';
 
 // cl waw
 // import cloudlinkThumb from './penguinmod/extensions/cloudlinkThumb.png';
@@ -248,6 +249,14 @@ const menuItems = [
         description: 'Have sprites & clones follow behind other sprites & clones by an offset, like RPG party members.',
         iconURL: jgTailgatingExtensionIcon,
         tags: ['penguinmod'],
+        featured: true
+    },
+    {
+        name: 'Tilemaps',
+        extensionId: 'pmTilemap',
+        iconURL: pmTilemapExtensionIcon,
+        tags: ['penguinmod'],
+        description: 'Big tile worlds drawn by the graphics card.',
         featured: true
     },
     {

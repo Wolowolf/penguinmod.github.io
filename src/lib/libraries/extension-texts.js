@@ -20,6 +20,7 @@ const textsByKey = {
     'Sprite-Parenting.js': ['Sprite Families', 'Sprites that follow a parent.', 'Group sprites under a parent; children follow its position, direction, size, effects or visibility; add, remove and list members.'],
     'jgTailgating': ['Follow Behind', 'Sprites trailing another sprite.', 'Record a sprite\'s past positions so other sprites or clones follow it at a distance, like RPG party members.'],
     'SharkPool/Tile-Grids.js': ['Tile Grids', 'Place sprites on grids.', 'Grids with a tile size and offset; place or snap sprites onto tiles.'],
+    'pmTilemap': ['Tilemaps', 'Big tile worlds drawn by the graphics card.', 'Maps of tiles cut from a costume, any size, drawn in chunks; set, fill, turn or load tiles from text or lists; position, size, camera, layer and effects; tiles at a point; touching a map or a tile; saved with the project.'],
     // Costumes / Effects
     'MubiLop/spritesheeter.js': ['Spritesheets', 'Animate from spritesheet images.', 'Cut a spritesheet into frames by size or XML, step through frames, read frame names, sizes and images, set a sprite\'s costume to a frame.'],
     'GIF-Manager.js': ['GIFs', 'Make and split GIFs.', 'Build GIFs from images with size, colors, dithering and frame delays, export them; read the frames of a GIF.'],
