@@ -1,5 +1,5 @@
 // PenguinMod Desktop (patches/stage-layout.js section 21): replaces upstream's
-// src/containers/tw-settings-modal.jsx. High quality pen, infinite clones, remove fencing, remove
+// src/containers/tw-settings-modal.jsx. High quality pen, infinite clones, no
 // miscellaneous limits and dangerous optimizations are always on (in the VM) and interpolation is
 // removed, so their switches are gone; FPS is a number box and the stage size has no presets.
 import PropTypes from 'prop-types';

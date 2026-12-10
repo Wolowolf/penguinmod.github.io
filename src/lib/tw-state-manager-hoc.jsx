@@ -369,12 +369,6 @@ const TWStateManager = function (WrappedComponent) {
                 }
             }
 
-            if (urlParams.has('offscreen')) {
-                this.props.vm.setRuntimeOptions({
-                    fencing: false
-                });
-            }
-
             if (urlParams.has('limitless')) {
                 this.props.vm.setRuntimeOptions({
                     miscLimits: false
@@ -488,12 +482,6 @@ const TWStateManager = function (WrappedComponent) {
                     searchParams.set('clones', runtimeOptions.maxClones);
                 }
 
-                if (runtimeOptions.fencing) {
-                    searchParams.delete('offscreen');
-                } else {
-                    searchParams.set('offscreen', '');
-                }
-
                 if (runtimeOptions.miscLimits) {
                     searchParams.delete('limitless');
                 } else {
@@ -598,7 +586,6 @@ const TWStateManager = function (WrappedComponent) {
         runtimeOptions: PropTypes.shape({
             miscLimits: PropTypes.bool,
             dangerousOptimizations: PropTypes.bool,
-            fencing: PropTypes.bool,
             maxClones: PropTypes.number,
             disableOffscreenRendering: PropTypes.bool
         }),

@@ -6,7 +6,7 @@ import {extensionKeyOf} from './extension-categories.js';
 // its side bar is used. Keys as in extension-categories.js.
 const textsByKey = {
     // Block Expansions
-    'pmMotionExpansion': ['More Motion', 'Extra movement blocks.', 'Move steps toward or a percentage of the way to a point, home position, touching a point or rectangle, direction and distance to a point, rotation style, sprite and costume width and height, manual fencing.'],
+    'pmMotionExpansion': ['More Motion', 'Extra movement blocks.', 'Move steps toward or a percentage of the way to a point, home position, touching a point or rectangle, direction and distance to a point, rotation style, sprite and costume width and height.'],
     'Lily/LooksPlus.js': ['More Looks', 'Control any sprite\'s looks.', 'Layer and effects of other sprites, costume count and details (size, rotation center, format, SVG, data URI).'],
     'pmEventsExpansion': ['More Events', 'New hats and broadcasts.', 'Broadcasts with data, to one sprite, or waiting for an answer; hats for conditions, changed values, key hit or release, every N frames, clicks, dragging, clones, costume switches and fullscreen; sprite clicked check; force-run a hat.'],
     'pmControlsExpansion': ['More Control', 'Else-if and script restarts.', 'If / else if / else, run blocks as a separate script (with data), restart the script from the top.'],
@@ -42,7 +42,7 @@ const textsByKey = {
     'Color-Master.js': ['Color Tools', 'Mix, convert and compare colors.', 'Mix, invert, adjust, compare and randomize hex colors; convert between hex, RGB, HSV and decimal.'],
     'TheShovel/ColorPicker.js': ['Color Picker', 'The system color picker.', 'Open it at a position, read the chosen color as hex or RGB, hat when it changes.'],
     // Camera / Screen
-    'pmCamera': ['Camera', 'A movable stage camera.', 'Move, turn and zoom a camera over the stage; several cameras; bind sprites, the mouse or the backdrop to one.'],
+    'pmCamera': ['Camera', 'Move, turn and zoom over a world.', 'Move, turn and zoom one camera over the world; sprites go anywhere. Make a sprite fixed to the screen for menus and scores, or the backdrop part of the world.'],
     'DogeisCut/Resolution.js': ['Screen Resolution', 'Adapt to any window size.', 'Pixel ratio, suggested stage size, hat when the window resizes, edge and anchor positions for any stage size.'],
     'CubesterYT/WindowControls.js': ['Window Controls', 'Control the app window.', 'Move, resize, rename, close or make it fullscreen; screen size, focus and screen-edge checks.'],
     // Physics / Collisions
@@ -77,7 +77,7 @@ const textsByKey = {
     'MubiLop/toastnotifs.js': ['Notifications', 'Pop-up and system notifications.', 'Toasts with title, image, position, custom style and sound; operating-system notifications after asking permission.'],
     // Pause / Scenes / Runtime
     'Scenes.js': ['Scenes', 'Save and switch project states.', 'Save the whole project state as named scenes and switch between them; hat on switch.'],
-    'runtime-options.js': ['Runtime Options', 'Change project settings.', 'Turbo mode, frame rate, stage size, hat when they change. Clone limit, fencing, limits, pen quality and interpolation are fixed in this app.'],
+    'runtime-options.js': ['Runtime Options', 'Change project settings.', 'Turbo mode, frame rate, stage size, hat when they change. Clone limit, limits, pen quality and interpolation are fixed in this app.'],
     // Saving / Files
     'local-storage.js': ['Local Storage', 'Save data on this computer.', 'Values that stay after closing; separate namespaces; hat when another window changes them.'],
     'Files-Expanded.js': ['Files', 'Open and save files.', 'Open files or folders as text, data URL, base64 or hex, download text or URLs as files, keep stored files, sizes and dates, styled file picker.'],

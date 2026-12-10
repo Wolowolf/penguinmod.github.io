@@ -33,8 +33,7 @@ export const initialState = {
         miscLimits: false,
         dangerousOptimizations: true,
         disableOffscreenRendering: true,
-        disableDirectionClamping: false,
-        fencing: false
+        disableDirectionClamping: false
     },
     isWindowFullScreen: false,
     dimensions: [0, 0],

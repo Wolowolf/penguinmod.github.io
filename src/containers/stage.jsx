@@ -214,6 +214,18 @@ class Stage extends React.Component {
             (nativeSize[1] / this.rect.height) * (y - (this.rect.height / 2))
         ];
     }
+    /**
+     * Desktop fork (section 427): a point on the stage (CSS pixels from its top left) in a sprite's coordinates:
+     * the world, through the camera, or the screen for a sprite fixed to it.
+     * @param {?object} target - the sprite
+     * @param {number} x - x on the stage
+     * @param {number} y - y on the stage
+     * @returns {Array<number>} the point, y up
+     */
+    getTargetCoords (target, x, y) {
+        const [screenX, screenY] = this.getScratchCoords(x, y);
+        return this.props.vm.runtime.pmScreenToTarget(target, screenX, -screenY);
+    }
     getColorInfo (x, y) {
         return {
             x: x,
@@ -261,10 +273,11 @@ class Stage extends React.Component {
             if (this.props.useEditorDragStyle) {
                 this.positionDragCanvas(mousePosition[0], mousePosition[1]);
             } else {
-                const spritePosition = this.getScratchCoords(mousePosition[0], mousePosition[1]);
+                const spritePosition = this.getTargetCoords(this.props.vm.runtime.getTargetById(this.state.dragId),
+                    mousePosition[0], mousePosition[1]);
                 this.props.vm.postSpriteInfo({
                     x: spritePosition[0] + this.state.dragOffset[0],
-                    y: -(spritePosition[1] + this.state.dragOffset[1]),
+                    y: spritePosition[1] + this.state.dragOffset[1],
                     force: true
                 });
             }
@@ -469,9 +482,9 @@ class Stage extends React.Component {
         // Dragging always brings the target to the front
         target.goToFront();
 
-        const [scratchMouseX, scratchMouseY] = this.getScratchCoords(x, y);
-        const offsetX = target.x - scratchMouseX;
-        const offsetY = -(target.y + scratchMouseY);
+        const [mouseX, mouseY] = this.getTargetCoords(target, x, y);
+        const offsetX = target.x - mouseX;
+        const offsetY = target.y - mouseY;
 
         this.props.vm.startDrag(targetId);
         this.setState({
@@ -504,9 +517,10 @@ class Stage extends React.Component {
             // First update the sprite position if dropped in the stage.
             if (mouseX > 0 && mouseX < this.rect.width &&
                 mouseY > 0 && mouseY < this.rect.height) {
-                const spritePosition = this.getScratchCoords(mouseX, mouseY);
+                const spritePosition = this.getTargetCoords(this.props.vm.runtime.getTargetById(dragId),
+                    mouseX, mouseY);
                 spriteInfo.x = spritePosition[0] + this.state.dragOffset[0];
-                spriteInfo.y = -(spritePosition[1] + this.state.dragOffset[1]);
+                spriteInfo.y = spritePosition[1] + this.state.dragOffset[1];
                 spriteInfo.force = true;
             }
             this.props.vm.postSpriteInfo(spriteInfo);
