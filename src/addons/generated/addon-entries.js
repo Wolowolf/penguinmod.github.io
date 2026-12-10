@@ -15,6 +15,7 @@ export default {
   "mute-project": () => require("../addons/mute-project/_runtime_entry.js"),
   "stage-second-screen": () => import(/* webpackChunkName: "addon-entry-stage-second-screen" */ "../addons/stage-second-screen/_runtime_entry.js"),
   "single-modular-blocks": () => import(/* webpackChunkName: "addon-entry-single-modular-blocks" */ "../addons/single-modular-blocks/_runtime_entry.js"),
+  "block-wording": () => import(/* webpackChunkName: "addon-entry-block-wording" */ "../addons/block-wording/_runtime_entry.js"),
   "editor-counters": () => import(/* webpackChunkName: "addon-entry-editor-counters" */ "../addons/editor-counters/_runtime_entry.js"),
   "color-picker": () => import(/* webpackChunkName: "addon-default-entry" */ "../addons/color-picker/_runtime_entry.js"),
   "onion-skinning": () => import(/* webpackChunkName: "addon-default-entry" */ "../addons/onion-skinning/_runtime_entry.js"),

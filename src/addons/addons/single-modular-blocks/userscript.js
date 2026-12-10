@@ -4,6 +4,8 @@
 // Built-in modular blocks and their singles (scratch-blocks' shared maker).
 // The core "if" and "if else" are the modular if itself (with 1 and 2 branches), so they stay in both modes;
 // "stop checking" works in single and modular "check" blocks, so it stays too.
+import paletteRefresher from "../../libraries/common/cs/palette-refresh.js";
+
 const CORE_MODULAR = [
   "operator_expandableMath",
   "operator_expandableBool",
@@ -71,30 +73,7 @@ export default async function ({ addon }) {
     return originalUpdateToolbox.call(this, filterTree(tree));
   };
 
-  // Redraw the palette from the editor's own toolbox, keeping the scroll position in the open category.
-  let pending = false;
-  const refresh = () => {
-    const workspace = Blockly.getMainWorkspace();
-    const xml = addon.tab.redux.state.scratchGui.toolbox.toolboxXML;
-    if (!workspace || !workspace.toolbox_ || !xml) return;
-    if (addon.tab.redux.state.scratchGui.editorTab.activeTabIndex !== 0) {
-      pending = true; // the code area is hidden; redraw when it is shown
-      return;
-    }
-    pending = false;
-    const toolbox = workspace.toolbox_;
-    const categoryId = toolbox.getSelectedCategoryId();
-    const offset = toolbox.getCategoryScrollOffset();
-    workspace.updateToolbox(xml);
-    const length = toolbox.getCategoryLengthById(categoryId);
-    toolbox.setFlyoutScrollPos(toolbox.getCategoryPositionById(categoryId) + Math.min(offset, length));
-  };
-
-  addon.tab.redux.addEventListener("statechanged", (e) => {
-    if (pending && e.detail.action.type === "scratch-gui/navigation/ACTIVATE_TAB" && e.detail.action.activeTabIndex === 0) {
-      setTimeout(refresh);
-    }
-  });
+  const refresh = paletteRefresher(addon, Blockly);
   addon.settings.addEventListener("change", refresh);
   refresh();
 }

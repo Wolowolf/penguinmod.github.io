@@ -134,7 +134,7 @@ const messages = defineMessages({
         id: 'pm.opcodeLabels.tintColor'
     },
     looks_getSpriteVisible: {
-        defaultMessage: 'visible?',
+        defaultMessage: 'shown?',
         description: 'Label for the visible monitor when shown on the stage',
         id: 'pm.opcodeLabels.getSpriteVisible'
     },
@@ -178,7 +178,7 @@ const messages = defineMessages({
         id: 'gui.opcodeLabels.answer'
     },
     sensing_loudness: {
-        defaultMessage: 'loudness',
+        defaultMessage: 'volume heard',
         description: 'Label for the loudness monitor when shown on the stage',
         id: 'gui.opcodeLabels.loudness'
     },

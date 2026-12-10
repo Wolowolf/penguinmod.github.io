@@ -14,6 +14,7 @@ const addons = [
     'mute-project',
     'stage-second-screen',
     'single-modular-blocks',
+    'block-wording',
     'editor-counters',
     'color-picker',
     'onion-skinning',
