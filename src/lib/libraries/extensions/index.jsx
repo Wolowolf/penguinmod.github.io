@@ -29,6 +29,7 @@ import jwProtoExtensionIcon from './penguinmod/extensions/proto.svg';
 import pmCameraExtensionIcon from './penguinmod/extensions/pmcamera_thumbnail.png';
 import pmTilemapExtensionIcon from './penguinmod/extensions/tilemap.svg';
 import pmRaysExtensionIcon from './penguinmod/extensions/rays.svg';
+import pmPathfindingExtensionIcon from './penguinmod/extensions/pathfinding.svg';
 
 // cl waw
 // import cloudlinkThumb from './penguinmod/extensions/cloudlinkThumb.png';
@@ -266,6 +267,14 @@ const menuItems = [
         iconURL: pmRaysExtensionIcon,
         tags: ['penguinmod'],
         description: 'Find what a line hits.',
+        featured: true
+    },
+    {
+        name: 'Pathfinding',
+        extensionId: 'pmPathfinding',
+        iconURL: pmPathfindingExtensionIcon,
+        tags: ['penguinmod'],
+        description: 'Find the shortest way around walls.',
         featured: true
     },
     {

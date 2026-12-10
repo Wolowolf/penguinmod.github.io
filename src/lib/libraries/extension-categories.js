@@ -43,6 +43,7 @@ const keysByTag = {
         'SharkPool/Tile-Grids.js',
         'pmTilemap',
         'pmRays',
+        'pmPathfinding',
         'pooiod/Box2D.js'
     ],
     // moving and animating sprites, then how sprites and the stage look

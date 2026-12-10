@@ -22,6 +22,7 @@ const difficultyByKey = {
     'SharkPool/Tile-Grids.js': 2,
     'pmTilemap': 2,
     'pmRays': 2,
+    'pmPathfinding': 2,
     // Costumes / Effects
     'MubiLop/spritesheeter.js': 2,
     'GIF-Manager.js': 2,
