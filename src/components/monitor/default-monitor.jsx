@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import styles from './monitor.css';
 
-const DefaultMonitor = ({categoryColor, label, value}) => (
+const DefaultMonitor = ({categoryColor, label, value, valueRef}) => (
     <div className={styles.defaultMonitor}>
         <div className={styles.row}>
             <div className={styles.label}>
@@ -10,6 +10,7 @@ const DefaultMonitor = ({categoryColor, label, value}) => (
             </div>
             <div
                 className={styles.value}
+                ref={valueRef}
                 style={{background: categoryColor}}
             >
                 {String(value)}
@@ -24,7 +25,8 @@ DefaultMonitor.propTypes = {
     value: PropTypes.oneOfType([
         PropTypes.string,
         PropTypes.number
-    ])
+    ]),
+    valueRef: PropTypes.func
 };
 
 export default DefaultMonitor;

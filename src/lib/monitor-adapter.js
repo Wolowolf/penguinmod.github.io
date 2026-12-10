@@ -14,6 +14,48 @@ const isUndefined = a => typeof a === 'undefined';
  * @param {VirtualMachine} block.vm - the VM instance which owns the block
  * @return {object} The adapted monitor with label and category
  */
+/**
+ * The value as a monitor shows it (null, undefined and booleans as text, numbers to six decimal places, booleans in
+ * lists as text). Desktop fork (section 423): shared with the monitors' direct value updates.
+ * @param {*} value The monitor value
+ * @return {*} The value to show
+ */
+const monitorValue = function (value) {
+    // Parse null to a string
+    if (value === null) {
+        return 'null';
+    }
+
+    // Parse undefined to a string
+    if (isUndefined(value)) {
+        return 'undefined';
+    }
+
+    // If value is a number, round it to six decimal places
+    if (typeof value === 'number') {
+        return Number(value.toFixed(6));
+    }
+
+    // Turn the value to a string, for handle boolean values
+    if (typeof value === 'boolean') {
+        return value.toString();
+    }
+
+    // Lists can contain booleans, which should also be turned to strings
+    if (Array.isArray(value)) {
+        value = value.slice();
+        for (let i = 0; i < value.length; i++) {
+            const item = value[i];
+            if (typeof item === 'boolean') {
+                value[i] = item.toString();
+            }
+        }
+    }
+    return value;
+};
+
+export {monitorValue};
+
 export default function ({id, spriteName, opcode, params, value, vm}) {
     // Extension monitors get their labels from the Runtime through `getLabelForOpcode`.
     // Other monitors' labels are hard-coded in `OpcodeLabels`.
@@ -27,36 +69,7 @@ export default function ({id, spriteName, opcode, params, value, vm}) {
         label = `${spriteName}: ${label}`;
     }
 
-    // Parse null to a string
-    if (value === null) {
-        value = 'null';
-    }
-
-    // Parse undefined to a string
-    if (isUndefined(value)) {
-        value = 'undefined';
-    }
-
-    // If value is a number, round it to six decimal places
-    if (typeof value === 'number') {
-        value = Number(value.toFixed(6));
-    }
-
-    // Turn the value to a string, for handle boolean values
-    if (typeof value === 'boolean') {
-        value = value.toString();
-    }
-    
-    // Lists can contain booleans, which should also be turned to strings
-    if (Array.isArray(value)) {
-        value = value.slice();
-        for (let i = 0; i < value.length; i++) {
-            const item = value[i];
-            if (typeof item === 'boolean') {
-                value[i] = item.toString();
-            }
-        }
-    }
+    value = monitorValue(value);
 
     return {id, label, category, value};
 }

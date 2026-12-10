@@ -3,7 +3,8 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import {injectIntl, intlShape, defineMessages} from 'react-intl';
 
-import monitorAdapter from '../lib/monitor-adapter.js';
+import monitorAdapter, {monitorValue} from '../lib/monitor-adapter.js';
+import {sanitizeVariableType} from '../lib/tw-safe-stringify.js';
 import MonitorComponent, {monitorModes} from '../components/monitor/monitor.jsx';
 import {addMonitorRect, getInitialPosition, resizeMonitorRect, removeMonitorRect} from '../reducers/monitor-layout';
 import {getVariable, setVariableValue} from '../lib/variable-utils';
@@ -51,11 +52,20 @@ class Monitor extends React.Component {
             'handleSliderPromptOpen',
             'handleImport',
             'handleExport',
-            'setElement'
+            'handleLiveValue',
+            'setElement',
+            'setValueElement'
         ]);
         this.state = {
             sliderPrompt: false
         };
+        // Desktop fork (section 423): the newest value the VM handed straight to this monitor (handleLiveValue),
+        // newer than props.value until the monitor list renders again with the VM's whole state.
+        this.hasLiveValue = false;
+        this.liveValue = null;
+        this.valueElement = null;
+        this.shownLength = -1; // length of the shown text: its size is measured again only when it changes
+        this.skipMeasure = false;
     }
     componentDidMount () {
         let rect;
@@ -84,6 +94,12 @@ class Monitor extends React.Component {
         }
         this.element.style.top = `${rect.upperStart.y}px`;
         this.element.style.left = `${rect.upperStart.x}px`;
+        this.props.vm.runtime.pmMonitorValueListeners.set(this.props.id, this.handleLiveValue);
+    }
+    UNSAFE_componentWillReceiveProps (nextProps) {
+        // a new value from the VM's whole state is at least as new as the live value (vmValue: the VM's own value,
+        // the same object while the list only renders again for a layout change; value is a new copy for lists)
+        if (nextProps.vmValue !== this.props.vmValue) this.hasLiveValue = false;
     }
     shouldComponentUpdate (nextProps, nextState) {
         if (nextState !== this.state) return true;
@@ -94,6 +110,10 @@ class Monitor extends React.Component {
         return false;
     }
     componentDidUpdate () {
+        if (this.skipMeasure) {
+            this.skipMeasure = false;
+            return;
+        }
         // tw: if monitor is not draggable (ie. not in editor), do not calculate size of monitor for performance
         if (!this.props.draggable) {
             return;
@@ -101,7 +121,43 @@ class Monitor extends React.Component {
         this.props.resizeMonitorRect(this.props.id, this.element.offsetWidth, this.element.offsetHeight);
     }
     componentWillUnmount () {
+        const listeners = this.props.vm.runtime.pmMonitorValueListeners;
+        if (listeners.get(this.props.id) === this.handleLiveValue) listeners.delete(this.props.id);
         this.props.removeMonitorRect(this.props.id);
+    }
+    /**
+     * Desktop fork (section 423): a changed value straight from the VM (runtime.pmReportMonitor). Normal and large
+     * readouts set their text node only when the shown text changed; sliders and lists render this monitor alone
+     * (a list's scroller draws only its visible rows). The size is measured again only when the text length changed.
+     * @param {*} value The monitor's new value
+     */
+    handleLiveValue (value) {
+        const mode = this.props.mode;
+        this.liveValue = sanitizeVariableType(value, mode);
+        this.hasLiveValue = true;
+        if (mode === 'list') {
+            this.skipMeasure = true;
+            this.forceUpdate();
+            return;
+        }
+        const text = mode === 'slider' ? String(Number(monitorValue(this.liveValue))) : String(monitorValue(this.liveValue));
+        const lengthChanged = text.length !== this.shownLength;
+        this.shownLength = text.length;
+        const el = this.valueElement;
+        if (el === null) {
+            this.skipMeasure = !lengthChanged;
+            this.forceUpdate();
+            return;
+        }
+        const node = el.firstChild;
+        if (node !== null && node === el.lastChild && node.nodeType === 3) {
+            if (node.nodeValue !== text) node.nodeValue = text;
+        } else {
+            el.textContent = text;
+        }
+        if (lengthChanged && this.props.draggable) {
+            this.props.resizeMonitorRect(this.props.id, this.element.offsetWidth, this.element.offsetHeight);
+        }
     }
     handleDragEnd (e, {x, y}) {
         const newX = parseInt(this.element.style.left, 10) + x;
@@ -170,6 +226,9 @@ class Monitor extends React.Component {
     setElement (monitorElt) {
         this.element = monitorElt;
     }
+    setValueElement (valueElt) {
+        this.valueElement = valueElt;
+    }
     handleImport () {
         importCSV().then(async ({rows, text}) => {
             const numberOfColumns = rows[0].length;
@@ -198,7 +257,7 @@ class Monitor extends React.Component {
         downloadBlob(`${variable.name}.txt`, blob);
     }
     render () {
-        const monitorProps = monitorAdapter(this.props);
+        const monitorProps = monitorAdapter(this.hasLiveValue ? {...this.props, value: this.liveValue} : this.props);
         const showSliderOption = availableModes(this.props.opcode).indexOf('slider') !== -1;
         const isList = this.props.mode === 'list';
         const isImage = this.props.mode === 'image';
@@ -232,6 +291,7 @@ class Monitor extends React.Component {
                     onSetModeToLarge={isList || isImage ? null : this.handleSetModeToLarge}
                     onSetModeToSlider={showSliderOption ? this.handleSetModeToSlider : null}
                     onSliderPromptOpen={this.handleSliderPromptOpen}
+                    valueRef={isList || this.props.mode === 'slider' ? null : this.setValueElement}
                 />
             </React.Fragment>
         );
@@ -268,6 +328,7 @@ Monitor.propTypes = {
         ]))
     ]), // eslint-disable-line react/no-unused-prop-types
     vm: PropTypes.instanceOf(VM),
+    vmValue: PropTypes.any, // eslint-disable-line react/forbid-prop-types
     width: PropTypes.number,
     x: PropTypes.number,
     y: PropTypes.number

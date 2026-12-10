@@ -39,6 +39,7 @@ const MonitorList = props => (
                         spriteName={monitorData.spriteName}
                         targetId={monitorData.targetId}
                         value={sanitizeVariableType(monitorData.value, monitorData.mode)}
+                        vmValue={monitorData.value}
                         width={monitorData.width}
                         x={monitorData.x}
                         y={monitorData.y}
