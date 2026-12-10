@@ -8,6 +8,11 @@
 //   label(text, ctx)  -> new text or undefined   (ctx.afterValue: the label directly follows an input)
 //   option(text, ctx) -> new text or undefined   (a menu item; ctx.type is the block type)
 //   image(src)        -> word or undefined       (a picture shown as a word in "words" mode)
+// A concept can also show a picture (an icon from ICONS, drawn in the ink of the text it replaces):
+//   icon: {name, label: regex or (ctx => regex), option: regex, value: regex}
+// "label" marks the words of a block text the icon replaces (one text can hold several icons); "option" the
+// words at the start of a menu item whose value matches "value" (so a sprite or costume named "random…" keeps
+// its name). The words stay the text of the block (search, other languages, words mode).
 
 const sub = (text, re, to) => (re.test(text) ? text.replace(re, to) : undefined);
 
@@ -28,6 +33,20 @@ const PLACES = [
 const KEYS = {'space': '␣', 'up arrow': '↑', 'down arrow': '↓', 'right arrow': '→', 'left arrow': '←'};
 const ROTATION_STYLES = {'left-right': '↔', 'up-down': '↕', 'all around': '↻', 'don\'t rotate': '⊘'};
 const bitsSide = text => sub(text, /^rotate bits (right|left)$/, (m, side) => `rotate bits ${side === 'right' ? '→' : '←'}`);
+
+// Pictures: 16 x 16 grid, plain filled shapes (no lines, no curves), drawn in the ink of the text they replace.
+// Several paths of one icon are drawn on top of each other; holes come from the even-odd rule.
+export const ICONS = {
+    microphone: ['M6 1h4v7H6z', 'M3 6h2v3h6V6h2v5H9v2h3v2H4v-2h3v-2H3z'],
+    speaker: ['M1 5h3l4-4v14l-4-4H1z', 'M10 5h2v6h-2zM13 2h2v12h-2z'],
+    eye: ['M0 8l5-5h6l5 5-5 5H5zM3 8l3 3h4l3-3-3-3H6zM6 6h4v4H6z'],
+    eyeCrossed: ['M0 8l5-5h6l5 5-5 5H5zM3 8l3 3h4l3-3-3-3H6zM6 6h4v4H6z', 'M1 13.6L13.6 1 15 2.4 2.4 15z'],
+    bin: ['M2 3h12v2H2zM6 1h4v2H6z', 'M3 6h10v9H3zM5 8v5h2V8zM9 8v5h2V8z'],
+    dice: ['M1 1h14v14H1zM3 3v3h3V3zM10 3v3h3V3zM6.5 6.5v3h3v-3zM3 10v3h3v-3zM10 10v3h3v-3z'],
+    hourglass: ['M2 1h12v2H2zM2 13h12v2H2zM4 4h8L8 8l4 4H4l4-4z']
+};
+// blocks whose "show" / "hide" mean showing or hiding a sprite, a variable or a list on the stage
+const SHOW_HIDE = /^(looks_(show|hide|changeVisibilityOfSprite(Show|Hide))|data_(show|hide)(variable|list))$/;
 
 export const CONCEPTS = [
     {
@@ -111,5 +130,13 @@ export const CONCEPTS = [
     {
         id: 'orElse', word: 'or else / if empty', symbol: '|| ??',
         words: {option: text => ({'||': 'or else', '??': 'if empty'}[text])}
-    }
+    },
+    // pictures (symbols mode only); "volume heard" before "volume": the first concept wins a tie
+    {id: 'volumeHeard', word: 'volume heard', symbol: 'microphone', icon: {name: 'microphone', label: /\bvolume heard\b/, option: /^volume heard$/, value: /^LOUDNESS$/}},
+    {id: 'sound', word: 'sound / volume', symbol: 'speaker', icon: {name: 'speaker', label: /\b(sounds?|volume)\b/}},
+    {id: 'show', word: 'show / shown?', symbol: 'eye', icon: {name: 'eye', label: ctx => (SHOW_HIDE.test(ctx.type) ? /^show\b/ : /\bshown(?=\?)/)}},
+    {id: 'hide', word: 'hide', symbol: 'crossed eye', icon: {name: 'eyeCrossed', label: ctx => (SHOW_HIDE.test(ctx.type) ? /^hide\b/ : undefined)}},
+    {id: 'delete', word: 'delete', symbol: 'bin', icon: {name: 'bin', label: /\bdelete\b/}},
+    {id: 'random', word: 'pick random / random', symbol: 'dice', icon: {name: 'dice', label: /\b(pick )?random\b/, option: /^random\b/, value: /^_random_$/}},
+    {id: 'wait', word: 'wait', symbol: 'hourglass', icon: {name: 'hourglass', label: /\bwait\b/}}
 ];

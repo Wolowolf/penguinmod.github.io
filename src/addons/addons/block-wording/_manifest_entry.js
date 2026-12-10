@@ -4,7 +4,7 @@ const manifest = {
   "editorOnly": true,
   "noTranslations": true,
   "name": "Block wording",
-  "description": "Shows short symbols in blocks (°, s, #, ←, ↖, ↻, ∞, √, ≡) or the words they stand for (degrees, seconds, number, left arrow, top left, right, forever, sqrt, exactly =). Works on English block texts; other languages keep their translation.",
+  "description": "Shows short symbols and pictures in blocks (°, s, #, ←, ↖, ↻, ∞, √, ≡; pictures for sound, volume heard, show, hide, delete, random and wait) or the words they stand for (degrees, seconds, number, left arrow, top left, right, forever, sqrt, exactly =, sound, volume heard…). Works on English block texts; other languages keep their translation.",
   "userscripts": [
     {
       "url": "userscript.js"
