@@ -21,6 +21,7 @@ const difficultyByKey = {
     'jgTailgating': 2,
     'SharkPool/Tile-Grids.js': 2,
     'pmTilemap': 2,
+    'pmRays': 2,
     // Costumes / Effects
     'MubiLop/spritesheeter.js': 2,
     'GIF-Manager.js': 2,
