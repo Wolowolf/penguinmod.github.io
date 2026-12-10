@@ -9,12 +9,11 @@ import BlockType from 'scratch-vm/src/extension-support/block-type';
  * information. For example, the `control_stop` block changes its shape based on which menu item is selected
  * and a variable block changes its text to reflect the variable name without using an editable field.
  * @param {object} ScratchBlocks - The ScratchBlocks name space.
- * @param {object} categoryInfo - Information about this block's extension category, including any menus and icons.
- * @param {object} staticBlockInfo - The base block information before any dynamic changes.
+ * @param {object} categoryInfo - Information about this block's extension category, including any menus.
  * @param {string} extendedOpcode - The opcode for the block (including the extension ID).
  */
 // TODO: grow this until it can fully replace `_convertForScratchBlocks` in the VM runtime
-const defineDynamicBlock = (ScratchBlocks, categoryInfo, staticBlockInfo, extendedOpcode) => ({
+const defineDynamicBlock = (ScratchBlocks, categoryInfo, extendedOpcode) => ({
     init: function () {
         const blockJson = {
             type: extendedOpcode,
@@ -25,13 +24,6 @@ const defineDynamicBlock = (ScratchBlocks, categoryInfo, staticBlockInfo, extend
             colourTertiary: categoryInfo.color3,
             textColour: categoryInfo.blockText,
         };
-        // There is a scratch-blocks / Blockly extension called "scratch_extension" which adjusts the styling of
-        // blocks to allow for an icon, a feature of Scratch extension blocks. However, Scratch "core" extension
-        // blocks don't have icons and so they should not use 'scratch_extension'. Adding a scratch-blocks / Blockly
-        // extension after `jsonInit` isn't fully supported (?), so we decide now whether there will be an icon.
-        if (staticBlockInfo.blockIconURI || categoryInfo.blockIconURI) {
-            blockJson.extensions = ['scratch_extension'];
-        }
         // initialize the basics of the block, to be overridden & extended later by `domToMutation`
         this.jsonInit(blockJson);
         // initialize the cached block info used to carry block info from `domToMutation` to `mutationToDom`
