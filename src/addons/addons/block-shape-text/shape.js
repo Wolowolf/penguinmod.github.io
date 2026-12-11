@@ -217,7 +217,7 @@ export default async function ({ addon, console }) {
       BlockSvg.BOX_FIELD_PADDING = 2 * GRID_UNIT * multiplier;
       BlockSvg.DROPDOWN_ARROW_PADDING = 2 * GRID_UNIT * multiplier;
       BlockSvg.FIELD_WIDTH_MIN_EDIT = 8 * GRID_UNIT * multiplier;
-      BlockSvg.INLINE_PADDING_Y = 0.5 * GRID_UNIT * multiplier; // space above and below a value input (section 434: half of before)
+      BlockSvg.INLINE_PADDING_Y = 0; // no space above and below a value input: an inserted reporter is as tall as a block row (section 436)
       BlockSvg.SHAPE_IN_SHAPE_PADDING[1][0] = 5 * GRID_UNIT * multiplier;
       BlockSvg.SHAPE_IN_SHAPE_PADDING[1][2] = 5 * GRID_UNIT * multiplier;
       BlockSvg.SHAPE_IN_SHAPE_PADDING[1][3] = 5 * GRID_UNIT * multiplier;
