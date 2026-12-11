@@ -63,6 +63,27 @@ export default async function ({ addon, console }) {
       return path2SegmentList(path).reduce((w, s) => w + (s[endX[s[0]]] || 0), 0);
     }
 
+    // Section 434: picture fields (turn arrows, green flag, loop arrow, extension icons) no taller than a plain
+    // block row, scaled with their proportions kept, so they never make a block taller than MIN_BLOCK_Y.
+    // New fields only: updateAllBlocks rebuilds every block after a padding change.
+    const FieldImage = BlocklyInstance.FieldImage;
+    const ogImageInit = FieldImage.prototype.init;
+    FieldImage.prototype.init = function () {
+      if (!this.fieldGroup_) {
+        if (this.pmOgH_ === undefined) {
+          this.pmOgW_ = this.width_;
+          this.pmOgH_ = this.height_;
+        }
+        const max = BlockSvg.MIN_BLOCK_Y;
+        const k = this.pmOgH_ > max ? max / this.pmOgH_ : 1;
+        this.width_ = this.pmOgW_ * k;
+        this.height_ = this.pmOgH_ * k;
+        this.size_.width = this.width_;
+        this.size_.height = this.height_;
+      }
+      return ogImageInit.call(this);
+    };
+
     function updateAllBlocks() {
       const workspace = Blockly.getMainWorkspace();
       if (workspace) {
@@ -196,7 +217,7 @@ export default async function ({ addon, console }) {
       BlockSvg.BOX_FIELD_PADDING = 2 * GRID_UNIT * multiplier;
       BlockSvg.DROPDOWN_ARROW_PADDING = 2 * GRID_UNIT * multiplier;
       BlockSvg.FIELD_WIDTH_MIN_EDIT = 8 * GRID_UNIT * multiplier;
-      BlockSvg.INLINE_PADDING_Y = 1 * GRID_UNIT * multiplier; // For when reporters are inside reporters
+      BlockSvg.INLINE_PADDING_Y = 0.5 * GRID_UNIT * multiplier; // space above and below a value input (section 434: half of before)
       BlockSvg.SHAPE_IN_SHAPE_PADDING[1][0] = 5 * GRID_UNIT * multiplier;
       BlockSvg.SHAPE_IN_SHAPE_PADDING[1][2] = 5 * GRID_UNIT * multiplier;
       BlockSvg.SHAPE_IN_SHAPE_PADDING[1][3] = 5 * GRID_UNIT * multiplier;
