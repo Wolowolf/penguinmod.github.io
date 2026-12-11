@@ -77,7 +77,12 @@ export default async function ({ addon, msg, console }) {
         let isStriped = false;
         if (parent) {
           if (block.isShadow()) {
-            isStriped = !!parent.pmZebra_;
+            // only shadows drawn in their block's colours (dropdown menus); white number/text fields keep theirs
+            isStriped =
+              !!parent.pmZebra_ &&
+              (block.colour_ === parent.colour_ ||
+                block.colour_ === parent.colourSecondary_ ||
+                block.colour_ === parent.colourTertiary_);
           } else if (parent.colour_ === block.colour_) {
             isStriped = !parent.pmZebra_;
           }

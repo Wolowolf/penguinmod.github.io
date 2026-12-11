@@ -46,7 +46,7 @@ const manifest = {
           "id": "darker"
         }
       ],
-      "default": "lighter"
+      "default": "darker"
     },
     {
       "dynamic": true,
@@ -54,7 +54,7 @@ const manifest = {
       "id": "intensity",
       "type": "integer",
       "min": 5,
-      "default": 10,
+      "default": 20,
       "max": 50
     }
   ],
