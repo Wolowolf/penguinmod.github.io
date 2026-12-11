@@ -137,19 +137,28 @@ export default async function ({ addon, console }) {
       // NOTCH_PATH_INNER: the dent at the bottom of a C mouth, drawn from the wall. The block in the mouth sits
       // JOIN_OVERLAP further left and lower, so this dent is that much smaller and stays inside its bump (no gap);
       // starting at the wall, it never cuts into the wall when the mouth is empty.
+      // NOTCH_PATH_MOUTH: the bump at the top of a C mouth, drawn from JOIN_OVERLAP left of NOTCH_SPAN (in line with
+      // the block inside, which sits that far into the wall) and cut off where it meets the wall, so its tip has no
+      // step; NOTCH_MOUTH_DROP is how far below the mouth top it meets the wall.
       const o = BlockSvg.JOIN_OVERLAP || 0;
       if (shape === "cut") {
         BlockSvg.NOTCH_PATH_LEFT = `l ${span} ${-depth} `;
         BlockSvg.NOTCH_PATH_RIGHT = `l ${-span} ${depth} `;
         BlockSvg.NOTCH_PATH_INNER = `v ${depth - o} l ${span - o} ${o - depth} `;
+        BlockSvg.NOTCH_MOUTH_DROP = (depth * (span - o)) / span;
+        BlockSvg.NOTCH_PATH_MOUTH = `l ${o - span} ${BlockSvg.NOTCH_MOUTH_DROP} `;
       } else if (shape === "saw") {
         BlockSvg.NOTCH_PATH_LEFT = `l ${span} ${depth} v ${-depth} `;
         BlockSvg.NOTCH_PATH_RIGHT = `v ${depth} l ${-span} ${-depth} `;
         BlockSvg.NOTCH_PATH_INNER = `l ${span - o} ${depth - o} v ${o - depth} `;
+        BlockSvg.NOTCH_MOUTH_DROP = (depth * o) / span;
+        BlockSvg.NOTCH_PATH_MOUTH = `v ${depth} l ${o - span} ${BlockSvg.NOTCH_MOUTH_DROP - depth} `;
       } else {
         BlockSvg.NOTCH_PATH_LEFT = `l ${span / 2} ${depth} l ${span / 2} ${-depth} `;
         BlockSvg.NOTCH_PATH_RIGHT = `l ${-span / 2} ${depth} l ${-span / 2} ${-depth} `;
         BlockSvg.NOTCH_PATH_INNER = `l ${span / 2 - o} ${depth - o} l ${span / 2} ${o - depth} `;
+        BlockSvg.NOTCH_MOUTH_DROP = (2 * depth * o) / span;
+        BlockSvg.NOTCH_PATH_MOUTH = `l ${-span / 2} ${depth} l ${o - span / 2} ${BlockSvg.NOTCH_MOUTH_DROP - depth} `;
       }
 
       /* Custom Notch API Support (switch/case): as wide as the narrow V (a curvy notch squeezed into a right-angle
