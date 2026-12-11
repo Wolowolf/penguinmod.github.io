@@ -134,15 +134,22 @@ export default async function ({ addon, console }) {
       BlockSvg.NOTCH_LEFT_DROP = shape === "cut" ? depth : 0;
       BlockSvg.NOTCH_TEXT_START = span + BlockSvg.SEP_SPACE_X / 2;
       BlockSvg.INPUT_AND_FIELD_MIN_X = BlockSvg.NOTCH_TEXT_START;
+      // NOTCH_PATH_INNER: the dent at the bottom of a C mouth, drawn from the wall. The block in the mouth sits
+      // JOIN_OVERLAP further left and lower, so this dent is that much smaller and stays inside its bump (no gap);
+      // starting at the wall, it never cuts into the wall when the mouth is empty.
+      const o = BlockSvg.JOIN_OVERLAP || 0;
       if (shape === "cut") {
         BlockSvg.NOTCH_PATH_LEFT = `l ${span} ${-depth} `;
         BlockSvg.NOTCH_PATH_RIGHT = `l ${-span} ${depth} `;
+        BlockSvg.NOTCH_PATH_INNER = `v ${depth - o} l ${span - o} ${o - depth} `;
       } else if (shape === "saw") {
         BlockSvg.NOTCH_PATH_LEFT = `l ${span} ${depth} v ${-depth} `;
         BlockSvg.NOTCH_PATH_RIGHT = `v ${depth} l ${-span} ${-depth} `;
+        BlockSvg.NOTCH_PATH_INNER = `l ${span - o} ${depth - o} v ${o - depth} `;
       } else {
         BlockSvg.NOTCH_PATH_LEFT = `l ${span / 2} ${depth} l ${span / 2} ${-depth} `;
         BlockSvg.NOTCH_PATH_RIGHT = `l ${-span / 2} ${depth} l ${-span / 2} ${-depth} `;
+        BlockSvg.NOTCH_PATH_INNER = `l ${span / 2 - o} ${depth - o} l ${span / 2} ${o - depth} `;
       }
 
       /* Custom Notch API Support (switch/case): as wide as the narrow V (a curvy notch squeezed into a right-angle
