@@ -5,8 +5,6 @@
     background: $ui-surface; /* section 223: linked to the theme */
     border: 1px solid $ui-edge;
     padding: 4px;
-    border-radius: 4px;
-    padding: 4px;
 }
 :global(.Popover-tipShape) {
     fill: $ui-surface;
@@ -42,4 +40,10 @@
 
 .icon-button.active > img {
     filter: none;
+}
+
+/* section 443: the turn arrow drawn as a shape in the label's ink */
+.turn-sign {
+    display: inline-flex;
+    vertical-align: middle;
 }

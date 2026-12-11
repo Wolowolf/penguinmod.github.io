@@ -10,14 +10,14 @@
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-// the symbols of zoom-in.svg, zoom-out.svg and zoom-reset.svg (36 x 36)
+// the symbols of zoom-in.svg, zoom-out.svg and zoom-reset.svg (36 x 36); section 443: a square lens
 const MAGNIFIER = [
-    ['circle', {cx: 18, cy: 18, r: 7}],
-    ['line', {x1: 23, y1: 23, x2: 26, y2: 26}],
-    ['line', {x1: 16, y1: 18, x2: 20, y2: 18}]
+    ['rect', {x: 12, y: 12, width: 12, height: 12}],
+    ['line', {x1: 24, y1: 24, x2: 28, y2: 28}],
+    ['line', {x1: 15, y1: 18, x2: 21, y2: 18}]
 ];
 const SYMBOLS = {
-    'zoom-in.svg': MAGNIFIER.concat([['line', {x1: 18, y1: 16, x2: 18, y2: 20}]]),
+    'zoom-in.svg': MAGNIFIER.concat([['line', {x1: 18, y1: 15, x2: 18, y2: 21}]]),
     'zoom-out.svg': MAGNIFIER,
     'zoom-reset.svg': [
         ['rect', {x: 13, y: 14, width: 10, height: 2}],

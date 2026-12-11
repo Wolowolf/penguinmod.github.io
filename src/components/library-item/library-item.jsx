@@ -8,7 +8,6 @@ import styles from './library-item.css';
 import classNames from 'classnames';
 
 import bluetoothIconURL from './bluetooth.svg';
-import internetConnectionIconURL from './internet-connection.svg';
 
 import favoritedFilledUrl from './favorite/filled.svg';
 import favoritedOutlineUrl from './favorite/outline.svg';
@@ -19,6 +18,27 @@ const networkTitles = {
     partial: 'Some blocks need the internet',
     optional: 'Can use the internet, works without it'
 };
+
+// section 443: the wi-fi sign, straight chevrons in the ink of where it sits (network badge, requirements)
+const wifiSign = (
+    <svg viewBox="0 0 24 24">
+        <path
+            d="M2.5 10.5L12 4l9.5 6.5M5.8 13.8L12 9.6l6.2 4.2M9.1 17.1L12 15.1l2.9 2"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="butt"
+            strokeLinejoin="miter"
+        />
+        <rect
+            x="10.3"
+            y="18.4"
+            width="3.4"
+            height="3.4"
+            fill="currentColor"
+        />
+    </svg>
+);
 
 const getMSFormatted = (ms) => {
     return (ms / 1000).toFixed(2);
@@ -66,8 +86,8 @@ class LibraryItemComponent extends React.PureComponent {
                                     fill="none"
                                     stroke="white"
                                     strokeWidth="3"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
+                                    strokeLinecap="square"
+                                    strokeLinejoin="miter"
                                 />
                             </svg>
                         </div>
@@ -93,21 +113,7 @@ class LibraryItemComponent extends React.PureComponent {
                             data-network={this.props.network}
                             title={networkTitles[this.props.network]}
                         >
-                            <svg viewBox="0 0 24 24">
-                                <path
-                                    d="M2.5 9a14 14 0 0 1 19 0M5.8 12.4a9.3 9.3 0 0 1 12.4 0M9.1 15.8a4.6 4.6 0 0 1 5.8 0"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2.4"
-                                    strokeLinecap="round"
-                                />
-                                <circle
-                                    cx="12"
-                                    cy="19.3"
-                                    r="1.7"
-                                    fill="currentColor"
-                                />
-                            </svg>
+                            {wifiSign}
                         </div>
                     ) : null}
                     {this.props.difficulty ? (
@@ -196,7 +202,7 @@ class LibraryItemComponent extends React.PureComponent {
                                                     <img src={bluetoothIconURL} />
                                                 ) : null}
                                                 {this.props.internetConnectionRequired ? (
-                                                    <img src={internetConnectionIconURL} />
+                                                    wifiSign
                                                 ) : null}
                                             </div>
                                         </div>

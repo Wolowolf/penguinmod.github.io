@@ -16,7 +16,6 @@ const Meter = props => {
     const nBars = nGreen + nYellow + nRed;
 
     const barSpacing = 2.5;
-    const barRounding = 3;
     const barHeight = (height - (barSpacing * (nBars + 1))) / nBars;
 
     const nBarsToMask = nBars - Math.floor(level * nBars);
@@ -39,8 +38,6 @@ const Meter = props => {
                                 (index < nGreen + nYellow ? styles.yellow : styles.red)}
                             height={barHeight}
                             key={index}
-                            rx={barRounding}
-                            ry={barRounding}
                             width={width - 2}
                             x={1}
                             y={height - ((barSpacing + barHeight) * (index + 1))}

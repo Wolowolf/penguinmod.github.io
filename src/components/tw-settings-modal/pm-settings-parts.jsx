@@ -109,14 +109,12 @@ const ChainIcon = ({linked}) => (
                         y="3"
                         width="12"
                         height="8"
-                        rx="4"
                     />
                     <rect
                         x="10.5"
                         y="3"
                         width="12"
                         height="8"
-                        rx="4"
                     />
                 </React.Fragment>
             ) : (
@@ -126,14 +124,12 @@ const ChainIcon = ({linked}) => (
                         y="3"
                         width="9"
                         height="8"
-                        rx="4"
                     />
                     <rect
                         x="14"
                         y="3"
                         width="9"
                         height="8"
-                        rx="4"
                     />
                 </React.Fragment>
             )}

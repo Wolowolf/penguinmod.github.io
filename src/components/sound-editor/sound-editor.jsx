@@ -14,8 +14,8 @@ import IconButton from '../icon-button/icon-button.jsx';
 
 import styles from './sound-editor.css';
 
-import playIcon from './icon--play.svg';
-import stopIcon from './icon--stop.svg';
+import playIcon from '../play-button/icon--play.svg';
+import stopIcon from '../play-button/icon--stop.svg';
 import redoIcon from './icon--redo.svg';
 import undoIcon from './icon--undo.svg';
 import modifyIcon from './icon--modify.svg';

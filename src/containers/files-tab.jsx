@@ -5,7 +5,7 @@ import { defineMessages, intlShape, injectIntl } from 'react-intl';
 import VM from 'scratch-vm';
 
 import AssetPanel from '../components/asset-panel/asset-panel.jsx';
-import placeholderIcon from '../components/asset-panel/icon--files-placeholder.svg';
+import placeholderIcon from '../components/action-menu/icon--backdrop.svg';
 
 // import addSoundFromLibraryIcon from '../components/asset-panel/icon--add-sound-lib.svg';
 // import addSoundFromRecordingIcon from '../components/asset-panel/icon--add-sound-record.svg';

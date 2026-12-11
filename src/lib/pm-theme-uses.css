@@ -67,15 +67,16 @@
     stroke: var(--ui-edge);
     stroke-width: 1px;
 }
-.pm-zoom-face, rect.pm-zoom-glyph {
+.pm-zoom-face, .pm-zoom-glyph {
     shape-rendering: crispEdges;
 }
+/* section 443: square ends and corners, two whole screen pixels wide */
 .pm-zoom-glyph {
     fill: none;
     stroke: var(--text-secondary);
-    stroke-width: 1.5px;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    stroke-width: calc(2 * var(--pm-hairline, 1px));
+    stroke-linecap: square;
+    stroke-linejoin: miter;
 }
 
 /* menus: the menu bar's menus, right-click menus (GUI and code area) are as wide as their

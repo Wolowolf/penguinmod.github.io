@@ -53,7 +53,7 @@ const RecordingStep = props => (
                     <span className={styles.helpText}>
                         {props.listening ? props.intl.formatMessage(messages.beginRecord) :
                             props.intl.formatMessage(messages.permission,
-                                {arrow: '↖️ \u00A0'}
+                                {arrow: '↖ \u00A0'}
                             )
                         }
                     </span>
@@ -77,17 +77,19 @@ const RecordingStep = props => (
                         height="52"
                         width="52"
                     >
-                        <circle
+                        <rect
                             className={styles.recordButtonCircle}
-                            cx="26"
-                            cy="26"
-                            r="25"
+                            x="1"
+                            y="1"
+                            width="50"
+                            height="50"
                         />
-                        <circle
+                        <rect
                             className={styles.recordButtonCircleOutline}
-                            cx="26"
-                            cy="26"
-                            r={27 + (props.level * 5)}
+                            x={-1 - (props.level * 5)}
+                            y={-1 - (props.level * 5)}
+                            width={54 + (props.level * 10)}
+                            height={54 + (props.level * 10)}
                         />
                     </svg>
                 )}

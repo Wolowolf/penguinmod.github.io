@@ -18,6 +18,7 @@ import {
 } from '../../lib/pm-asset-sources.js';
 import {limitStatus, onUsage} from '../../lib/pm-limits.js';
 import {dropWaveImage, requestWave, waveFromOpenverse} from '../../lib/pm-waveforms.js';
+import menuIconMarkup from '../../lib/pm-menu-icons.js';
 
 // Libraries that need the user's own (free) API key: locked until one is entered.
 const KEY_SOURCES = ['pixabay', 'europeana', 'openverse'];
@@ -708,7 +709,7 @@ class AssetBrowser extends React.Component {
                             >
                                 <span className={styles.sourceLabel}>{SOURCE_INFO[s].label}</span>
                                 <span className={styles.sourceWhere}>
-                                    {locked(s) ? '🔒 Key' : (s === 'all' ? allWhere(kind) : SOURCE_INFO[s].where)}
+                                    {locked(s) ? <React.Fragment><span dangerouslySetInnerHTML={{__html: menuIconMarkup('lock', '1em')}} />{' Key'}</React.Fragment> : (s === 'all' ? allWhere(kind) : SOURCE_INFO[s].where)}
                                 </span>
                             </button>
                         ))}

@@ -8,8 +8,8 @@ import {defineMessages, injectIntl, intlShape} from 'react-intl';
 
 import styles from './record-modal.css';
 import backIcon from './icon--back.svg';
-import stopIcon from './icon--stop-playback.svg';
-import playIcon from './icon--play.svg';
+import stopIcon from '../play-button/icon--stop.svg';
+import playIcon from '../play-button/icon--play.svg';
 
 const messages = defineMessages({
     stopMsg: {

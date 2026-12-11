@@ -10,7 +10,7 @@ import shrinkIcon from './icon--shrink.svg';
 import expandIcon from './icon--expand.svg';
 
 import rightArrow from './icon--next.svg';
-import leftArrow from './icon--prev.svg';
+import leftArrow from '../../lib/assets/icon--back.svg';
 
 import helpIcon from '../../lib/assets/icon--tutorials.svg';
 import closeIcon from './icon--close.svg';

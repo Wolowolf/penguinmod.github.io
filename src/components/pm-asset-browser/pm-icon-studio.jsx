@@ -6,6 +6,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 
 import styles from './pm-icon-studio.css';
+import menuIconMarkup from '../../lib/pm-menu-icons.js';
 import {
     CANVAS, PATTERNS, PRESETS, SHAPES, applyPreset, breakApart, compose, defaultSettings, readIcon, resetSection
 } from '../../lib/pm-icon-svg.js';
@@ -341,6 +342,8 @@ class IconStudio extends React.Component {
         const tool = (label, title, onClick) => (
             <button className={styles.tool} title={title} onClick={onClick}>{label}</button>
         );
+        // the turn arrows as drawn shapes (section 443), not the curved text signs
+        const sign = name => <span dangerouslySetInnerHTML={{__html: menuIconMarkup(name, '1em')}} />;
         const paintDisabled = !fg.broken && icon && !icon.hasInk;
         return (
             <React.Fragment>
@@ -348,8 +351,8 @@ class IconStudio extends React.Component {
                 <div className={styles.tools}>
                     {tool('⇆', 'Flip horizontally', () => this.update(['foreground', 'flipX'], !fg.flipX))}
                     {tool('⇅', 'Flip vertically', () => this.update(['foreground', 'flipY'], !fg.flipY))}
-                    {tool('↻', 'Rotate 45° clockwise', () => this.update(['foreground', 'rotate'], (fg.rotate + 45) % 360))}
-                    {tool('↺', 'Rotate 45° counter-clockwise', () => this.update(['foreground', 'rotate'], (fg.rotate + 315) % 360))}
+                    {tool(sign('rotateRight'), 'Rotate 45° clockwise', () => this.update(['foreground', 'rotate'], (fg.rotate + 45) % 360))}
+                    {tool(sign('rotateLeft'), 'Rotate 45° counter-clockwise', () => this.update(['foreground', 'rotate'], (fg.rotate + 315) % 360))}
                     {tool('－', 'Shrink', () => this.update(['foreground', 'scale'], Math.max(0.1, Math.round(fg.scale / 1.1 * 100) / 100)))}
                     {tool('＋', 'Grow', () => this.update(['foreground', 'scale'], Math.min(4, Math.round(fg.scale * 1.1 * 100) / 100)))}
                 </div>

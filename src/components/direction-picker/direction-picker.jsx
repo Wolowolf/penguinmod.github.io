@@ -8,6 +8,7 @@ import Label from '../forms/label.jsx';
 import Input from '../forms/input.jsx';
 import BufferedInputHOC from 'scratch-paint/src/components/forms/buffered-input-hoc.jsx';
 import Dial from './dial.jsx';
+import menuIconMarkup from '../../lib/pm-menu-icons.js';
 
 import styles from './direction-picker.css';
 
@@ -67,7 +68,10 @@ const DirectionPicker = props => (
     <Label
         secondary
         above={props.labelAbove}
-        text="⟳"
+        text={<span
+            className={styles.turnSign}
+            dangerouslySetInnerHTML={{__html: menuIconMarkup('rotateRight', '1em')}}
+        />}
     >
         <Popover
             body={
