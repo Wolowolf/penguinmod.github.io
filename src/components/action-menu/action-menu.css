@@ -82,7 +82,7 @@ button::-moz-focus-inner {
 /* desktop: in the target pane's bottom bar the main button fills its square exactly: no overhang, no growing on hover;
    a line keeps it apart from the button or selected stage next to it */
 .flush {
-    border-left: 1px solid $ui-edge;
+    border-left: var(--pm-hairline, 1px) solid $ui-edge;
 }
 
 .flush .main-button {
@@ -189,7 +189,7 @@ button::-moz-focus-inner {
 .tooltip {
     background-color: $ui-inverse !important;
     opacity: 1 !important;
-    border: 1px solid $ui-edge !important;
+    border: var(--pm-hairline, 1px) solid $ui-edge !important;
     font-family: var(--pm-font, "Atkinson Hyperlegible Next", sans-serif) !important;
     /* section 222: this background's ink, accent and tints */
     --text-primary: var(--text-on-inverse);
@@ -224,7 +224,7 @@ button::-moz-focus-inner {
 }
 
 .tooltip {
-    border: 1px solid $ui-edge !important;
+    border: var(--pm-hairline, 1px) solid $ui-edge !important;
     border-radius: $form-radius !important;
     font-family: var(--pm-font, "Atkinson Hyperlegible Next", sans-serif) !important;
     z-index: $z-index-tooltip !important;
@@ -236,10 +236,10 @@ $arrow-rounding: 0.125rem;
 
 .tooltip:after {
     content: "";
-    border-top: 1px solid $ui-edge !important;
+    border-top: var(--pm-hairline, 1px) solid $ui-edge !important;
     border-left: 0 !important;
     border-bottom: 0 !important;
-    border-right: 1px solid $ui-edge !important;
+    border-right: var(--pm-hairline, 1px) solid $ui-edge !important;
     border-radius: $arrow-rounding;
     height: $arrow-size !important;
     width: $arrow-size !important;

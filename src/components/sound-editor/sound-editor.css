@@ -22,7 +22,7 @@
     display: flex;
     flex-direction: row;
     padding-right: calc(2 * $space);
-    border-right: 1px dashed $ui-edge;
+    border-right: var(--pm-hairline, 1px) dashed $ui-edge;
 }
 
 .input-group + .input-group {
@@ -43,7 +43,7 @@
 
     /* desktop (section 218): the workspace colour with the Sound category's tint */
     background: color-mix(in srgb, hsl(300, 53%, 60%) 15%, $ui-workspace);
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     border-radius: 5px;
 
     margin-top: 20px;
@@ -58,7 +58,7 @@ $border-radius: 0.25rem;
     outline: none;
     background: $ui-surface;
     border-radius: $border-radius;
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     cursor: pointer;
     font-size: 0.85rem;
     transition: 0.2s;
@@ -177,7 +177,7 @@ $border-radius: 0.25rem;
 }
 
 .button-group .button:first-of-type {
-    border-left: 1px solid $ui-edge;
+    border-left: var(--pm-hairline, 1px) solid $ui-edge;
     border-top-left-radius: $border-radius;
     border-bottom-left-radius: $border-radius;
 }
@@ -204,7 +204,7 @@ $border-radius: 0.25rem;
     padding: $space;
     display: flex;
     align-items: center;
-    border-width: 1px;
+    border-width: var(--pm-hairline, 1px);
     border-style: solid;
 }
 

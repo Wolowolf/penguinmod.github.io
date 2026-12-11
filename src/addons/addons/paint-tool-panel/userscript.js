@@ -1,5 +1,7 @@
 // Costume Tool Panel
 // By: SharkPool & DogeisCut
+// Section 444: icons drawn straight and square (panel, close cross; the locks are the shared menu-bar locks)
+import menuIconMarkup from "../../../lib/pm-menu-icons.js";
 export default async function () {
     const runtime = vm.runtime;
     const isPM = true;
@@ -12,10 +14,10 @@ export default async function () {
     const toDeg = 180 / Math.PI;
 
     const guiIMGS = {
-        "panel": `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><rect x="10.796" y="6.222" width="4.813" height="2.174" rx=".5" ry=".5" fill="#fff" fill-rule="evenodd" stroke="#575e75" stroke-width=".75"/><path fill="none" stroke="red" stroke-linecap="round" stroke-linejoin="round" stroke-width=".75" style="paint-order:markers stroke fill" d="M3 3h14v14H3z"/><g fill="#fff" fill-rule="evenodd" stroke-width=".75"><path stroke="red" stroke-linecap="round" stroke-linejoin="round" style="paint-order:markers fill stroke" d="M3 3h14v1.896H3z"/><rect x="10.796" y="9.722" width="4.813" height="2.174" rx=".5" ry=".5" stroke="#575e75"/><rect x="10.796" y="13.222" width="4.813" height="2.174" rx=".5" ry=".5" stroke="#575e75"/></g><path d="M9.563 7.309H4.242m5.321 6.978H4.242m5.321-3.478H4.242" style="paint-order:markers stroke fill" fill="none" stroke="red" stroke-linecap="round" stroke-linejoin="round" stroke-width=".75"/></svg>`,
-        "lock": `<svg xmlns="http://www.w3.org/2000/svg" width="38" height="40.98" viewBox="0 0 38 40.98"><path d="M19.086 0c7.566 0 13.903 5.707 13.903 12.912q0 .499-.046.987h1.083A3.98 3.98 0 0 1 38 17.879v19.125a3.98 3.98 0 0 1-3.974 3.976H3.977A3.98 3.98 0 0 1 0 37V17.875a3.98 3.98 0 0 1 3.98-3.976h24.974a8 8 0 0 0 .064-.987c0-4.863-4.333-8.937-9.931-8.937-3.266 0-6.127 1.409-7.922 3.53-.266.315-1.459 1.852-1.803 2.95-.568 1.815-.262 3.397-.262 3.397l-4.026.07S4.153 9.1 7.655 5.311C11.249 1.421 14.994 0 19.086 0" fill="red" fill-rule="evenodd"/></svg>`,
-        "unlock": `<svg xmlns="http://www.w3.org/2000/svg" width="38" height="40.98" viewBox="0 0 38 40.98"><path d="M18.913 0c4.412 0 8.388 1.907 10.956 4.948.705.84.598 2.093-.24 2.801a1.99 1.99 0 0 1-2.793-.244c-1.795-2.121-4.656-3.53-7.922-3.53-5.598 0-9.931 4.074-9.931 8.937q0 .495.064.987h24.974a3.98 3.98 0 0 1 3.98 3.976V37a3.98 3.98 0 0 1-3.976 3.98H3.972A3.98 3.98 0 0 1 0 37.004V17.879a3.98 3.98 0 0 1 3.972-3.98h1.083q-.045-.49-.045-.987C5.01 5.707 11.347 0 18.913 0" fill="red" fill-rule="evenodd"/></svg>`,
-        "exit": `<svg viewBox="-10 7 20 20" xmlns="http://www.w3.org/2000/svg"><path transform="rotate(45)" fill="red" d="M18 10h-4V6a2 2 0 0 0-4 0l.071 4H6a2 2 0 0 0 0 4l4.071-.071L10 18a2 2 0 0 0 4 0v-4.071L18 14a2 2 0 0 0 0-4"></path></svg>`,
+        "panel": `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill="red" fill-rule="evenodd" shape-rendering="crispEdges" d="M3 3h14v14H3zM4 5v11h12V5zM5 7h4v1H5zM11 6.5h4v2h-4zM5 10.5h4v1H5zM11 10h4v2h-4zM5 14h4v1H5zM11 13.5h4v2h-4z"/></svg>`,
+        "lock": menuIconMarkup("lock", 20).replace("currentColor", "red"),
+        "unlock": menuIconMarkup("unlock", 20).replace("currentColor", "red"),
+        "exit": `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill="red" d="M4 5.77L5.77 4L10 8.23L14.23 4L16 5.77L11.77 10L16 14.23L14.23 16L10 11.77L5.77 16L4 14.23L8.23 10z"/></svg>`,
     };
     const blendingModes = [
         "normal", "multiply", "screen", "overlay",
@@ -656,7 +658,7 @@ export default async function () {
                 groupTool = groupTool[2] ?? groupTool[1];
 
                 panelBtn = document.createElement("div");
-                panelBtn.setAttribute("style", `border-right: 1px dashed var(--paint-ui-pane-border, #D9D9D9); margin-right: calc(2 * .25rem); display: inline-block; padding: .25rem .325rem; min-width: 3rem; text-align: center;`);
+                panelBtn.setAttribute("style", `border-right: var(--pm-hairline, 1px) dashed var(--paint-ui-pane-border, #D9D9D9); margin-right: calc(2 * .25rem); display: inline-block; padding: .25rem .325rem; min-width: 3rem; text-align: center;`);
                 panelBtn.id = panelID;
 
                 const container = document.createElement("span");

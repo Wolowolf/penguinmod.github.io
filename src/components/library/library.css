@@ -88,7 +88,7 @@
     display: flex;
     width: 100%;
     margin-top: 0.75rem;
-    border: 1px solid $motion-edge;
+    border: var(--pm-hairline, 1px) solid $motion-edge;
     border-radius: 4px;
     overflow: hidden;
     user-select: none;
@@ -100,7 +100,7 @@
     padding: 0.35rem 0;
     font-size: 0.7rem;
     text-align: center;
-    border-left: 1px solid $motion-edge;
+    border-left: var(--pm-hairline, 1px) solid $motion-edge;
 }
 .column-segment:first-child {
     border-left: 0;
@@ -142,7 +142,7 @@
     width: 100%;
     margin-top: 0.5rem;
     padding: 0.35rem 0.5rem;
-    border: 1px solid $motion-edge;
+    border: var(--pm-hairline, 1px) solid $motion-edge;
     border-radius: 4px;
     background: transparent;
     font-size: 0.75rem;
@@ -161,7 +161,7 @@
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    border-bottom: 1px solid $motion-edge;
+    border-bottom: var(--pm-hairline, 1px) solid $motion-edge;
 }
 
 .library-scroll-grid {
@@ -189,7 +189,7 @@
 }
 
 .filter-bar-item {
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
 }
 
 .filter {
@@ -231,7 +231,7 @@
 .divider {
     width: 100%;
     border: 0;
-    border-bottom: 1px dashed $ui-edge;
+    border-bottom: var(--pm-hairline, 1px) dashed $ui-edge;
     margin: 6px 0;
 }
 

@@ -332,7 +332,7 @@ const SpriteSelectorItem = props => (
                 {props.onDuplicateButtonClick ? (
                     <MenuItem onClick={props.onDuplicateButtonClick}>
                         <FormattedMessage
-                            defaultMessage="duplicate"
+                            defaultMessage="Duplicate"
                             description="Menu item to duplicate in the right click menu"
                             id="gui.spriteSelectorItem.contextMenuDuplicate"
                         />
@@ -341,7 +341,7 @@ const SpriteSelectorItem = props => (
                 {props.onExportButtonClick ? (
                     <MenuItem onClick={props.onExportButtonClick}>
                         <FormattedMessage
-                            defaultMessage="export"
+                            defaultMessage="Export"
                             description="Menu item to export the selected item"
                             id="gui.spriteSelectorItem.contextMenuExport"
                         />
@@ -350,7 +350,7 @@ const SpriteSelectorItem = props => (
                 {props.onRenameButtonClick ? (
                     <MenuItem onClick={props.onRenameButtonClick}>
                         <FormattedMessage
-                            defaultMessage="rename"
+                            defaultMessage="Rename"
                             description="Menu item to rename an item"
                             id="tw.spriteSelectorItem.rename"
                         />
@@ -359,7 +359,7 @@ const SpriteSelectorItem = props => (
                 {props.onDeleteButtonClick ? (
                     <DangerousMenuItem onClick={props.onDeleteButtonClick}>
                         <FormattedMessage
-                            defaultMessage="delete"
+                            defaultMessage="Delete"
                             description="Menu item to delete in the right click menu"
                             id="gui.spriteSelectorItem.contextMenuDelete"
                         />

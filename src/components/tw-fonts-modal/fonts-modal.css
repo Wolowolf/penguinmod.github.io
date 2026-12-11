@@ -77,7 +77,7 @@
 }
 .font-input {
     width: 100%;
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     border-radius: 0.25rem;
     padding: 0 1rem;
     height: 3rem;
@@ -92,7 +92,7 @@
     border-radius: 0.25rem;
     overflow: auto;
     max-height: 300px;
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     box-sizing: border-box;
     /* section 222: this background's ink, accent and tints */
     --text-primary: var(--text-on-panel);
@@ -133,7 +133,7 @@
     width: 100%;
     height: 100px;
     font-size: 1.5rem;
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     border-radius: 0.25rem;
 }
 
@@ -142,7 +142,7 @@
     font-weight: bold;
     padding: 0.75rem 1rem;
     border-radius: 0.25rem;
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     background-color: $motion-primary;
     color: var(--text-primary);
     /* section 222: this background's ink, accent and tints */

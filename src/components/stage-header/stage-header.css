@@ -38,6 +38,10 @@
     height: $stage-menu-height;
     padding-top: 0;
     padding-bottom: 0;
+    /* section 444: the buttons' bottom border lies on the stage's top border (one line), drawn over it */
+    margin-bottom: calc(-1 * $hairline);
+    position: relative;
+    z-index: 1;
 }
 
 .stage-size-row {
@@ -51,7 +55,7 @@
 
 .stage-button {
     display: block;
-    border: 1px solid $ui-edge;
+    border: $hairline solid $ui-edge;
     border-radius: $form-radius;
     width: $stage-menu-height;
     height: $stage-menu-height;
@@ -96,7 +100,7 @@
 }
 /* section 289: the buttons touch, neighbours share one border line; the hovered one is drawn on top */
 .embed-buttons > *:not(:last-child) {
-    margin-right: -1px;
+    margin-right: calc(-1 * $hairline);
 }
 .embed-buttons > *:hover,
 .embed-buttons > *:focus-visible {

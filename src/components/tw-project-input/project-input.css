@@ -20,9 +20,9 @@
 .tooltip {
     opacity: 1 !important;
     background-color: $extensions-primary !important;
-    border: 1px solid $ui-edge !important;
+    border: var(--pm-hairline, 1px) solid $ui-edge !important;
     font-family: var(--pm-font, "Atkinson Hyperlegible Next", sans-serif) !important;
-    border: 1px solid $ui-edge !important;
+    border: var(--pm-hairline, 1px) solid $ui-edge !important;
     z-index: $z-index-menu-bar !important;
     /* section 222: this background's ink, accent and tints */
     --text-primary: var(--text-on-accent);

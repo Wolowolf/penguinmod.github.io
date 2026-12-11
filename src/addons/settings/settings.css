@@ -43,8 +43,19 @@ a:active, a:focus {
 }
 
 /* scrollbars like the editor's (pm-theme-uses.css, not loaded on this page) */
-* {
-    scrollbar-color: var(--ui-edge) transparent;
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--ui-edge);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-secondary);
+}
+::-webkit-scrollbar-corner {
+    background: transparent;
 }
 
 /* Desktop fork: square, compact controls, all as tall as a checkbox (--control); thin lines are

@@ -69,7 +69,7 @@ const MonitorComponent = props => (
                 {props.draggable && props.onSetModeToDefault &&
                     <MenuItem onClick={props.onSetModeToDefault}>
                         <FormattedMessage
-                            defaultMessage="normal readout"
+                            defaultMessage="Normal readout"
                             description="Menu item to switch to the default monitor"
                             id="gui.monitor.contextMenu.default"
                         />
@@ -77,7 +77,7 @@ const MonitorComponent = props => (
                 {props.draggable && props.onSetModeToLarge &&
                     <MenuItem onClick={props.onSetModeToLarge}>
                         <FormattedMessage
-                            defaultMessage="large readout"
+                            defaultMessage="Large readout"
                             description="Menu item to switch to the large monitor"
                             id="gui.monitor.contextMenu.large"
                         />
@@ -85,7 +85,7 @@ const MonitorComponent = props => (
                 {props.draggable && props.onSetModeToSlider &&
                     <MenuItem onClick={props.onSetModeToSlider}>
                         <FormattedMessage
-                            defaultMessage="slider"
+                            defaultMessage="Slider"
                             description="Menu item to switch to the slider monitor"
                             id="gui.monitor.contextMenu.slider"
                         />
@@ -93,7 +93,7 @@ const MonitorComponent = props => (
                 {props.draggable && props.onSliderPromptOpen && props.mode === 'slider' &&
                     <BorderedMenuItem onClick={props.onSliderPromptOpen}>
                         <FormattedMessage
-                            defaultMessage="change slider range"
+                            defaultMessage="Change slider range"
                             description="Menu item to change the slider range"
                             id="gui.monitor.contextMenu.sliderRange"
                         />
@@ -101,7 +101,7 @@ const MonitorComponent = props => (
                 {props.onImport &&
                     <MenuItem onClick={props.onImport}>
                         <FormattedMessage
-                            defaultMessage="import"
+                            defaultMessage="Import"
                             description="Menu item to import into list monitors"
                             id="gui.monitor.contextMenu.import"
                         />
@@ -109,7 +109,7 @@ const MonitorComponent = props => (
                 {props.onExport &&
                     <MenuItem onClick={props.onExport}>
                         <FormattedMessage
-                            defaultMessage="export"
+                            defaultMessage="Export"
                             description="Menu item to export from list monitors"
                             id="gui.monitor.contextMenu.export"
                         />
@@ -117,7 +117,7 @@ const MonitorComponent = props => (
                 {props.draggable && props.onHide &&
                     <BorderedMenuItem onClick={props.onHide}>
                         <FormattedMessage
-                            defaultMessage="hide"
+                            defaultMessage="Hide"
                             description="Menu item to hide the monitor"
                             id="gui.monitor.contextMenu.hide"
                         />

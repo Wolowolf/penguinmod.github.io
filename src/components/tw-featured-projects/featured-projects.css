@@ -24,7 +24,7 @@
 .opener-content {
     background-color: white;
     padding: 4px;
-    border: 1px solid black;
+    border: var(--pm-hairline, 1px) solid black;
 }
 
 .projects {

@@ -3,6 +3,9 @@
 // Section 328: Blockly makes an invisible hit rect (class blocklyZoomHit, data-zoom = the old picture's
 // name) instead of a picture, so no image is loaded; the face is one rect with a 1 px border.
 // Section 288: small squares with no gap (they share their border), in the bottom right corner.
+// Section 444: each face reaches one pixel past its right and bottom edge, under the next button or past
+// the code area's edge, so only its left and top border show: one line between buttons and none of
+// their own along the code area's border. Straight symbol parts are drawn crisp, the lens handle smooth.
 // Section 289: side by side (+, −, =), each as high as the ADD box under the categories (1.2rem).
 // Each hit rect is moved into a group with the shapes and stays on top, so Blockly's own
 // click handlers keep working. Addons that move or scale the buttons work on `.blocklyZoom > *`,
@@ -32,8 +35,8 @@ const remPixels = () => {
 const SIZE = 1.2 * remPixels();
 // how much bigger the symbol is drawn than in the 36 x 36 pictures
 const SYMBOL_ZOOM = 1.25;
-// the row is three squares that share their borders
-const ROW_WIDTH = (3 * SIZE) - 2;
+// the row is three squares side by side
+const ROW_WIDTH = 3 * SIZE;
 
 const POSITIONS = ['x', 'cx', 'x1', 'x2'];
 const LENGTHS = ['r', 'width', 'height', 'rx', 'ry'];
@@ -47,6 +50,9 @@ const shape = (tag, attributes, className, left, top, scale) => {
         else if (!LENGTHS.includes(name)) value += top;
         element.setAttribute(name, value);
     }
+    // section 444: sharp straight edges, smooth slanted ones
+    const slanted = tag === 'line' && attributes.x1 !== attributes.x2 && attributes.y1 !== attributes.y2;
+    if (!slanted) element.setAttribute('shape-rendering', 'crispEdges');
     return element;
 };
 
@@ -58,8 +64,8 @@ const drawButton = hit => {
     const size = Number(hit.getAttribute('width')) || SIZE;
     const group = document.createElementNS(SVG_NS, 'g');
     group.setAttribute('class', 'pm-zoom-button');
-    // the face, with a 1 px border inside its edge whatever the size
-    group.appendChild(shape('rect', {x: 0.5, y: 0.5, width: size - 1, height: size - 1}, 'pm-zoom-face', left, top, 1));
+    // the face; its right and bottom border lie under the next face or past the code area's edge
+    group.appendChild(shape('rect', {x: 0, y: 0, width: size + 1, height: size + 1}, 'pm-zoom-face', left, top, 1));
     // the symbol, centred
     const scale = (size / 36) * SYMBOL_ZOOM;
     const offset = (size / 2) - (18 * scale);
@@ -75,11 +81,11 @@ const patchZoomButtons = ScratchBlocks => {
     const ZoomControls = ScratchBlocks && ScratchBlocks.ZoomControls;
     if (!ZoomControls || ZoomControls.prototype.pmThemed) return;
     ZoomControls.prototype.pmThemed = true;
-    // small squares, touching (the -1 makes neighbours share one border line), in the corner: the
+    // small squares, touching (each covers its left neighbour's right border), in the corner: the
     // code area has no visible scrollbars (pm-theme-uses.css), so their room is not kept free.
     // WIDTH_ is one button (Blockly sizes each picture with it); the row's width is added in position.
     ZoomControls.prototype.WIDTH_ = SIZE;
-    ZoomControls.prototype.MARGIN_BETWEEN_ = -1;
+    ZoomControls.prototype.MARGIN_BETWEEN_ = 0;
     ZoomControls.prototype.HEIGHT_ = SIZE;
     const scrollbar = (ScratchBlocks.Scrollbar && ScratchBlocks.Scrollbar.scrollbarThickness) || 0;
     // section 289: Blockly also keeps the scrollbar's room free under them (init adds it)

@@ -17,7 +17,11 @@
     background: $ui-workspace;
     border-top-right-radius: 0.5rem;
     border-bottom-right-radius: 0.5rem;
-    border: 1px solid $ui-edge;
+    /* section 444: like the code area: the stage column's left border is the line on its right and the
+       backpack's top border the line under it */
+    border: $hairline solid $ui-edge;
+    border-right: 0;
+    border-bottom: 0;
     padding: calc(2 * $space);
     /* section 222: this background's ink, accent and tints */
     --text-primary: var(--text-on-workspace);
@@ -101,6 +105,6 @@
 }
   
 .editor-container td {
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     text-align: left;
 }

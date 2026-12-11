@@ -76,6 +76,8 @@
   border-radius: 0.25rem;
   font-size: 0.75rem;
   padding-left: 0.4em;
+  /* section 444: the code area's top border is the line under it, as under the tabs */
+  border-bottom-width: 0 !important;
 }
 
 .sa-find-input:focus {

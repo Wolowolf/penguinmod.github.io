@@ -18,13 +18,23 @@
     flex-direction: column;
     gap: 6px;
 }
+/* section 444: the libraries are one joined list: neighbours share one border line, the pointed-at or
+   open one is drawn on top */
+.source-button + .source-button {
+    margin-top: calc(-6px - 2 * $hairline);
+}
+.source-button:hover,
+.source-button.active {
+    position: relative;
+    z-index: 1;
+}
 .source-button {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     width: 100%;
     padding: 0.6rem 0.75rem;
-    border: 2px solid $ui-edge;
+    border: calc(2 * $hairline) solid $ui-edge;
     background: $ui-surface;
     color: $text-primary;
     font-size: 0.95rem;
@@ -100,6 +110,10 @@
     --paint-text-primary: var(--text-on-workspace);
 }
 .search:focus { outline: none; border-color: $motion-primary; }
+/* section 444: the search button sits against the search box */
+.search + .search-button {
+    margin-left: -6px;
+}
 .search-button, .more, .generator-button {
     height: 2.2rem;
     padding: 0 0.9rem;

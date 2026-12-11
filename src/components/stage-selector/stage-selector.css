@@ -31,7 +31,7 @@
     object-fit: contain;
     background-color: #fff; /* fixed on purpose: the stage draws white behind its backdrop */
     user-select: none;
-    border-right: 1px solid $ui-edge;
+    border-right: var(--pm-hairline, 1px) solid $ui-edge;
 }
 
 .header {
@@ -139,12 +139,12 @@
 }
 
 .stage-selector input.name-input:hover {
-    outline: 1px solid $ui-edge;
+    outline: var(--pm-hairline, 1px) solid $ui-edge;
     outline-offset: -1px;
 }
 
 .stage-selector input.name-input:focus {
-    outline: 1px solid var(--text-primary);
+    outline: var(--pm-hairline, 1px) solid var(--text-primary);
     outline-offset: -1px;
     text-overflow: clip;
 }

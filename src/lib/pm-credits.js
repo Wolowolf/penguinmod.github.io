@@ -412,7 +412,7 @@ const askToContinue = () => new Promise(resolve => {
     const button = (label, primary, ok) => {
         const b = document.createElement('button');
         b.textContent = label;
-        b.style.cssText = `padding:6px 14px;font:inherit;cursor:pointer;border:1px solid #888888;` +
+        b.style.cssText = `padding:6px 14px;font:inherit;cursor:pointer;border:var(--pm-hairline, 1px) solid #888888;` +
             (primary ? 'background:#ffa200;color:#000000;font-weight:bold;' : 'background:#eeeeee;color:#222222;');
         b.onclick = () => close(ok);
         row.appendChild(b);

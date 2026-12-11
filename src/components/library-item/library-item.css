@@ -394,7 +394,7 @@
     position: absolute;
     background-color: $data-primary;
     border-radius: 1rem;
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     padding: .5rem 1rem;
     font-size: .875rem;
     font-weight: bold;

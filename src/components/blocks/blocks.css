@@ -24,7 +24,11 @@
     right: 0;
     bottom: 0;
     left: 0;
-    border: 1px solid $ui-edge;
+    border: $hairline solid $ui-edge;
+    /* section 444: the stage column's left border is the line on its right, the backpack's top border the
+       line under it (drawn by one element each, so no rounding can split them into two lines) */
+    border-right: 0;
+    border-bottom: 0;
     border-top-right-radius: $space;
     border-bottom-right-radius: $space;
 }
@@ -34,11 +38,11 @@
 }
 
 .blocks :global(.blocklyToolboxDiv) {
-    border-right: 1px solid $ui-edge;
-    border-bottom: 1px solid $ui-edge;
+    border-right: var(--pm-hairline, 1px) solid $ui-edge;
     box-sizing: content-box;
-    /* PMDESKTOP_ADD_BUTTON: full height; the small ADD box (gui.css) sits over its bottom */
-    height: calc(100% - 1px) !important;
+    /* PMDESKTOP_ADD_BUTTON: full height; the small ADD box (gui.css) sits over its bottom.
+       Section 444: no bottom border of its own, the code area's border is right under it */
+    height: 100% !important;
     overflow-x: hidden;
 
     /*
@@ -55,7 +59,7 @@
 }
 
 .blocks :global(.blocklyFlyout) {
-    border-right: 1px solid $ui-edge;
+    border-right: var(--pm-hairline, 1px) solid $ui-edge;
     box-sizing: content-box;
 }
 

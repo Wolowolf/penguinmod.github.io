@@ -64,7 +64,7 @@
 .setting th {
     padding: 0;
     margin: 0;
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
 }
 
 .checkbox {
@@ -100,7 +100,7 @@
 .divider {
     flex-grow: 1;
     margin-left: 1rem;
-    border-top: 1px dashed $ui-edge;
+    border-top: var(--pm-hairline, 1px) dashed $ui-edge;
 }
 
 .button {

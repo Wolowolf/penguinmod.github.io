@@ -11,7 +11,7 @@
     font-weight: bold;
     color: $text-primary;
 
-    border-width: 1px;
+    border-width: var(--pm-hairline, 1px);
     border-style: solid;
     border-color: $ui-edge;
     border-radius: 2rem;

@@ -4,10 +4,16 @@
 .backpack-container {
     flex-shrink: 1;
     position: relative;
+    /* section 444: drawn one screen pixel over the code area's bottom edge, so the code area (sized and
+       rounded in its own layer, gui.css contain) never leaves a pixel of the frame between them */
+    margin-top: calc(-1 * $hairline);
 }
 
 .backpack-header {
-    border: 1px solid $ui-edge;
+    border: $hairline solid $ui-edge;
+    /* section 444: its top border is the only line between it and the code area (or costume / sound
+       editor) above; the stage column's left border is the line on its right */
+    border-right: 0;
     background: $ui-secondary;
     padding: 0.25rem;
     text-align: center;
@@ -32,7 +38,6 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    border-right: 1px solid $ui-edge;
     min-height: 5.5rem;
     /* section 223: the backpack's inside is a panel, like the header above it */
     background: $ui-secondary;

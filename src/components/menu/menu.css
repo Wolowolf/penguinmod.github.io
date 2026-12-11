@@ -2,7 +2,7 @@
 
 .menu {
     position: absolute;
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     border-radius: 0 0 8px 8px;
     background-color: $ui-secondary;
     padding: 0;
@@ -47,5 +47,9 @@
 }
 
 .menu-section {
-    border-top: 1px solid $ui-edge;
+    border-top: var(--pm-hairline, 1px) solid $ui-edge;
+}
+/* section 444: the menu's own top border is there already */
+.menu-section:first-child {
+    border-top: 0;
 }

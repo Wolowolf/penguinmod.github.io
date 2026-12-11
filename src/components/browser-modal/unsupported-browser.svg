@@ -34,9 +34,9 @@
 					c0.21,0.19,0.21,0.51,0,0.7l-3.36,3.38c-0.32,0.32-0.87,0.09-0.87-0.36v-1.8l-2.87-0.65C30.83,20.8,30.5,20.29,30.62,19.78z"/>
 			</g>
 			<g class="st6">
-				<line class="st7" x1="69.89" y1="20" x2="51.43" y2="20"/>
-				<line class="st7" x1="113.74" y1="20" x2="98.4" y2="20"/>
-				<line class="st7" x1="93.9" y1="20" x2="74.02" y2="20"/>
+				<line class="st7" x1="69.89" y1="20" x2="51.43" y2="20" shape-rendering="crispEdges"/>
+				<line class="st7" x1="113.74" y1="20" x2="98.4" y2="20" shape-rendering="crispEdges"/>
+				<line class="st7" x1="93.9" y1="20" x2="74.02" y2="20" shape-rendering="crispEdges"/>
 			</g>
 		</g>
 		<g>

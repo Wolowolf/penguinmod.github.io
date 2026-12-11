@@ -9,7 +9,7 @@
     font-size: 0.85rem;
     text-align: left;
     background-color: $ui-secondary;
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     border-radius: calc($space / 2);
     pointer-events: none;
     transition: opacity 0.2s ease;
@@ -46,7 +46,7 @@
 }
 
 .menu-item-bordered {
-    border-top: 1px solid $ui-edge;
+    border-top: var(--pm-hairline, 1px) solid $ui-edge;
 }
 
 .menu-item-danger:hover {

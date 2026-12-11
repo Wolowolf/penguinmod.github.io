@@ -3,7 +3,7 @@
 
 .question-container {
     margin: $space;
-    border: 1px solid $ui-edge-default;
+    border: var(--pm-hairline, 1px) solid $ui-edge-default;
     border-radius: $space;
     border-width: 2px;
     padding: 1rem;

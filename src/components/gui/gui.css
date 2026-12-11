@@ -92,7 +92,9 @@
     bottom: 0; /* react-tabs moves tabs 1px down */
 
     border-radius: 1rem 1rem 0 0;
-    border: 1px solid $ui-edge;
+    border: $hairline solid $ui-edge;
+    /* section 444: the code area's (or costume / sound editor's) top border is the line under the tabs */
+    border-bottom: 0;
 
     padding: 0 0.3125rem;
     font-size: 0.75rem;
@@ -125,6 +127,10 @@
 
 .tab:nth-of-type(1) {
     margin-left: 0;
+}
+/* section 444: neighbouring tabs share one border line (the left tab's right border) */
+.tab + .tab {
+    border-left: 0;
 }
 
 /* Use z-indices to force left-on-top for tabs */
@@ -276,7 +282,7 @@
     left: 0;
     width: 4.5rem;
     padding: 0 0 2px; /* section 289: as wide as the category boxes, no space left and right */
-    border-left: 1px solid transparent;
+    border-left: var(--pm-hairline, 1px) solid transparent;
     box-sizing: content-box !important;
     z-index: $z-index-extension-button;
     pointer-events: none;

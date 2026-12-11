@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="372" viewBox="0 0 158.75 98.425">
     <path fill="red" d="M0 98.424998V0h158.75v98.424998z"
-        style="mix-blend-mode:normal;fill-rule:nonzero;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-dashoffset:0;fill:#00c3ff;fill-opacity:1" />
+        style="mix-blend-mode:normal;fill-rule:nonzero;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-dashoffset:0;fill:#00c3ff;fill-opacity:1"  shape-rendering="crispEdges"/>
     <path fill="#ff4040"
         d="M-5.118115 49.212505c0-46.66426 37.828857-84.49312 84.49312-84.49312 46.664255 0 84.493115 37.82886 84.493115 84.49312 0 46.66425-37.82886 84.493115-84.493115 84.493115-46.664263 0-84.49312-37.828865-84.49312-84.493115z"
         style="mix-blend-mode:normal;fill-rule:nonzero;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-dasharray:none;stroke-dashoffset:0;fill:#00aeff;fill-opacity:1" />

@@ -15,9 +15,11 @@ $bar-height: 2.75rem; /* the add buttons' size (action-menu.css) */
     border-top-right-radius: $space;
     border-top-left-radius: $space;
     border-color: $ui-edge;
-    border-width: 1px;
+    border-width: $hairline;
     border-style: solid;
     border-bottom: 0;
+    /* section 444: the stage's bottom border is the line above it */
+    border-top: 0;
     /* section 222: this background's ink, accent and tints */
     --text-primary: var(--text-on-panel);
     --text-secondary: var(--text-dim-on-panel);
@@ -53,6 +55,9 @@ $bar-height: 2.75rem; /* the add buttons' size (action-menu.css) */
     flex: 1 1 0;
     min-height: 0;
     overflow-y: auto;
+    /* section 444: the tiles' outer borders lie on the sprite info's bottom border and the pane's side
+       borders (one line each) */
+    margin: calc(-1 * $hairline) calc(-1 * $hairline) 0 calc(-1 * $hairline);
 }
 
 .scroll-wrapper-dragging {
@@ -75,7 +80,7 @@ $bar-height: 2.75rem; /* the add buttons' size (action-menu.css) */
     height: calc($bar-height + 1px);
     display: flex;
     flex-direction: row-reverse;
-    border-top: 1px solid $ui-edge;
+    border-top: var(--pm-hairline, 1px) solid $ui-edge;
 }
 
 .add-button {

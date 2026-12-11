@@ -5,20 +5,22 @@
 
 .meter {
     position: absolute;
-    top: 4px;
-    left: 4px;
+    /* section 444: in the stage's corner, its top and left border on the stage's (one line each) */
+    top: 0;
+    left: 0;
     z-index: 50;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 2px 8px;
-    max-width: calc(100% - 8px);
-    padding: 3px 6px;
+    max-width: 100%;
+    /* section 444: the button fills the right end, its border on the meter's */
+    padding: 0 0 0 6px;
     border-radius: 3px;
     /* section 223: a panel over the stage (slightly see-through), with the panel's ink; the words
        and signs say the state, the colours only help */
     background: color-mix(in srgb, $ui-secondary 92%, transparent);
-    border: 1px solid $ui-edge;
+    border: $hairline solid $ui-edge;
     /* section 222: this background's ink, accent and tints */
     --text-primary: var(--text-on-panel);
     --text-secondary: var(--text-dim-on-panel);
@@ -70,13 +72,16 @@
     stroke-width: 1;
     stroke-dasharray: 3 3;
     opacity: 0.6;
+    shape-rendering: crispEdges;
 }
 
 .meter-button {
+    align-self: stretch;
+    margin: calc(-1 * $hairline) calc(-1 * $hairline) calc(-1 * $hairline) 0;
     pointer-events: auto;
     cursor: pointer;
     padding: 1px 6px;
-    border: 1px solid var(--text-primary);
+    border: $hairline solid var(--text-primary);
     border-radius: 3px;
     background: transparent;
     color: var(--text-primary);
@@ -162,7 +167,7 @@
 .tool-button {
     cursor: pointer;
     padding: 0.35rem 0.9rem;
-    border: 1px solid $text-primary;
+    border: var(--pm-hairline, 1px) solid $text-primary;
     border-radius: 4px;
     background: transparent;
     color: $text-primary;
@@ -190,7 +195,7 @@
 .table th,
 .table td {
     padding: 0.3rem 0.4rem;
-    border-bottom: 1px solid $ui-edge;
+    border-bottom: var(--pm-hairline, 1px) solid $ui-edge;
     font-weight: normal;
 }
 .table thead th {

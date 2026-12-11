@@ -10,7 +10,7 @@
 
 .coming-soon {
     background-color: $data-primary !important;
-    border: 1px solid $ui-edge !important;
+    border: var(--pm-hairline, 1px) solid $ui-edge !important;
     border-radius: $form-radius !important;
     padding: .75rem 1rem !important;
     font-family: var(--pm-font, "Atkinson Hyperlegible Next", sans-serif) !important;
@@ -21,10 +21,10 @@
 
 .coming-soon:after {
     content: "";
-    border-top: 1px solid $ui-edge !important;
+    border-top: var(--pm-hairline, 1px) solid $ui-edge !important;
     border-left: 0 !important;
     border-bottom: 0 !important;
-    border-right: 1px solid $ui-edge !important;
+    border-right: var(--pm-hairline, 1px) solid $ui-edge !important;
     border-radius: $form-radius;
     background-color: $data-primary !important;
     height: 1rem !important;

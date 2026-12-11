@@ -9,7 +9,7 @@ input.sa-search-sprites-box {
   box-sizing: border-box;
   background-color: transparent;
   border: 0px;
-  border-bottom: 1px solid var(--ui-edge, #c6cdd6);
+  border-bottom: var(--pm-hairline, 1px) solid var(--ui-edge, #c6cdd6);
   outline: none;
   padding: 5px 20px 5px 10px;
 }

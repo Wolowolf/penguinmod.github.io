@@ -3,7 +3,7 @@
 /* Copied from scratch-paint color-picker.css. */
 :global(.Popover-body) {
     background: $ui-surface; /* section 223: linked to the theme */
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     padding: 4px;
 }
 :global(.Popover-tipShape) {

@@ -91,7 +91,7 @@ $ui-gray: hsla(0, 0%, 95%, 1);
 
 .radio-buttons input[type="radio"] {
     margin: -1px 0.75rem 1px;
-    border: 1px solid $active-gray;
+    border: var(--pm-hairline, 1px) solid $active-gray;
     border-radius: 50%;
     width: 1rem;
     height: 1rem;
@@ -119,7 +119,7 @@ $ui-gray: hsla(0, 0%, 95%, 1);
     margin: -3px calc(0.75rem - 2px) -1px;
     transition: all .25s ease;
     background-color: $ui-surface;
-    border: 1px solid $motion-primary;
+    border: var(--pm-hairline, 1px) solid $motion-primary;
     /* section 222: this background's ink, accent and tints */
     --text-primary: var(--text-on-surface);
     --text-secondary: var(--text-dim-on-surface);
@@ -172,7 +172,7 @@ $ui-gray: hsla(0, 0%, 95%, 1);
 }
 
 .button-row button {
-    border: 1px solid $motion-primary;
+    border: var(--pm-hairline, 1px) solid $motion-primary;
     border-radius: 0.25rem;
     padding: 0.5rem 1.5rem;
     color: var(--text-primary);

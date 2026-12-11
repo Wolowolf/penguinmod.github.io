@@ -21,7 +21,7 @@
     position: absolute;
     top: 5%;
     background: $ui-secondary;
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     width: .75rem;
     z-index: 10;
     opacity: 0.9;
@@ -113,7 +113,7 @@
 }
 
 .card {
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     border-radius: 0.75rem;
     display: flex;
     flex-direction: column;
@@ -131,7 +131,7 @@
     justify-content: space-between;
     align-items: center;
     background: $extensions-primary;
-    border-bottom: 1px solid $extensions-tertiary;
+    border-bottom: var(--pm-hairline, 1px) solid $extensions-tertiary;
     font-size: 0.625rem;
     font-weight: bold;
     /* section 222: this background's ink, accent and tints */
@@ -226,7 +226,7 @@
     max-height: 200px;
     object-fit: contain;
     background: #F9F9F9;
-    border: 1px solid #ddd;
+    border: var(--pm-hairline, 1px) solid #ddd;
     border-radius: 0.5rem;
     overflow: hidden;
     margin: 0 0.5rem 0.5rem;
@@ -244,7 +244,7 @@
     flex-direction: column;
     margin: 0 8px 8px;
     cursor: pointer;
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     border-radius: 0.25rem;
     overflow: hidden;
 }

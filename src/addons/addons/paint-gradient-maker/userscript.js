@@ -1,13 +1,14 @@
 // Gradient Maker Addon
 // By: SharkPool
+// Section 444: icons drawn straight and square
 export default async function () {
     const isPM = true;
     const customID = "custom-gradient-btn";
     const symbolTag = Symbol("custom-gradient-tag");
     const guiIMGS = {
-        "select": `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect stroke="#000" fill="#fff" x=".5" y=".5" width="19" height="19" rx="4" stroke-opacity=".15"/><path fill="red" d="M13.35 8.8h-2.4V6.4a1.2 1.2 90 0 0-2.4 0l.043 2.4H6.15a1.2 1.2 90 0 0 0 2.4l2.443-.043L8.55 13.6a1.2 1.2 90 0 0 2.4 0v-2.443l2.4.043a1.2 1.2 90 0 0 0-2.4"/></svg>`,
-        "add": `<svg viewBox="2 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill="red" d="M18 10h-4V6a2 2 0 0 0-4 0l.071 4H6a2 2 0 0 0 0 4l4.071-.071L10 18a2 2 0 0 0 4 0v-4.071L18 14a2 2 0 0 0 0-4"></path></svg>`,
-        "delete": `<svg viewBox="2 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill="red" d="M 18 10 h -4 H 6 a 2 2 0 0 0 0 4 L 18 14 a 2 2 0 0 0 0 -4"></path></svg>`,
+        "select": `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect stroke="#000" fill="#fff" x=".5" y=".5" width="19" height="19" stroke-opacity=".15" shape-rendering="crispEdges"/><path fill="red" shape-rendering="crispEdges" d="M8.55 6.4L10.95 6.4L10.95 8.8L13.35 8.8L13.35 11.2L10.95 11.2L10.95 13.6L8.55 13.6L8.55 11.2L6.15 11.2L6.15 8.8L8.55 8.8z"/></svg>`,
+        "add": `<svg viewBox="2 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill="red" shape-rendering="crispEdges" d="M10 6L14 6L14 10L18 10L18 14L14 14L14 18L10 18L10 14L6 14L6 10L10 10z"></path></svg>`,
+        "delete": `<svg viewBox="2 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill="red" shape-rendering="crispEdges" d="M6 10h12v4H6z"></path></svg>`,
     };
 
     const paperLinkModes = new Set([

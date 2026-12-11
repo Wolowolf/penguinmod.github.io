@@ -36,7 +36,7 @@
 .variable-name-text-input {
     margin-bottom: 1.5rem;
     width: 100%;
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     border-radius: 5px;
     padding: 0 1rem;
     height: 3rem;
@@ -67,7 +67,7 @@
     padding: 0.75rem 1rem;
     border-radius: 0.25rem;
     background: $ui-surface;
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     font-weight: 600;
     font-size: 0.85rem;
     /* section 222: this background's ink, accent and tints */
@@ -101,7 +101,7 @@
 
 .cloud-option {
     display:flex;
-    border-top: 1px dashed $ui-edge;
+    border-top: var(--pm-hairline, 1px) dashed $ui-edge;
     overflow: visible;
     padding: 1rem 0;
     text-align: center;

@@ -4,7 +4,11 @@
 .wrapper {
     display: flex;
     flex-grow: 1;
-    border: 1px solid $ui-edge;
+    border: $hairline solid $ui-edge;
+    /* section 444: the stage column's left border is the line on its right, the backpack's top border the
+       line under it */
+    border-right: 0;
+    border-bottom: 0;
     /* desktop (section 218): the costume / sound editor is where you build */
     background: $ui-secondary;
     font-family: var(--pm-font, "Atkinson Hyperlegible Next", sans-serif);
@@ -30,5 +34,5 @@
     /* section 330: the paint / sound editor is sized by the panel and draws only inside it (colour
        pickers, "More" menus, font menu and dialogs live in <body>), so its redraws stay inside it */
     contain: strict;
-    border-left: 1px solid $ui-edge;
+    border-left: var(--pm-hairline, 1px) solid $ui-edge;
 }

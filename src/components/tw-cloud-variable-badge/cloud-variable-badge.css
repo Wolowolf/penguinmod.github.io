@@ -3,7 +3,7 @@
 .badge {
     padding: 0.5rem;
     margin: 5px 0 8px 0;
-    border: 1px solid var(--ui-edge);
+    border: var(--pm-hairline, 1px) solid var(--ui-edge);
     background-color: var(--ui-selected);
     display: flex;
     flex-direction: column;
@@ -27,7 +27,7 @@
     align-items: center;
 }
 .server {
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     padding: 0.25rem 0.5rem;
     margin: 0;
     background: none;

@@ -12,11 +12,17 @@ $stage-menu-height: 2rem;
 $library-header-height: 3.125rem;
 $library-filter-bar-height: 2.5rem;
 
-$stage-standard-border-width: 0.0625rem;
+/* section 444: one whole screen pixel ($hairline below), like the lines it meets */
+$stage-standard-border-width: var(--pm-hairline, 1px);
 $stage-full-screen-border-width: 0.1875rem;
 $stage-full-screen-stage-padding: 0.1875rem;
 
 $form-radius: calc($space / 2);
+
+/* section 444: a thin line: one whole screen pixel at any display scale and zoom (--pm-hairline, set by
+   Blocks and the settings page; a CSS 1px border is rounded down instead, so lines of both kinds differ at
+   175 %). Where two panels meet, only one of them draws the line (the other has no border on that side) */
+$hairline: var(--pm-hairline, 1px);
 
 /* layout contants from `layout-constants.js` */
 $full-size-paint: 1249px;

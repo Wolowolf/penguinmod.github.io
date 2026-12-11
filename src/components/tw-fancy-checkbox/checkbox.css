@@ -9,7 +9,7 @@
     background-color: $ui-surface;
     transition-property: background-color;
     background-size: 100%;
-    border: 1px solid $text-secondary; /* section 222: a clear edge in quiet ink on any panel */
+    border: var(--pm-hairline, 1px) solid $text-secondary; /* section 222: a clear edge in quiet ink on any panel */
     outline: none;
     /* section 222: this background's ink, accent and tints */
     --text-primary: var(--text-on-surface);

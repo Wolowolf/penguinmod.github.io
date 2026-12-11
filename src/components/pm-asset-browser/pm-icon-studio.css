@@ -46,10 +46,10 @@
     font-size: 0.8rem;
 }
 .field-label { opacity: 0.85; }
-.number { width: 4.2rem; height: 1.8rem; padding: 0 4px; border: 1px solid $ui-edge; }
+.number { width: 4.2rem; height: 1.8rem; padding: 0 4px; border: var(--pm-hairline, 1px) solid $ui-edge; }
 .range { width: 7rem; }
-.color { width: 2.2rem; height: 1.8rem; padding: 0; border: 1px solid $ui-edge; background: none; cursor: pointer; }
-.select { height: 2rem; max-width: 100%; border: 1px solid $ui-edge; background: $ui-surface; color: $text-primary;
+.color { width: 2.2rem; height: 1.8rem; padding: 0; border: var(--pm-hairline, 1px) solid $ui-edge; background: none; cursor: pointer; }
+.select { height: 2rem; max-width: 100%; border: var(--pm-hairline, 1px) solid $ui-edge; background: $ui-surface; color: $text-primary;
     /* section 222: this background's ink, accent and tints */
     --text-primary: var(--text-on-surface);
     --text-secondary: var(--text-dim-on-surface);
@@ -59,7 +59,7 @@
     --ui-selected: var(--selected-on-surface);
     --paint-text-primary: var(--text-on-surface);
 }
-.text { width: 100%; height: 2rem; padding: 0 6px; border: 1px solid $ui-edge; }
+.text { width: 100%; height: 2rem; padding: 0 6px; border: var(--pm-hairline, 1px) solid $ui-edge; }
 .check { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; cursor: pointer; }
 .hint { margin: 4px 0; font-size: 0.75rem; opacity: 0.8; text-align: right; }
 .tools { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
@@ -98,7 +98,7 @@
 .arrow {
     min-width: 2rem;
     height: 2rem;
-    border: 1px solid $ui-edge;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
     background: $ui-surface;
     color: $text-primary;
     font-size: 1.2rem;

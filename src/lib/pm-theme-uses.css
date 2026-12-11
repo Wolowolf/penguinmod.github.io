@@ -65,9 +65,12 @@
 .pm-zoom-face {
     fill: var(--ui-surface);
     stroke: var(--ui-edge);
-    stroke-width: 1px;
+    stroke-width: var(--pm-hairline, 1px);
+    vector-effect: non-scaling-stroke;
 }
-.pm-zoom-face, .pm-zoom-glyph {
+/* section 444: every straight-edged SVG rectangle is drawn sharp (no smoothing at fractional screen
+   scales); the zoom symbols set it per part (pm-zoom-buttons.js: the lens handle stays smooth) */
+rect {
     shape-rendering: crispEdges;
 }
 /* section 443: square ends and corners, two whole screen pixels wide */
@@ -90,6 +93,9 @@
 }
 .blocklyWidgetDiv .goog-menu.blocklyContextMenu {
     padding: 0;
+    /* section 444: Blockly sizes the box around the menu to whole pixels while the menu's one-screen-pixel
+       border is a fraction of one: up to 2 px more is no reason for a scrollbar */
+    max-height: calc(100% + 2px);
 }
 .blocklyWidgetDiv .goog-menuitem {
     color: var(--text-primary);
@@ -99,8 +105,9 @@
     padding: var(--pm-menu-pad);
     border-width: 0;
 }
-/* block drop-down menus: no strip around them, items as in the menus above; the chosen item
-   gets an outline in the menu's ink (the check mark needed 28 px of room on the left) */
+/* block drop-down menus: no strip around them, items as in the menus above; the chosen item is
+   filled with a darker shade of the block's colour than a pointed-at one (the check mark needed 28 px of
+   room on the left; section 444: an outline lay right beside the menu's border, two lines) */
 .blocklyDropDownDiv:has(.blocklyDropdownMenu) {
     padding: 0;
 }
@@ -113,8 +120,7 @@
     display: none;
 }
 .blocklyDropDownDiv .blocklyDropdownMenu .goog-option-selected {
-    outline: var(--pm-hairline) solid currentColor;
-    outline-offset: calc(-1 * var(--pm-hairline));
+    background-color: rgba(0, 0, 0, 0.35);
 }
 .blocklyWidgetDiv .goog-menuitem.goog-menuitem-highlight,
 .blocklyWidgetDiv .goog-menuitem-hover {
@@ -136,9 +142,21 @@
     stroke: var(--ui-edge) !important;
 }
 
-/* scrollbars of the page's scrolling areas */
-* {
-    scrollbar-color: var(--ui-edge) transparent;
+/* scrollbars of the page's scrolling areas; section 444: flat and square (no rounded thumb or arrow
+   buttons): a bar in the Lines colour, the ink's dim colour while pointed at, on no track */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--ui-edge);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-secondary);
+}
+::-webkit-scrollbar-corner {
+    background: transparent;
 }
 
 /* Sections 219, 221: interface icons in the theme's colours (pm-themed-icons.js).
@@ -236,7 +254,7 @@ select,
 ::picker(select) {
     background-color: var(--ui-secondary);
     color: var(--text-on-panel);
-    border: 1px solid var(--ui-edge);
+    border: var(--pm-hairline, 1px) solid var(--ui-edge);
     border-radius: 0;
     padding: 0;
     box-shadow: none;
