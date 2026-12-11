@@ -132,8 +132,6 @@ export default async function ({ addon, console }) {
       BlockSvg.NOTCH_START_PADDING = 0;
       BlockSvg.NOTCH_SPAN = span;
       BlockSvg.NOTCH_LEFT_DROP = shape === "cut" ? depth : 0;
-      BlockSvg.NOTCH_TEXT_START = span + BlockSvg.SEP_SPACE_X / 2;
-      BlockSvg.INPUT_AND_FIELD_MIN_X = BlockSvg.NOTCH_TEXT_START;
       // NOTCH_PATH_INNER: the dent at the bottom of a C mouth, drawn from the wall. The block in the mouth sits
       // JOIN_OVERLAP further left and lower, so this dent is that much smaller and stays inside its bump (no gap);
       // starting at the wall, it never cuts into the wall when the mouth is empty.
@@ -164,6 +162,19 @@ export default async function ({ addon, console }) {
       /* Custom Notch API Support (switch/case): as wide as the narrow V (a curvy notch squeezed into a right-angle
          notch's width is hard to read), at the left edge; the bump first moves from NOTCH_SPAN to its own width */
       const customSpan = oldWidth * 0.6;
+
+      // Where an item (text, input, picture) next to a notch may start: the first x, from the notch's start, where
+      // the notch is at most (its top gap - 1) deep, plus 1 (section 441). gap = space between the row's top and the
+      // item's top. The cut corner and the V get shallower to the right, so short items start inside their width;
+      // the sawtooth is deepest at its vertical side, so items start after it; custom notches: after their width.
+      const clear = 1;
+      // block text is 16 px: its letters (ascenders to baseline) are about 12 tall, centred on the row; labels report height 0
+      BlockSvg.LABEL_INK_HEIGHT = 12;
+      BlockSvg.notchClearX = (gap, custom) => {
+        const a = Math.max(0, Math.min(depth, gap - clear)) / depth;
+        const x = custom ? customSpan : shape === "cut" ? span * (1 - a) : shape === "saw" ? span : span * (1 - a / 2);
+        return x + clear;
+      };
       BlockSvg.CUSTOM_NOTCHES.forEach((notch) => {
         if (!notch.ogLeft) {
           notch.ogLeft = notch.left;
