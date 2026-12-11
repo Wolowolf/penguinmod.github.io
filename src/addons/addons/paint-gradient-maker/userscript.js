@@ -1,12 +1,13 @@
 // Gradient Maker Addon
 // By: SharkPool
 // Section 444: icons drawn straight and square
+// Section 445: the gradient button drawn like the costume editor's fill style buttons (frame, one colour)
 export default async function () {
     const isPM = true;
     const customID = "custom-gradient-btn";
     const symbolTag = Symbol("custom-gradient-tag");
     const guiIMGS = {
-        "select": `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect stroke="#000" fill="#fff" x=".5" y=".5" width="19" height="19" stroke-opacity=".15" shape-rendering="crispEdges"/><path fill="red" shape-rendering="crispEdges" d="M8.55 6.4L10.95 6.4L10.95 8.8L13.35 8.8L13.35 11.2L10.95 11.2L10.95 13.6L8.55 13.6L8.55 11.2L6.15 11.2L6.15 8.8L8.55 8.8z"/></svg>`,
+        "select": `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><path fill="red" fill-rule="evenodd" shape-rendering="crispEdges" d="M2 2h16v16H2zM3 3h14v14H3zM9 6h2v3h3v2h-3v3H9v-3H6V9h3z"/></svg>`,
         "add": `<svg viewBox="2 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill="red" shape-rendering="crispEdges" d="M10 6L14 6L14 10L18 10L18 14L14 14L14 18L10 18L10 14L6 14L6 10L10 10z"></path></svg>`,
         "delete": `<svg viewBox="2 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill="red" shape-rendering="crispEdges" d="M6 10h12v4H6z"></path></svg>`,
     };
