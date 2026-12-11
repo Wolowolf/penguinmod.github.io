@@ -66,8 +66,9 @@ export default async function ({addon}) {
         if (this.textElement_) return;
         const svg = makeIcon(this.iconName_);
         svg.setAttribute('class', `blocklyText${this.class_ ? ` ${this.class_}` : ''}`);
-        // a label's text is centred on y = FIELD_TOP_PADDING (dominant-baseline middle)
-        svg.setAttribute('y', Blockly.BlockSvg.FIELD_TOP_PADDING - (ICON_SIZE / 2));
+        // a label is drawn at its row's centre (its height is 0); the picture is centred there, not on the text's
+        // y, which sits FIELD_TOP_PADDING lower because of dominant-baseline middle
+        svg.setAttribute('y', -ICON_SIZE / 2);
         if (!this.visible_) svg.style.display = 'none';
         this.textElement_ = svg;
         this.sourceBlock_.getSvgRoot().appendChild(svg);
@@ -169,7 +170,9 @@ export default async function ({addon}) {
         this.pmIcon_.setAttribute('class', textElement.getAttribute('class'));
         this.pmIcon_.style.fill = textElement.style.fill;
         this.pmIcon_.setAttribute('x', x - (textWidth / 2) - shift);
-        this.pmIcon_.setAttribute('y', parseFloat(textElement.getAttribute('y')) - (ICON_SIZE / 2));
+        // centred on the menu's box: the text's y is the box centre plus FIELD_TOP_PADDING (dominant-baseline middle)
+        this.pmIcon_.setAttribute('y', parseFloat(textElement.getAttribute('y')) -
+            Blockly.BlockSvg.FIELD_TOP_PADDING - (ICON_SIZE / 2));
     };
     Blockly.FieldDropdown.prototype.updateWidth = function () {
         if (!this.pmShift_) return fieldUpdateWidth.call(this);
