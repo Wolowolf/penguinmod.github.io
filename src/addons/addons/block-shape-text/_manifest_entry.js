@@ -49,6 +49,27 @@ const manifest = {
   "settings": [
     {
       "dynamic": true,
+      "name": "Block notch shape",
+      "id": "notchShape",
+      "type": "select",
+      "default": "cut",
+      "potentialValues": [
+        {
+          "id": "cut",
+          "name": "Cut corner (right angle at the top left)"
+        },
+        {
+          "id": "saw",
+          "name": "Sawtooth (right angle at the top right)"
+        },
+        {
+          "id": "v",
+          "name": "Narrow V"
+        }
+      ]
+    },
+    {
+      "dynamic": true,
       "name": "Padding size (50-200%)",
       "id": "paddingSize",
       "type": "integer",

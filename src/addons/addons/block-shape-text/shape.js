@@ -86,7 +86,7 @@ export default async function ({ addon, console }) {
       BlockSvg.MIN_BLOCK_X = 16 * GRID_UNIT * multiplier;
       BlockSvg.MIN_BLOCK_X_OUTPUT = 12 * GRID_UNIT * multiplier;
       BlockSvg.MIN_BLOCK_X_SHADOW_OUTPUT = 10 * GRID_UNIT * multiplier;
-      BlockSvg.MIN_BLOCK_Y = 12 * GRID_UNIT * multiplier;
+      BlockSvg.MIN_BLOCK_Y = 10 * GRID_UNIT * multiplier;
       BlockSvg.EXTRA_STATEMENT_ROW_Y = 8 * GRID_UNIT * multiplier;
       BlockSvg.MIN_BLOCK_X_WITH_STATEMENT = 40 * GRID_UNIT * multiplier;
       BlockSvg.MIN_BLOCK_Y_SINGLE_FIELD_OUTPUT = 8 * GRID_UNIT * multiplier;
@@ -94,31 +94,47 @@ export default async function ({ addon, console }) {
       BlockSvg.MIN_STATEMENT_INPUT_HEIGHT = 6 * GRID_UNIT * multiplier;
       BlockSvg.NOTCH_WIDTH = 8 * GRID_UNIT * multiplier;
       BlockSvg.NOTCH_HEIGHT = 2 * GRID_UNIT * multiplier;
-      BlockSvg.NOTCH_START_PADDING = 3 * GRID_UNIT; //* multiplier
       BlockSvg.ICON_SEPARATOR_HEIGHT = 10 * GRID_UNIT * multiplier;
 
       // Square corners with no corner commands
       const r = (BlockSvg.CORNER_RADIUS = 0);
 
-      // Triangle notches, as wide and deep as the curved ones they replaced. A block's tab (drawn leftwards
-      // from NOTCH_WIDTH + NOTCH_START_PADDING + r) and a C mouth's notch line up exactly with the top notch
-      // of the block below (NOTCH_START_PADDING from its left edge).
-      const notchHalf = (16 + 8 * multiplier + 24 * (multiplier - 0.5)) / 2;
-      const notchDepth = 4 + 4 * multiplier;
-      BlockSvg.NOTCH_PATH_LEFT = `l ${notchHalf} ${notchDepth} l ${notchHalf} ${-notchDepth} `;
-      BlockSvg.NOTCH_PATH_RIGHT =
-        `h ${2 * notchHalf - BlockSvg.NOTCH_WIDTH - r} ` +
-        `l ${-notchHalf} ${notchDepth} l ${-notchHalf} ${-notchDepth} `;
+      // Notches at the left edge (section 432): a block's text starts after its notch, so the notch never
+      // covers it and blocks can be shorter. span = drawn width, depth = how far it reaches into the block.
+      // "v": a narrow, deep V. "saw": right angle at the top right (vertical wall towards the text).
+      // "cut": right angle at the top left: the top-left corner itself is cut off (the path starts at (0, depth))
+      // and the bump continues the left edge down, so a stack's left edge is one straight line.
+      const shape = addon.settings.get("notchShape");
+      const oldWidth = 16 + 8 * multiplier + 24 * (multiplier - 0.5);
+      const depth = ((4 + 4 * multiplier) * 4) / 3;
+      const span = oldWidth * (shape === "v" ? 0.6 : 0.3);
+      BlockSvg.NOTCH_START_PADDING = 0;
+      BlockSvg.NOTCH_SPAN = span;
+      BlockSvg.NOTCH_LEFT_DROP = shape === "cut" ? depth : 0;
+      BlockSvg.NOTCH_TEXT_START = span + BlockSvg.SEP_SPACE_X / 2;
+      BlockSvg.INPUT_AND_FIELD_MIN_X = BlockSvg.NOTCH_TEXT_START;
+      if (shape === "cut") {
+        BlockSvg.NOTCH_PATH_LEFT = `l ${span} ${-depth} `;
+        BlockSvg.NOTCH_PATH_RIGHT = `l ${-span} ${depth} `;
+      } else if (shape === "saw") {
+        BlockSvg.NOTCH_PATH_LEFT = `l ${span} ${depth} v ${-depth} `;
+        BlockSvg.NOTCH_PATH_RIGHT = `v ${depth} l ${-span} ${-depth} `;
+      } else {
+        BlockSvg.NOTCH_PATH_LEFT = `l ${span / 2} ${depth} l ${span / 2} ${-depth} `;
+        BlockSvg.NOTCH_PATH_RIGHT = `l ${-span / 2} ${depth} l ${-span / 2} ${-depth} `;
+      }
 
-      /* Custom Notch API Support: as wide as the triangle notch and offset like it, so they line up the same way */
+      /* Custom Notch API Support (switch/case): as wide as the narrow V (a curvy notch squeezed into a right-angle
+         notch's width is hard to read), at the left edge; the bump first moves from NOTCH_SPAN to its own width */
+      const customSpan = oldWidth * 0.6;
       BlockSvg.CUSTOM_NOTCHES.forEach((notch) => {
         if (!notch.ogLeft) {
           notch.ogLeft = notch.left;
           notch.ogRight = notch.right;
         }
-        const scaleX = (2 * notchHalf) / pathWidth(notch.ogLeft);
+        const scaleX = customSpan / pathWidth(notch.ogLeft);
         notch.left = scalePathXY(notch.ogLeft, scaleX, 1);
-        notch.right = `h ${2 * notchHalf - BlockSvg.NOTCH_WIDTH - r} ` + scalePathXY(notch.ogRight, scaleX, 1);
+        notch.right = (customSpan === span ? "" : `h ${customSpan - span} `) + scalePathXY(notch.ogRight, scaleX, 1);
       });
 
       BlockSvg.INPUT_SHAPE_HEXAGONAL_WIDTH = 12 * GRID_UNIT * multiplier;
@@ -180,7 +196,6 @@ export default async function ({ addon, console }) {
       BlockSvg.BOX_FIELD_PADDING = 2 * GRID_UNIT * multiplier;
       BlockSvg.DROPDOWN_ARROW_PADDING = 2 * GRID_UNIT * multiplier;
       BlockSvg.FIELD_WIDTH_MIN_EDIT = 8 * GRID_UNIT * multiplier;
-      BlockSvg.INPUT_AND_FIELD_MIN_X = 12 * GRID_UNIT * multiplier;
       BlockSvg.INLINE_PADDING_Y = 1 * GRID_UNIT * multiplier; // For when reporters are inside reporters
       BlockSvg.SHAPE_IN_SHAPE_PADDING[1][0] = 5 * GRID_UNIT * multiplier;
       BlockSvg.SHAPE_IN_SHAPE_PADDING[1][2] = 5 * GRID_UNIT * multiplier;
