@@ -78,6 +78,8 @@ export default class Utils {
     if (!block) {
       return;
     }
+    // section 446: open the collapsed blocks that hide it
+    this.blockly?.pmRevealBlock?.(block);
 
     /**
      * !Blockly.Block

@@ -4,6 +4,7 @@ import patchBlockCulling from './pm-block-culling.js';
 import patchFieldTyping from './pm-field-typing.js';
 import patchTextWidths from './pm-text-widths.js';
 import patchLazyPalette from './pm-lazy-palette.js';
+import patchCollapse from './pm-collapse.js';
 
 /**
  * Connect scratch blocks with the vm
@@ -23,6 +24,8 @@ export default function (vm) {
     patchTextWidths(ScratchBlocks);
     // Desktop fork (section 332): the palette builds the categories near its visible part, keeps unchanged ones
     patchLazyPalette(ScratchBlocks, vm);
+    // Desktop fork (section 446): collapsed blocks and compacted scripts
+    patchCollapse(ScratchBlocks);
 
     // PMDESKTOP_STAGE_PATCH: give every category menu entry its colour as a CSS variable
     const pmCategory = ScratchBlocks.Toolbox && ScratchBlocks.Toolbox.Category;
