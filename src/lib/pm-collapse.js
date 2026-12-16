@@ -601,11 +601,6 @@ export default function patchCollapse (ScratchBlocks) {
         }
         temp.init();
     };
-    // the modular −/+ menu entries add or remove inputs: not on a collapsed block (its buttons are hidden too)
-    const originalExpandable = B.Block.prototype.isExpandable;
-    B.Block.prototype.isExpandable = function () {
-        return originalExpandable.call(this) && !this.collapsed_;
-    };
 
     // ---- drawing: black fill, rectangle for a compacted script, label tab and right-edge handle ----
     const originalRender = B.BlockSvg.prototype.render;
