@@ -226,8 +226,11 @@ export default function patchCollapse (ScratchBlocks) {
             if (text) out.push({text, colour: words, owner});
             return;
         }
-        if (B.FieldCheckboxOriginal && field instanceof B.FieldCheckboxOriginal) { // drawn as a tick or a cross
-            out.push({text: String(field.getValue()).toUpperCase() === 'TRUE' ? '✓' : '✗', colour: VALUE, owner});
+        if (B.FieldCheckboxOriginal && field instanceof B.FieldCheckboxOriginal) { // the block's own tick or cross
+            const on = String(field.getValue()).toUpperCase() === 'TRUE';
+            const node = svg('svg', {viewBox: '-8 -8 16 16'});
+            svg('path', {d: on ? B.FieldCheckboxOriginal.SYMBOL_TRUE : B.FieldCheckboxOriginal.SYMBOL_FALSE}, node);
+            out.push({picture: {node}, plain: on ? '✓' : '✗', owner});
             return;
         }
         if (field instanceof B.FieldDropdown && !field.getValue()) {

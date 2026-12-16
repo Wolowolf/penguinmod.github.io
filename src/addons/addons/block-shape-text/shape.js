@@ -106,7 +106,9 @@ export default async function ({ addon, console }) {
       BlockSvg.SEP_SPACE_Y = 2 * GRID_UNIT * multiplier;
       BlockSvg.MIN_BLOCK_X = 16 * GRID_UNIT * multiplier;
       BlockSvg.MIN_BLOCK_X_OUTPUT = 12 * GRID_UNIT * multiplier;
-      BlockSvg.MIN_BLOCK_X_SHADOW_OUTPUT = 10 * GRID_UNIT * multiplier;
+      BlockSvg.MIN_BLOCK_X_SHADOW_OUTPUT = 12 * GRID_UNIT * multiplier; // as wide as an empty slot (INPUT_SHAPE_*_WIDTH)
+      // a shadow input's side padding per output shape (1 hexagon, 2 round, 3 square): just clear of the slanted or round ends
+      BlockSvg.SHADOW_PADDING = {1: 2.5 * GRID_UNIT * multiplier, 2: 1.5 * GRID_UNIT * multiplier, 3: GRID_UNIT * multiplier};
       BlockSvg.MIN_BLOCK_Y = 10 * GRID_UNIT * multiplier;
       BlockSvg.EXTRA_STATEMENT_ROW_Y = 8 * GRID_UNIT * multiplier;
       BlockSvg.MIN_BLOCK_X_WITH_STATEMENT = 40 * GRID_UNIT * multiplier;
@@ -241,7 +243,7 @@ export default async function ({ addon, console }) {
       BlockSvg.FIELD_WIDTH = 6 * GRID_UNIT * Math.min(multiplier, 1) + 10 * GRID_UNIT * Math.max(multiplier - 1, 0);
       BlockSvg.FIELD_DEFAULT_CORNER_RADIUS = 4 * GRID_UNIT * multiplier;
       BlockSvg.EDITABLE_FIELD_PADDING = 1.5 * GRID_UNIT * multiplier;
-      BlockSvg.BOX_FIELD_PADDING = 2 * GRID_UNIT * multiplier;
+      BlockSvg.BOX_FIELD_PADDING = 0.5 * GRID_UNIT * multiplier;
       BlockSvg.DROPDOWN_ARROW_PADDING = 2 * GRID_UNIT * multiplier;
       BlockSvg.FIELD_WIDTH_MIN_EDIT = 8 * GRID_UNIT * multiplier;
       BlockSvg.INLINE_PADDING_Y = 0; // no space above and below a value input: an inserted reporter is as tall as a block row (section 436)
