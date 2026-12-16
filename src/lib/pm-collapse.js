@@ -1,13 +1,17 @@
-// Desktop fork (section 446): what a collapsed block shows and the ways to fold code.
-// A collapsed block shows, in its own shape, the summary of itself and of everything inside it; a compacted script
-// is the first block of a stack (or of a C mouth) collapsed with every block under it, drawn as one rectangle.
-// Both use the same rules: black background, each block's words in its colour, typed values in white (the ink of
-// the black background), C mouths as " ⟦ … ⟧ " in the C block's colour (zebra stripes followed), reporters in
-// ( ) round, [ ] square, ⟨ ⟩ boolean, a hat followed by ":", blocks one after another wrapped at a width set by
-// dragging the right edge; one block's summary never breaks over two lines (the width snaps to whole summaries).
-// Pictures stay pictures (their hidden word is kept for search only). Read-only: double-click, a click on the
-// right edge, Ctrl+click or Alt+C expand it again. Hovering a block's summary underlines it, lights its brackets
-// and shows it as a tooltip. Saved per block as pmFold {script, width, label} (VM), with the label as a tab.
+// Desktop fork (sections 446, 451): what a compacted (collapsed) block shows and the ways to compact code.
+// A compacted block shows, in its own shape, the summary of itself and of everything inside it. Compacted blocks
+// that follow each other in a stack are drawn as one block: the first one shows the summary of all of them (it is
+// "the head"), the others take no room. That merged block keeps the top notch of the head and the bottom tab of
+// the last one, so blocks still join above and under it. Compact Script / Compact In / Compact All compact each
+// block of the stack(s) one by one, which merges them. Summary rules: black background, each block's words in its
+// colour, typed values in white (the ink of the black background), C mouths as " ⟦ … ⟧ " in the C block's colour
+// (zebra stripes followed), reporters in ( ) round, [ ] square, ⟨ ⟩ boolean, a hat followed by ":", blocks one
+// after another wrapped at a width set by dragging the right edge; one block's summary never breaks over two
+// lines (the width snaps to whole summaries).
+// " ⟦" stays on the line of its block's words and of the first block inside; " ⟧" on the line of the block before
+// it. Pictures stay pictures (their hidden word is kept for search only). Double-click, a click on the right edge,
+// Ctrl+click or Alt+C unpack it again. Hovering a block's summary underlines it, lights its brackets
+// and shows it as a tooltip. Saved per block as pmFold {width, label} (VM); the head's are used, the label as a tab.
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const BACKGROUND = '#000000'; // fixed on purpose: the user's choice
@@ -95,18 +99,38 @@ const onBlack = colour => {
     return result;
 };
 
+// ---- merged blocks: compacted blocks one after another in a stack ----
+const folded = block => !!block.collapsed_ && !block.pmExpanding_;
+// a compacted block under a compacted block: drawn as part of the block above
+const absorbed = block => {
+    if (!folded(block)) return false;
+    const parent = block.getParent();
+    return !!parent && parent.getNextBlock() === block && folded(parent);
+};
+const headOf = block => {
+    let b = block;
+    while (absorbed(b)) b = b.getParent();
+    return b;
+};
+const runOf = head => {
+    const list = [head];
+    for (let n = head.getNextBlock(); n && folded(n); n = n.getNextBlock()) list.push(n);
+    return list;
+};
+
 export default function patchCollapse (ScratchBlocks) {
     const B = ScratchBlocks;
     if (!B.BlockSvg || B.BlockSvg.pmCollapsePlus) return;
     B.BlockSvg.pmCollapsePlus = true;
 
-    B.Msg.COLLAPSE_BLOCK = 'Collapse Block';
-    B.Msg.EXPAND_BLOCK = 'Expand Block';
     const MSG = {
+        compact: 'Compact',
+        compactIn: 'Compact In',
         compactScript: 'Compact Script',
-        compactInside: 'Compact Inside',
-        expandScript: 'Expand Script',
-        expandInside: 'Expand Inside',
+        compactAll: 'Compact All',
+        unpack: 'Unpack',
+        unpackScript: 'Unpack Script',
+        unpackAll: 'Unpack All',
         label: 'Label…',
         labelPrompt: 'Label shown above the collapsed blocks (leave empty to remove it):',
         labelTitle: 'Label',
@@ -125,8 +149,7 @@ export default function patchCollapse (ScratchBlocks) {
     // ---- saved state (pmFold_), one undo step with the collapse itself ----
     const setFold = (block, fold) => {
         const old = block.pmFold_ ? JSON.stringify(block.pmFold_) : null;
-        const clean = fold && (fold.script || fold.width || fold.label) ? {
-            ...(fold.script ? {script: true} : {}),
+        const clean = fold && (fold.width || fold.label) ? {
             ...(fold.width ? {width: Math.round(fold.width)} : {}),
             ...(fold.label ? {label: fold.label} : {})
         } : null;
@@ -272,14 +295,18 @@ export default function patchCollapse (ScratchBlocks) {
         return node;
     };
 
-    // ---- units: what can start a line. A block's own summary is one unit; "⟧" sticks to the unit before it ----
+    // ---- units: what can start a line. A block's own summary is one unit; "⟧" sticks to the unit before it and the
+    // first unit inside a mouth to the "⟦" before it ----
     const unitsOf = (node, out, sep) => {
         const colour = onBlack(node.block.getColour());
         const open = {text: BRACKETS.mouth[0], colour, owner: node.block, bracket: true};
         const close = {text: BRACKETS.mouth[1], colour, owner: node.block, bracket: true};
         out.push({pieces: [...node.parts[0], ...(node.mouths.length ? [open] : [])], sep});
         node.mouths.forEach((mouth, i) => {
+            const first = out.length;
             chainUnits(mouth, out);
+            // " ⟦" never ends a line: the first block inside stays on its line
+            if (out.length > first) out[first].glue = true;
             const after = node.parts[i + 1];
             const more = i + 1 < node.mouths.length;
             out.push({pieces: [close], glue: true});
@@ -300,8 +327,7 @@ export default function patchCollapse (ScratchBlocks) {
         });
         return out;
     };
-    const summaryUnits = block => (foldOf(block).script ?
-        chainUnits(chainOf(block).map(b => tree(b, b)), []) : chainUnits([tree(block, block)], []));
+    const summaryUnits = block => chainUnits(runOf(block).map(b => tree(b, b)), []);
 
     // ---- plain text (tooltips, Copy as Text) ----
     const plain = pieces => {
@@ -335,6 +361,46 @@ export default function patchCollapse (ScratchBlocks) {
         if (navigator.clipboard) navigator.clipboard.writeText(text);
     };
 
+    // ---- many blocks at once: summaries drawn once at the end ----
+    // (also the C blocks around them, the code area's size and pushing loose blocks away from the stack: each was
+    // done again after every block, the last one for the whole stack each time)
+    let quiet = 0;
+    const skipped = new Set();
+    const around = new Set();
+    const resized = new Set();
+    const bumped = new Set();
+    const batch = fn => {
+        quiet++;
+        try {
+            fn();
+        } finally {
+            quiet--;
+        }
+        if (quiet) return;
+        const list = [...skipped];
+        skipped.clear();
+        for (const b of list) if (b.workspace && b.rendered && folded(b) && !absorbed(b)) b.render();
+        const outer = [...around];
+        around.clear();
+        for (const b of outer) if (b.workspace && b.rendered) b.render(true);
+        const areas = [...resized];
+        resized.clear();
+        for (const ws of areas) ws.resizeContents();
+        const roots = [...bumped];
+        bumped.clear();
+        for (const b of roots) if (b.workspace) b.bumpNeighbours_();
+    };
+    const originalBump = B.BlockSvg.prototype.bumpNeighbours_;
+    B.BlockSvg.prototype.bumpNeighbours_ = function () {
+        if (!quiet) return originalBump.call(this);
+        if (this.workspace) bumped.add(this.getRootBlock());
+    };
+    const originalResizeContents = B.WorkspaceSvg.prototype.resizeContents;
+    B.WorkspaceSvg.prototype.resizeContents = function () {
+        if (!quiet) return originalResizeContents.call(this);
+        resized.add(this);
+    };
+
     // ---- the field drawn in a collapsed block's row ----
     function FoldField () {
         B.Field.call(this, '');
@@ -362,6 +428,15 @@ export default function patchCollapse (ScratchBlocks) {
         const group = this.fieldGroup_;
         if (!block || !group) return;
         while (group.firstChild) group.removeChild(group.firstChild);
+        if (quiet) { // drawn once, after many blocks were compacted or unpacked at once
+            skipped.add(block);
+            this.pmPieces_ = [];
+            this.pmMarks_ = null;
+            this.text_ = '';
+            this.size_.width = 1;
+            this.size_.height = LINE_HEIGHT;
+            return;
+        }
         const probe = svg('text', {class: 'blocklyText'}, group);
         const font = fontOf(probe);
         group.removeChild(probe);
@@ -525,21 +600,7 @@ export default function patchCollapse (ScratchBlocks) {
         return new FoldField();
     };
 
-    // ---- collapsing: remember what was hidden before, show the chain under a compacted block again first ----
-    const hideNext = block => {
-        const next = block.getNextBlock();
-        if (next) next.getSvgRoot().style.display = 'none';
-        block.nextConnection.hideAll();
-        block.pmHiddenNext_ = true;
-    };
-    const showNext = block => {
-        if (!block.pmHiddenNext_) return;
-        block.pmHiddenNext_ = false;
-        const next = block.getNextBlock();
-        if (next) next.getSvgRoot().style.display = '';
-        const list = block.nextConnection.unhideAll();
-        if (block.rendered) for (let i = list.length - 1; i >= 0; i--) list[i].render(false);
-    };
+    // ---- collapsing: remember what was hidden before ----
     const originalSetCollapsed = B.BlockSvg.prototype.setCollapsed;
     B.BlockSvg.prototype.setCollapsed = function (collapsed) {
         if (collapsed !== this.collapsed_) {
@@ -551,10 +612,9 @@ export default function patchCollapse (ScratchBlocks) {
                 }
                 this.pmHiddenBefore_ = hidden;
             } else {
-                showNext(this);
                 removeOverlay(this);
-                // Blockly draws the block while it takes the summary away (collapsed_ still true): no handle,
-                // black fill or hidden chain may come back from those drawings
+                // Blockly draws the block while it takes the summary away (collapsed_ still true): no handle or
+                // black fill may come back from those drawings
                 this.pmExpanding_ = true;
                 try {
                     return originalSetCollapsed.call(this, collapsed);
@@ -566,7 +626,16 @@ export default function patchCollapse (ScratchBlocks) {
         }
         return originalSetCollapsed.call(this, collapsed);
     };
-    const folded = block => block.collapsed_ && !block.pmExpanding_;
+    // any block may be compacted, merged blocks need it (a block without inputs, a hat, a define block)
+    B.Block.prototype.pmCanCollapse_ = function () {
+        return this.isCollapsed() || !this.isShadow();
+    };
+    // hidden: compacted itself, or inside a compacted block (not under it)
+    B.Block.prototype.pmCollapseHidden_ = function () {
+        if (this.isCollapsed()) return true;
+        for (let a = this, b; (b = a.getParent()); a = b) if (b.isCollapsed() && b.getNextBlock() !== a) return true;
+        return false;
+    };
     // inputs made again while collapsed (a custom block edited, a modular block changed, undo): fold them too, and
     // keep the summary as the last row
     const refold = block => {
@@ -602,19 +671,119 @@ export default function patchCollapse (ScratchBlocks) {
         temp.init();
     };
 
-    // ---- drawing: black fill, rectangle for a compacted script, label tab and right-edge handle ----
+    // ---- merged blocks: the connections inside one are hidden, so nothing can be dropped between its blocks ----
+    const insideFolded = block => {
+        for (let a = block, b; (b = a.getParent()); a = b) if (b.collapsed_ && b.getNextBlock() !== a) return true;
+        return false;
+    };
+    const setHid = (block, connection, hide, key) => {
+        if (!connection) return;
+        if (hide) {
+            block[key] = true;
+            if (!connection.hidden_) connection.setHidden(true);
+        } else if (block[key]) {
+            block[key] = false;
+            if (!insideFolded(block)) connection.setHidden(false); // a compacted block around it keeps it hidden
+        }
+    };
+    // Blockly shows connections again in many places (a loaded stack a moment later, an expanded C block): the
+    // ones inside a merged block stay hidden
+    const originalSetHidden = B.RenderedConnection.prototype.setHidden;
+    B.RenderedConnection.prototype.setHidden = function (hidden) {
+        const block = this.sourceBlock_;
+        const keep = !hidden && block && ((block.pmHidPrev_ && this === block.previousConnection) ||
+            (block.pmHidNext_ && this === block.nextConnection));
+        return originalSetHidden.call(this, hidden || keep);
+    };
+    const syncConnections = block => {
+        const next = block.getNextBlock();
+        setHid(block, block.previousConnection, absorbed(block), 'pmHidPrev_');
+        setHid(block, block.nextConnection, !!next && absorbed(next), 'pmHidNext_');
+        // the connection above it belongs to the block before it, which is not drawn again for this
+        const parent = block.getParent();
+        if (parent && parent.getNextBlock() === block) {
+            setHid(parent, parent.nextConnection, absorbed(block), 'pmHidNext_');
+        }
+    };
+    // a head whose run changed is drawn again once the current change is done (a whole stack loads one block at a
+    // time: drawing the head after each would cost the square of the stack's length)
+    const pendingHeads = new Set();
+    const redrawHead = block => {
+        const head = headOf(block);
+        if (!folded(head) || pendingHeads.has(head)) return;
+        if (!pendingHeads.size) {
+            Promise.resolve().then(() => {
+                const list = [...pendingHeads];
+                pendingHeads.clear();
+                for (const h of list) if (h.workspace && h.rendered && folded(h) && !absorbed(h)) h.render();
+            });
+        }
+        pendingHeads.add(head);
+    };
+    // the next block's place in the run changed: draw it again (as part of this block or as its own)
+    const syncNext = block => {
+        const next = block.getNextBlock();
+        if (next && next.rendered && !!next.pmAbsorbed_ !== absorbed(next)) next.render(false);
+    };
+    // a block merged into the one above: nothing drawn, no room taken, the blocks under it in its place
+    const renderAbsorbed = (block, optBubble) => {
+        const was = !!block.pmAbsorbed_;
+        const oldHeight = block.height;
+        block.rendered = true;
+        block.pmAbsorbed_ = true;
+        removeOverlay(block);
+        const next = block.getNextBlock();
+        const keep = next && next.getSvgRoot();
+        const hid = block.pmAbsorbHid_ || (block.pmAbsorbHid_ = []);
+        for (const child of block.getSvgRoot().children) {
+            if (child !== keep && child.style.display !== 'none') {
+                child.style.display = 'none';
+                hid.push(child);
+            }
+        }
+        block.height = 0;
+        block.width = 0;
+        const xy = block.getRelativeToSurfaceXY();
+        for (const connection of [block.previousConnection, block.nextConnection]) {
+            if (!connection) continue;
+            connection.setOffsetInBlock(B.BlockSvg.NOTCH_WIDTH, 0); // where the previous connection always is
+            connection.moveToOffset(xy);
+        }
+        if (block.nextConnection && block.nextConnection.isConnected()) block.nextConnection.tighten_();
+        syncConnections(block);
+        syncNext(block);
+        if (!was) redrawHead(block);
+        if (optBubble === false || (was && oldHeight === 0)) return;
+        // the stack got shorter: the C block around it (or the code area) follows
+        let k = block;
+        let p = block.getParent();
+        while (p && p.getNextBlock() === k) {
+            k = p;
+            p = p.getParent();
+        }
+        if (p && quiet) around.add(p);
+        else if (p) p.render(true);
+        else B.resizeSvgContents(block.workspace);
+    };
+    const unabsorb = block => {
+        block.pmAbsorbed_ = false;
+        for (const el of block.pmAbsorbHid_ || []) el.style.display = '';
+        block.pmAbsorbHid_ = [];
+        const parent = block.getParent();
+        if (parent && folded(parent) && parent.getNextBlock() === block) redrawHead(parent);
+    };
+
+    // ---- drawing: black fill, label tab and right-edge handle ----
     const originalRender = B.BlockSvg.prototype.render;
     B.BlockSvg.prototype.render = function (optBubble) {
+        if (absorbed(this)) return renderAbsorbed(this, optBubble);
+        if (this.pmAbsorbed_) unabsorb(this);
+        pendingHeads.delete(this);
         if (folded(this)) {
             refold(this);
-            const script = !!foldOf(this).script && !!this.nextConnection;
-            if (script) hideNext(this);
-            else showNext(this);
             const input = this.getInput('_TEMP_COLLAPSED_INPUT');
             const field = input && input.fieldRow[0];
             if (field) field.size_.width = 0;
-        } else {
-            showNext(this);
         }
         const result = originalRender.call(this, optBubble);
         if (folded(this) && this.svgPath_) {
@@ -625,6 +794,8 @@ export default function patchCollapse (ScratchBlocks) {
             this.pmBlack_ = false;
             this.updateColour();
         }
+        syncConnections(this);
+        syncNext(this);
         return result;
     };
     const originalUpdateColour = B.BlockSvg.prototype.updateColour;
@@ -632,33 +803,29 @@ export default function patchCollapse (ScratchBlocks) {
         originalUpdateColour.call(this);
         if (folded(this) && this.svgPath_) this.svgPath_.setAttribute('fill', BACKGROUND);
     };
-    const originalRenderDraw = B.BlockSvg.prototype.renderDraw_;
-    B.BlockSvg.prototype.renderDraw_ = function (iconWidth, inputRows) {
-        originalRenderDraw.call(this, iconWidth, inputRows);
-        if (!folded(this) || !foldOf(this).script) return;
-        // a rectangle with the notch of a one-row block in its right edge
-        const w = this.width;
-        const h = this.height;
-        const r = B.BlockSvg.CORNER_RADIUS;
-        const s = B.BlockSvg.SEP_SPACE_X;
-        const n = Math.min(h, B.BlockSvg.MIN_BLOCK_Y) - (2 * r);
-        const d = `M 0,0 H ${w} v ${r} l ${-s},${n / 2} l ${s},${n / 2} V ${h} H 0 Z`;
-        if (this.svgPath_.getAttribute('d') !== d) {
-            this.svgPath_.setAttribute('d', d);
-            this.svgPath_.removeAttribute('shape-rendering');
+    // a merged block ends like its last block: no bottom tab after a cap block
+    const originalDrawBottom = B.BlockSvg.prototype.renderDrawBottom_;
+    B.BlockSvg.prototype.renderDrawBottom_ = function (steps, cursorY) {
+        const next = this.nextConnection;
+        const after = next && next.targetBlock();
+        if (!after || !absorbed(after)) return originalDrawBottom.call(this, steps, cursorY);
+        const run = runOf(this);
+        if (run[run.length - 1].nextConnection) return originalDrawBottom.call(this, steps, cursorY);
+        this.nextConnection = null;
+        try {
+            return originalDrawBottom.call(this, steps, cursorY);
+        } finally {
+            this.nextConnection = next;
+            next.setOffsetInBlock(B.BlockSvg.NOTCH_WIDTH, cursorY - B.BlockSvg.JOIN_OVERLAP);
         }
-        if (this.stackBar_) this.setStackBar_(this.stackBar_.getAttribute('fill'));
     };
-    // a compacted script is as tall as its rectangle; nothing joins under it (blocks dropped into it would vanish)
+    // a merged block's hidden blocks take no room
     const originalHeightWidth = B.BlockSvg.prototype.getHeightWidth;
     B.BlockSvg.prototype.getHeightWidth = function () {
-        if (this.pmHiddenNext_) return {height: this.height, width: this.width};
-        return originalHeightWidth.call(this);
-    };
-    const originalLast = B.Block.prototype.lastConnectionInStack;
-    B.Block.prototype.lastConnectionInStack = function () {
-        for (let b = this; b; b = b.getNextBlock()) if (b.pmHiddenNext_) return null;
-        return originalLast.call(this);
+        if (!this.pmAbsorbed_) return originalHeightWidth.call(this);
+        const next = this.getNextBlock();
+        return next ? next.getHeightWidth() :
+            {height: B.BlockSvg.NOTCH_HEIGHT + B.BlockSvg.JOIN_OVERLAP, width: 0};
     };
 
     const removeOverlay = block => {
@@ -737,7 +904,7 @@ export default function patchCollapse (ScratchBlocks) {
                 }
                 // keep the width the summary really takes, so the next drag starts from what is seen
                 const width = field.getSize().width;
-                block.pmFold_ = before.width || before.script || before.label ? before : undefined;
+                block.pmFold_ = before.width || before.label ? before : undefined;
                 setFold(block, {...before, width});
                 block.render();
             };
@@ -746,6 +913,28 @@ export default function patchCollapse (ScratchBlocks) {
             window.addEventListener('pointerup', up);
             window.addEventListener('pointercancel', up);
         });
+    };
+
+    // ---- deleting a merged block deletes all of it (what is seen as one block); the blocks under it close up ----
+    const originalDispose = B.BlockSvg.prototype.dispose;
+    B.BlockSvg.prototype.dispose = function (healStack, animate) {
+        const run = healStack && this.workspace && folded(this) && !absorbed(this) ? runOf(this) : null;
+        if (!run || run.length < 2) return originalDispose.call(this, healStack, animate);
+        const after = run[run.length - 1].getNextBlock();
+        const above = this.previousConnection && this.previousConnection.targetConnection;
+        if (after) after.unplug(false);
+        originalDispose.call(this, false, animate);
+        if (after && above && after.previousConnection) above.connect(after.previousConnection);
+    };
+    const originalDeleteOption = B.ContextMenu.blockDeleteOption;
+    B.ContextMenu.blockDeleteOption = function (block) {
+        const option = originalDeleteOption.call(this, block);
+        const run = folded(block) && !absorbed(block) ? runOf(block) : [block];
+        if (run.length < 2) return option;
+        const after = run[run.length - 1].getNextBlock();
+        const count = block.getDescendants(false, true).length - (after ? after.getDescendants(false, true).length : 0);
+        option.text = count === 1 ? B.Msg.DELETE_BLOCK : B.Msg.DELETE_X_BLOCKS.replace('%1', String(count));
+        return option;
     };
 
     // ---- actions ----
@@ -758,47 +947,60 @@ export default function patchCollapse (ScratchBlocks) {
             B.Events.setGroup(false);
         }
     };
-    const startWidth = (block, whole) => {
-        const fold = foldOf(block);
-        if (fold.width) return fold.width;
-        const w = whole ? block.getHeightWidth().width : block.width;
-        return Math.max(120, w - (2 * B.BlockSvg.SEP_SPACE_X));
-    };
-    const collapseBlock = block => group(() => {
-        setFold(block, {...foldOf(block), script: false, width: startWidth(block, false)});
-        if (block.isCollapsed()) block.render();
-        else block.setCollapsed(true);
+    // compact blocks one by one (one undo step); a block that starts a merged block gets the width of the blocks
+    // it will show, measured before anything changes
+    const compactBlocks = blocks => group(() => {
+        const todo = blocks.filter(b => !b.isCollapsed() && b.pmCanCollapse_());
+        if (!todo.length) return;
+        const set = new Set(todo);
+        const will = b => b.isCollapsed() || set.has(b);
+        const starts = todo.map(b => {
+            const parent = b.getParent();
+            if (foldOf(b).width || (parent && parent.getNextBlock() === b && will(parent))) return 0;
+            let w = b.width;
+            for (let n = b.getNextBlock(); n && will(n); n = n.getNextBlock()) w = Math.max(w, n.width);
+            return Math.max(120, w - (2 * B.BlockSvg.SEP_SPACE_X));
+        });
+        batch(() => todo.forEach((b, i) => {
+            if (starts[i]) setFold(b, {...foldOf(b), width: starts[i]});
+            b.setCollapsed(true);
+        }));
+        // the selection stays visible: a block merged into the one above passes it to that one
+        const selected = B.selected;
+        if (selected && set.has(selected) && absorbed(selected)) headOf(selected).select();
     });
-    const compactChain = first => group(() => {
-        if (!first.nextConnection) return collapseBlock(first);
-        setFold(first, {...foldOf(first), script: true, width: startWidth(first, true)});
-        if (first.isCollapsed()) first.render();
-        else first.setCollapsed(true);
-    });
-    const expand = block => group(() => block.setCollapsed(false));
+    const unpackBlocks = blocks => group(() => batch(() => {
+        for (const b of blocks) if (b.isCollapsed()) b.setCollapsed(false);
+    }));
+    // a compacted block is unpacked with the blocks merged with it: what is seen as one block
+    const expand = block => unpackBlocks(runOf(headOf(block)));
     const mouthsOf = block => block.inputList
-        .filter(input => input.type === B.NEXT_STATEMENT && input.connection && input.connection.targetBlock())
+        .filter(input => input.type === B.NEXT_STATEMENT && input.connection && input.connection.targetBlock() &&
+            !input.connection.targetBlock().isShadow())
         .map(input => input.connection.targetBlock());
-    const toggleScript = block => {
+    const insideOf = block => mouthsOf(block).flatMap(chainOf);
+    // a script's own blocks: a reporter alone, or each block of the stack (what is inside them is in their summary)
+    const scriptOf = block => {
         const root = block.getRootBlock();
-        if (root.outputConnection) {
-            if (root.isCollapsed()) expand(root);
-            else if (root.pmCanCollapse_()) collapseBlock(root);
-            return;
-        }
-        if (root.isCollapsed()) expand(root);
-        else compactChain(root);
+        return root.outputConnection ? [root] : chainOf(root);
+    };
+    const compactedIn = block => block.getRootBlock().getDescendants(false)
+        .filter(b => b.isCollapsed());
+    const toggleScript = block => {
+        const own = scriptOf(block);
+        if (own.every(b => b.isCollapsed())) unpackBlocks(compactedIn(block));
+        else compactBlocks(own);
     };
     const toggleBlock = block => {
         if (block.isCollapsed()) expand(block);
-        else if (block.pmCanCollapse_()) collapseBlock(block);
+        else compactBlocks([block]);
     };
     // search results, go to definition, jumps: open what hides the block
     B.pmRevealBlock = block => {
         if (!block || block.isInFlyout) return;
-        const closed = [];
+        const closed = absorbed(block) ? [block] : [];
         for (let a = block, b; (b = a.getParent()); a = b) {
-            if (b.isCollapsed() && (b.getNextBlock() !== a || foldOf(b).script)) closed.push(b);
+            if (b.isCollapsed() && b.getNextBlock() !== a) closed.push(b);
         }
         if (closed.length) group(() => {
             for (let i = closed.length - 1; i >= 0; i--) closed[i].setCollapsed(false);
@@ -812,43 +1014,46 @@ export default function patchCollapse (ScratchBlocks) {
 
     // block menu
     B.ContextMenu.pmFoldOptions_ = function (block, options) {
+        const add = (text, callback) => options.push({enabled: true, text, callback});
+        const own = scriptOf(block);
+        const stack = own.length > 1;
         if (block.isCollapsed()) {
-            const inMouth = !!block.getParent() && block.getParent().getNextBlock() !== block;
-            options.push({enabled: true,
-                text: foldOf(block).script ? (inMouth ? MSG.expandInside : MSG.expandScript) : B.Msg.EXPAND_BLOCK,
-                callback: () => expand(block)});
-            options.push({enabled: true,
-                text: MSG.label,
-                callback: () => {
-                    B.prompt(MSG.labelPrompt, foldOf(block).label || '', value => {
-                        if (value === null || value === undefined) return;
-                        group(() => setFold(block, {...foldOf(block), label: String(value).trim()}));
-                        block.render();
-                    }, MSG.labelTitle, B.BROADCAST_MESSAGE_VARIABLE_TYPE);
-                }});
+            const run = runOf(headOf(block));
+            add(MSG.unpack, () => expand(block));
+            if (stack && own.some(b => !b.isCollapsed())) add(MSG.compactScript, () => compactBlocks(own));
+            if (stack && compactedIn(block).length > run.length) {
+                add(MSG.unpackScript, () => unpackBlocks(compactedIn(block)));
+            }
+            add(MSG.label, () => {
+                B.prompt(MSG.labelPrompt, foldOf(block).label || '', value => {
+                    if (value === null || value === undefined) return;
+                    group(() => setFold(block, {...foldOf(block), label: String(value).trim()}));
+                    block.render();
+                }, MSG.labelTitle, B.BROADCAST_MESSAGE_VARIABLE_TYPE);
+            });
         } else {
-            if (block.pmCanCollapse_()) {
-                options.push({enabled: true, text: B.Msg.COLLAPSE_BLOCK, callback: () => collapseBlock(block)});
+            if (block.pmCanCollapse_()) add(MSG.compact, () => compactBlocks([block]));
+            const inside = insideOf(block);
+            if (inside.some(b => !b.isCollapsed())) add(MSG.compactIn, () => compactBlocks(inside));
+            if (stack && own.some(b => b !== block && !b.isCollapsed())) {
+                add(MSG.compactScript, () => compactBlocks(own));
             }
-            const mouths = mouthsOf(block);
-            if (mouths.length) {
-                options.push({enabled: true,
-                    text: MSG.compactInside,
-                    callback: () => group(() => mouths.forEach(compactChain))});
-            }
-            const root = block.getRootBlock();
-            if (!root.outputConnection && root.getNextBlock()) {
-                options.push({enabled: true, text: MSG.compactScript, callback: () => compactChain(root)});
-            }
+            if (stack && compactedIn(block).length) add(MSG.unpackScript, () => unpackBlocks(compactedIn(block)));
         }
-        options.push({enabled: true, text: MSG.copyText, callback: () => copyAsText(block)});
+        add(MSG.copyText, () => copyAsText(block));
     };
-    // code area menu: "Collapse Blocks" / "Expand Blocks" as one undo step, widths kept
-    B.ContextMenu.pmSetCollapsed_ = function (blocks, collapsed) {
-        group(() => blocks.forEach(b => (collapsed ? collapseBlock(b) : b.setCollapsed(false))));
+    // code area menu: Compact All compacts every script like Compact Script; Unpack All unpacks every block
+    B.ContextMenu.wsCollapseOption = function (topBlocks) {
+        const blocks = topBlocks.flatMap(top => (top.outputConnection ? [top] : chainOf(top)))
+            .filter(b => !b.isCollapsed() && b.pmCanCollapse_());
+        return {enabled: blocks.length > 0, text: MSG.compactAll, callback: () => compactBlocks(blocks)};
+    };
+    B.ContextMenu.wsExpandOption = function (topBlocks) {
+        const blocks = topBlocks.flatMap(top => top.getDescendants(false).filter(b => b.isCollapsed()));
+        return {enabled: blocks.length > 0, text: MSG.unpackAll, callback: () => unpackBlocks(blocks)};
     };
 
-    // clicks: Ctrl (Cmd) + click compacts or expands the whole script; a double click expands a collapsed
+    // clicks: Ctrl (Cmd) + click compacts or unpacks the whole script; a double click unpacks a compacted
     // block (its single click still runs the script, a moment later)
     let pending = null;
     const originalBlockClick = B.Gesture.prototype.doBlockClick_;
@@ -883,7 +1088,7 @@ export default function patchCollapse (ScratchBlocks) {
         B.Events.setGroup(false);
     };
 
-    // Alt+C: collapse or expand the selected block; Alt+Shift+C: compact or expand its whole script
+    // Alt+C: compact or unpack the selected block; Alt+Shift+C: compact or unpack its whole script
     document.addEventListener('keydown', e => {
         if (!e.altKey || e.ctrlKey || e.metaKey || e.code !== 'KeyC') return;
         const target = e.target;
@@ -897,7 +1102,8 @@ export default function patchCollapse (ScratchBlocks) {
     });
 }
 
-// a collapsed summary follows what it shows: renames, changed fields and blocks moved in or out of it
+// a collapsed summary follows what it shows: renames, changed fields and blocks moved in or out of it (a merged
+// block's summary is drawn by its head)
 export const attachCollapseUpdates = (ScratchBlocks, workspace) => {
     const B = ScratchBlocks;
     const dirty = new Set();
@@ -906,11 +1112,12 @@ export const attachCollapseUpdates = (ScratchBlocks, workspace) => {
         frame = 0;
         const list = [...dirty];
         dirty.clear();
-        for (const block of list) if (block.workspace && block.rendered && block.isCollapsed()) block.render();
+        const heads = new Set(list.filter(b => b.workspace && b.isCollapsed()).map(headOf));
+        for (const block of heads) if (block.workspace && block.rendered && folded(block)) block.render();
     };
     const markFrom = block => {
         for (let a = block, b; a && (b = a.getParent()); a = b) {
-            if (b.isCollapsed() && (b.getNextBlock() !== a || (b.pmFold_ && b.pmFold_.script))) dirty.add(b);
+            if (b.isCollapsed() && b.getNextBlock() !== a) dirty.add(b);
         }
     };
     workspace.addChangeListener(e => {
