@@ -21,8 +21,7 @@ const LINE_HEIGHT = 20; // block units
 const PICTURE_SIZE = 16; // a picture's height, like the block text
 const HANDLE_WIDTH = 12; // the right edge strip that resizes (drag) or expands (click), block units
 const DEFAULT_WIDTH = 360;
-const LABEL_FONT = 10; // px, the label tab's text
-const LABEL_HEIGHT = 14;
+const LABEL_HEIGHT = LINE_HEIGHT; // the label tab: one line of summary text, in the same font
 const DOUBLE_CLICK_MS = 300;
 const BRACKETS = {round: ['(', ')'], square: ['[', ']'], hexagon: ['⟨', '⟩'], mouth: ['⟦', '⟧']};
 // plain text of the pictures (tooltip, copy as text); a picture without one gives nothing
@@ -417,7 +416,8 @@ export default function patchCollapse (ScratchBlocks) {
         this.fieldGroup_ = svg('g', {class: 'pmFold'});
         if (!this.visible_) this.fieldGroup_.style.display = 'none';
         this.sourceBlock_.getSvgRoot().appendChild(this.fieldGroup_);
-        this.fieldGroup_.addEventListener('mouseover', e => this.hover_(e.target));
+        // by position, so the spaces between pieces belong to a block too
+        this.fieldGroup_.addEventListener('mousemove', e => this.hover_(this.pieceAt_(e.clientX, e.clientY)));
         this.fieldGroup_.addEventListener('mouseleave', () => this.hover_(null));
         this.size_.width = 0;
     };
@@ -496,7 +496,13 @@ export default function patchCollapse (ScratchBlocks) {
             });
             width = Math.max(width, x);
         }
-        // drawing: one text per line, pictures beside it
+        // drawing: one text per line, pictures beside it, over an invisible area that catches the pointer everywhere
+        svg('rect', {'x': 0,
+            'y': 0,
+            'width': Math.max(1, width),
+            'height': lines.length * LINE_HEIGHT,
+            'fill-opacity': 0,
+            'pointer-events': 'all'}, group);
         const pieces = [];
         lines.forEach((line, row) => {
             const mid = (row * LINE_HEIGHT) + (LINE_HEIGHT / 2);
@@ -549,8 +555,24 @@ export default function patchCollapse (ScratchBlocks) {
         this.size_.width = Math.max(1, width);
         this.size_.height = lines.length * LINE_HEIGHT;
     };
+    // the piece under the pointer: on its line, the last piece starting at or before it (the space after a piece is
+    // that piece's), else the line's first
+    FoldField.prototype.pieceAt_ = function (clientX, clientY) {
+        const group = this.fieldGroup_;
+        const matrix = group && group.getScreenCTM();
+        if (!matrix) return null;
+        const point = new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse());
+        const row = Math.floor(point.y / LINE_HEIGHT);
+        let found = null;
+        for (const p of this.pmPieces_ || []) {
+            if (p.row !== row) continue;
+            if (!found || p.x <= point.x) found = p;
+            if (p.x > point.x) break;
+        }
+        return found;
+    };
     // hovering one block's summary: underline it (with what is inside it), light its brackets, tooltip
-    FoldField.prototype.hover_ = function (target) {
+    FoldField.prototype.hover_ = function (hit) {
         const pieces = this.pmPieces_ || [];
         const marks = this.pmMarks_;
         if (!marks) return;
@@ -559,8 +581,8 @@ export default function patchCollapse (ScratchBlocks) {
             p.el.style.fill = p.colour;
             p.lit = false;
         }
-        const hit = target && pieces.find(p => p.el === target || (p.el && p.el.contains && p.el.contains(target)));
         const owner = hit && hit.owner;
+        this.pmHover_ = owner || null;
         if (!owner) {
             this.pmTitle_.textContent = '';
             return;
@@ -864,7 +886,7 @@ export default function patchCollapse (ScratchBlocks) {
         if (!block.pmLabel_) block.pmLabel_ = svg('g', {'class': 'pmFoldLabel', 'pointer-events': 'none'});
         const tab = block.pmLabel_;
         while (tab.firstChild) tab.removeChild(tab.firstChild);
-        const font = `500 ${LABEL_FONT}px ${(fontOf(null).split('px ')[1]) || 'sans-serif'}`;
+        const font = fontOf(null);
         const w = measure(label, font) + 8;
         svg('rect', {x: 0, y: -LABEL_HEIGHT, width: w, height: LABEL_HEIGHT, fill: BACKGROUND}, tab);
         const t = svg('text', {'x': 4,
@@ -977,6 +999,19 @@ export default function patchCollapse (ScratchBlocks) {
     }));
     // a compacted block is unpacked with the blocks merged with it: what is seen as one block
     const expand = block => unpackBlocks(runOf(headOf(block)));
+    // Unpack and double-click: only the block underlined under the pointer (the one of the merged block whose summary
+    // holds it), else all of it
+    const hoveredIn = block => {
+        const input = headOf(block).getInput('_TEMP_COLLAPSED_INPUT');
+        return (input && input.fieldRow[0].pmHover_) || null;
+    };
+    const unpackHovered = (block, hovered = hoveredIn(block)) => {
+        const run = runOf(headOf(block));
+        for (let b = hovered; b; b = b.getSurroundParent()) {
+            if (run.includes(b)) return unpackBlocks([b]);
+        }
+        expand(block);
+    };
     const mouthsOf = block => block.inputList
         .filter(input => input.type === B.NEXT_STATEMENT && input.connection && input.connection.targetBlock() &&
             !input.connection.targetBlock().isShadow())
@@ -1022,7 +1057,8 @@ export default function patchCollapse (ScratchBlocks) {
         const stack = own.length > 1;
         if (block.isCollapsed()) {
             const run = runOf(headOf(block));
-            add(MSG.unpack, () => expand(block));
+            const hovered = hoveredIn(block); // taken now: the pointer leaves the summary for the menu
+            add(MSG.unpack, () => unpackHovered(block, hovered));
             if (stack && own.some(b => !b.isCollapsed())) add(MSG.compactScript, () => compactBlocks(own));
             if (stack && compactedIn(block).length > run.length) {
                 add(MSG.unpackScript, () => unpackBlocks(compactedIn(block)));
@@ -1075,7 +1111,7 @@ export default function patchCollapse (ScratchBlocks) {
         if (pending && pending.block === block) {
             clearTimeout(pending.timer);
             pending = null;
-            expand(block);
+            unpackHovered(block);
         } else {
             if (pending) clearTimeout(pending.timer);
             const root = block.getRootBlock();
