@@ -20,6 +20,21 @@ export const BlockInputType = {
 };
 
 /**
+ * Builds `value` in the same workspace as `block` and connects it to `connection`.
+ * `fits` returns the sub-block's connection to use, or nothing when the value can't go in this input;
+ * then the sub-block is removed again and an error is thrown.
+ */
+function connectInto(block, value, connection, fits, kind) {
+  const subblock = value.createWorkspaceForm(block.workspace);
+  const subConnection = fits(subblock);
+  if (!subConnection) {
+    subblock.dispose();
+    throw new Error('Cannot put block "' + value.typeInfo.id + '" into a ' + kind + " type input.");
+  }
+  subConnection.connect(connection);
+}
+
+/**
  * @abstract
  */
 export class BlockInput {
@@ -91,10 +106,7 @@ export class BlockInputRound extends BlockInput {
 
   setValue(block, value) {
     if (value instanceof BlockInstance) {
-      const subblock = value.createWorkspaceForm();
-      if (!subblock.outputConnection)
-        throw new Error('Cannot put block "' + subblock.typeInfo.id + '" into a round type input.');
-      subblock.outputConnection.connect(this.getInput(block).connection);
+      connectInto(block, value, this.getInput(block).connection, (subblock) => subblock.outputConnection, "round");
     } else {
       this.getField(block).setValue(this._toFieldValue(value));
     }
@@ -147,10 +159,13 @@ export class BlockInputBoolean extends BlockInput {
 
   setValue(block, value) {
     if (value instanceof BlockInstance) {
-      const subblock = value.createWorkspaceForm();
-      if (!subblock.outputConnection || value.typeInfo.shape !== BlockShape.Boolean)
-        throw new Error('Cannot put block "' + value.typeInfo.id + '" into a boolean type input.');
-      subblock.outputConnection.connect(this.getInput(block).connection);
+      connectInto(
+        block,
+        value,
+        this.getInput(block).connection,
+        (subblock) => value.typeInfo.shape === BlockShape.Boolean && subblock.outputConnection,
+        "boolean"
+      );
     } else {
       throw new Error("Boolean type inputs can only contain blocks.");
     }
@@ -217,7 +232,7 @@ export class BlockInputEnum extends BlockInput {
    */
   setValue(block, value) {
     if (this.isRound && value instanceof BlockInstance) {
-      value.createWorkspaceForm().outputConnection.connect(this.getInput(block).connection);
+      connectInto(block, value, this.getInput(block).connection, (subblock) => subblock.outputConnection, "round");
     } else {
       if (this.values.indexOf(value) === -1)
         throw new Error("Invalid enum value. Expected item from the options list.");
@@ -237,10 +252,13 @@ export class BlockInputBlock extends BlockInput {
 
   setValue(block, value) {
     if (value instanceof BlockInstance) {
-      const subblock = value.createWorkspaceForm();
-      if (!subblock.previousConnection || !value.typeInfo.shape.canStackUp)
-        throw new Error('Cannot put block "' + value.typeInfo.id + '" into a block type input.');
-      subblock.previousConnection.connect(this.getInput(block).connection);
+      connectInto(
+        block,
+        value,
+        this.getInput(block).connection,
+        (subblock) => value.typeInfo.shape.canStackUp && subblock.previousConnection,
+        "block"
+      );
     } else {
       throw new Error("Block type inputs can only contain blocks.");
     }
@@ -264,16 +282,25 @@ export class BlockInstance {
    * Creates a real Scratch block from this imaginary representation.
    * @returns {*} A 'workspace form' block.
    */
-  createWorkspaceForm() {
+  /**
+   * Builds this block for real in a workspace (the code area by default, or the popup's preview workspace).
+   * If one of its inputs can't take its value, nothing is left behind in that workspace.
+   */
+  createWorkspaceForm(workspace = this.typeInfo.workspace) {
     if (this.typeInfo.id === "control_stop") {
       this.typeInfo.domForm
         .querySelector("mutation")
         .setAttribute("hasnext", "" + (this.inputs[0].value === "other scripts in sprite"));
     }
 
-    const block = this.typeInfo.Blockly.Xml.domToBlock(this.typeInfo.domForm, this.typeInfo.workspace);
-    for (let i = 0; i < this.inputs.length; i++) {
-      if (this.inputs[i] !== null) this.typeInfo.inputs[i].setValue(block, this.inputs[i]);
+    const block = this.typeInfo.Blockly.Xml.domToBlock(this.typeInfo.domForm, workspace);
+    try {
+      for (let i = 0; i < this.inputs.length; i++) {
+        if (this.inputs[i] !== null) this.typeInfo.inputs[i].setValue(block, this.inputs[i]);
+      }
+    } catch (e) {
+      block.dispose();
+      throw e;
     }
 
     return block;
@@ -318,9 +345,6 @@ export class BlockShape {
 /**
  * @typedef BlockCategory
  * @property {string} name
- * @property {string} colorPrimary
- * @property {string} colorSecondary
- * @property {string} colorTertiary
  */
 
 /**
@@ -343,12 +367,7 @@ export class BlockTypeInfo {
     else if (block.type === "event_whenbackdropswitchesto") name = "events";
     else name = block.category_;
 
-    return {
-      name,
-      colorPrimary: block.colour_,
-      colorSecondary: block.colourSecondary_,
-      colorTertiary: block.colourTertiary_,
-    };
+    return { name };
   }
 
   /**

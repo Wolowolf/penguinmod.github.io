@@ -1,9 +1,7 @@
 //@ts-check
 
 import WorkspaceQuerier, { QueryResult } from "./WorkspaceQuerier.js";
-import renderBlock, { BlockComponent, getBlockHeight } from "./BlockRenderer.js";
-import { BlockInstance, BlockShape, BlockTypeInfo } from "./BlockTypeInfo.js";
-import { onClearTextWidthCache } from "./module.js";
+import { BlockInstance, BlockTypeInfo } from "./BlockTypeInfo.js";
 
 export default async function ({ addon, msg, console }) {
   const Blockly = await addon.tab.traps.getBlockly();
@@ -60,6 +58,58 @@ export default async function ({ addon, msg, console }) {
   );
   popupPreviewBlocks.classList.add("sa-mcp-preview-blocks");
 
+  // One background per result (hover and selection bar, and the part that is grabbed), under the blocks.
+  const popupPreviewRows = popupPreviewBlocks.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "g"));
+
+  /**
+   * The results are real blocks, drawn by scratch-blocks in a small workspace of their own (made like the
+   * palette's), so they look exactly like the blocks in the code area. Made on first use, and again when the
+   * code area's workspace was replaced. Like the palette, it uses the code area's variables (so variable and
+   * list menus show the chosen one) and keeps unknown ones in its own "potential" variables. So never call its
+   * clear() or dispose() while it holds the code area's variables: both would empty them.
+   */
+  let previewWorkspace = null;
+  let previewWorkspaceGroup = null;
+  function getPreviewWorkspace() {
+    const mainWorkspace = Blockly.getMainWorkspace();
+    if (previewWorkspace && previewWorkspace.targetWorkspace === mainWorkspace) return previewWorkspace;
+    if (previewWorkspace) {
+      previewWorkspace.variableMap_ = new Blockly.VariableMap(previewWorkspace);
+      previewWorkspace.dispose();
+    }
+    previewWorkspace = new Blockly.WorkspaceSvg(
+      Object.assign({}, mainWorkspace.getFlyout().workspace_.options, {
+        getMetrics: () => null,
+        setMetrics: () => {},
+      })
+    );
+    previewWorkspace.isFlyout = true;
+    previewWorkspace.targetWorkspace = mainWorkspace;
+    previewWorkspace.variableMap_ = mainWorkspace.getVariableMap();
+    previewWorkspace.createPotentialVariableMap();
+    previewWorkspaceGroup = popupPreviewBlocks.appendChild(previewWorkspace.createDom());
+    previewWorkspaceGroup.setAttribute("transform", `scale(${previewScale})`);
+    return previewWorkspace;
+  }
+
+  function clearPreviews() {
+    cancelAnimationFrame(drawFrame);
+    drawFrame = 0;
+    while (popupPreviewRows.lastChild) popupPreviewRows.removeChild(popupPreviewRows.lastChild);
+    if (previewWorkspace) {
+      Blockly.Events.disable();
+      try {
+        for (const block of previewWorkspace.getTopBlocks(false)) block.dispose();
+        previewWorkspace.getPotentialVariableMap().clear();
+      } finally {
+        Blockly.Events.enable();
+      }
+    }
+    queryPreviews.length = 0;
+    drawnRows = 0;
+    drawnHeight = 0;
+  }
+
   const querier = new WorkspaceQuerier();
 
   let mousePosition = { x: 0, y: 0 };
@@ -67,15 +117,11 @@ export default async function ({ addon, msg, console }) {
     mousePosition = { x: e.clientX, y: e.clientY };
   });
 
-  onClearTextWidthCache(closePopup);
-
   /**
    * @typedef ResultPreview
    * @property {BlockInstance} block
    * @property {((endOnly: boolean) => string)?} autocompleteFactory
-   * @property {BlockComponent} renderedBlock
-   * @property {SVGGElement} svgBlock
-   * @property {SVGRectElement} svgBackground
+   * @property {SVGRectElement?} svgBackground Its row, once the block is drawn
    */
   /** @type {ResultPreview[]} */
   let queryPreviews = [];
@@ -97,6 +143,13 @@ export default async function ({ addon, msg, console }) {
   let previewMinHeight = 0;
   let previewMaxHeight = 0;
 
+  // Results are drawn top to bottom: what fills the box at once, the rest a few at a time in later frames.
+  const ROW_PADDING = 4; // workspace units above and below each block
+  const BLOCK_X = 8; // workspace units
+  let drawnRows = 0;
+  let drawnHeight = 0; // px
+  let drawFrame = 0;
+
   function openPopup() {
     if (addon.self.disabled) return;
 
@@ -110,7 +163,9 @@ export default async function ({ addon, msg, console }) {
       return prio(b) - prio(a);
     });
 
-    previewScale = window.innerWidth * 0.00005 + addon.settings.get("popup_scale") / 100;
+    // At the default block size (64) the blocks are as big as in the palette.
+    previewScale = (getPreviewWorkspace().targetWorkspace.getFlyout().workspace_.scale * addon.settings.get("popup_scale")) / 64;
+    previewWorkspaceGroup.setAttribute("transform", `scale(${previewScale})`);
     previewWidth = (window.innerWidth * addon.settings.get("popup_width")) / 100;
     previewMaxHeight = (window.innerHeight * addon.settings.get("popup_max_height")) / 100;
 
@@ -129,6 +184,7 @@ export default async function ({ addon, msg, console }) {
     if (allowMenuClose) {
       popupPosition = null;
       popupRoot.style.display = "none";
+      clearPreviews();
       blockTypes = null;
       querier.clearWorkspaceIndex();
     }
@@ -171,74 +227,94 @@ export default async function ({ addon, msg, console }) {
       }
     }
 
-    // @ts-ignore Delete the old previews
-    while (popupPreviewBlocks.firstChild) popupPreviewBlocks.removeChild(popupPreviewBlocks.lastChild);
+    clearPreviews();
 
-    // Create the new previews
-    queryPreviews.length = 0;
-    let y = 0;
-    let addedResults = 0;
-    const addedIds = [];
-
-    const maxSearchResults = addon.settings.get('popup_max_search');
+    const maxSearchResults = addon.settings.get("popup_max_search");
     const maxVariants = addon.settings.get("popup_max_variants");
-    for (let resultIdx = 0; resultIdx < blockList.length; resultIdx++) {
-      if (addedResults >= maxSearchResults) break;
-
-      const result = blockList[resultIdx];
-      if (maxVariants <= 1) {
-        if (addedIds.includes(result.block.typeInfo.id)) continue;
-      } else {
-        if (addedIds.filter(id => id === result.block.typeInfo.id).length >= maxVariants) continue;
-      }
-
-      const mouseMoveListener = () => {
-        updateSelection(resultIdx);
-      };
-
-      const mouseDownListener = (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        updateSelection(resultIdx);
-        allowMenuClose = !e.shiftKey;
-        selectBlock();
-        allowMenuClose = true;
-        if (e.shiftKey) popupInput.focus();
-        else closePopup();
-      };
-
-      const svgBackground = popupPreviewBlocks.appendChild(
-        document.createElementNS("http://www.w3.org/2000/svg", "rect")
-      );
-
-      const height = getBlockHeight(result.block);
-      svgBackground.setAttribute("transform", `translate(0, ${(y + height / 10) * previewScale})`);
-      svgBackground.setAttribute("height", height * previewScale + "px");
-      svgBackground.classList.add("sa-mcp-preview-block-bg");
-      svgBackground.addEventListener("mousemove", mouseMoveListener);
-      svgBackground.addEventListener("mousedown", mouseDownListener);
-
-      const svgBlock = popupPreviewBlocks.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "g"));
-      svgBlock.addEventListener("mousemove", mouseMoveListener);
-      svgBlock.addEventListener("mousedown", mouseDownListener);
-      svgBlock.classList.add("sa-mcp-preview-block");
-
-      const renderedBlock = renderBlock(result.block, svgBlock);
-
+    const addedIds = [];
+    for (const result of blockList) {
+      if (queryPreviews.length >= maxSearchResults) break;
+      const id = result.block.typeInfo.id;
+      if (addedIds.filter((addedId) => addedId === id).length >= maxVariants) continue;
       queryPreviews.push({
         block: result.block,
         autocompleteFactory: result.autocompleteFactory ?? null,
-        renderedBlock,
-        svgBlock,
-        svgBackground,
+        svgBackground: null,
       });
-
-      y += height;
-      addedResults++;
-      addedIds.push(result.block.typeInfo.id);
+      addedIds.push(id);
     }
 
-    const height = (y + 8) * previewScale;
+    while (drawnRows < queryPreviews.length && drawnHeight < previewMaxHeight) drawNextRow();
+    updatePreviewSize();
+    if (drawnRows < queryPreviews.length) drawFrame = requestAnimationFrame(drawLaterRows);
+
+    popupInputContainer.dataset["error"] = "" + limited;
+
+    selectedPreviewIdx = -1;
+    updateSelection(0);
+    updateCursor();
+    updateScrollbar();
+  }
+
+  /** Draws the next result's block and its row. A block that can't be built is left out of the list. */
+  function drawNextRow() {
+    const preview = queryPreviews[drawnRows];
+    let workspaceBlock;
+    Blockly.Events.disable();
+    try {
+      workspaceBlock = preview.block.createWorkspaceForm(getPreviewWorkspace());
+    } catch (e) {
+      console.warn("Could not draw a result", e);
+      queryPreviews.splice(drawnRows, 1);
+      return;
+    } finally {
+      Blockly.Events.enable();
+    }
+    drawnRows++;
+
+    const box = workspaceBlock.getSvgRoot().getBBox();
+    const top = drawnHeight;
+    const height = Math.round((box.height + ROW_PADDING * 2) * previewScale);
+    workspaceBlock.moveBy(BLOCK_X - box.x, top / previewScale + ROW_PADDING - box.y);
+
+    const svgBackground = popupPreviewRows.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "rect"));
+    svgBackground.setAttribute("y", "" + top);
+    svgBackground.setAttribute("height", "" + height);
+    svgBackground.classList.add("sa-mcp-preview-block-bg");
+    svgBackground.addEventListener("mousemove", () => {
+      updateSelection(queryPreviews.indexOf(preview));
+    });
+    svgBackground.addEventListener("mousedown", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      updateSelection(queryPreviews.indexOf(preview));
+      allowMenuClose = !e.shiftKey;
+      selectBlock();
+      allowMenuClose = true;
+      if (e.shiftKey) popupInput.focus();
+      else closePopup();
+    });
+    preview.svgBackground = svgBackground;
+    drawnHeight += height;
+  }
+
+  function drawLaterRows() {
+    drawFrame = 0;
+    const end = performance.now() + 8;
+    while (drawnRows < queryPreviews.length && performance.now() < end) drawNextRow();
+    updatePreviewSize();
+    if (drawnRows < queryPreviews.length) drawFrame = requestAnimationFrame(drawLaterRows);
+  }
+
+  /** Draws every result up to `idx` now (keyboard selection can reach rows not drawn yet). */
+  function drawRowsUpTo(idx) {
+    if (drawnRows > idx) return;
+    while (drawnRows <= idx && drawnRows < queryPreviews.length) drawNextRow();
+    updatePreviewSize();
+  }
+
+  function updatePreviewSize() {
+    const height = drawnHeight + 4;
 
     if (height < previewMinHeight) previewHeight = previewMinHeight;
     else if (height > previewMaxHeight) previewHeight = previewMaxHeight;
@@ -248,21 +324,16 @@ export default async function ({ addon, msg, console }) {
     popupPreviewContainer.style.height = previewHeight + "px";
     popupPreviewScrollbarSVG.style.height = previewHeight + "px";
     popupPreviewScrollbarBackground.setAttribute("height", "" + previewHeight);
-    popupInputContainer.dataset["error"] = "" + limited;
-
-    selectedPreviewIdx = -1;
-    updateSelection(0);
-    updateCursor();
-    updateScrollbar();
   }
 
   function updateSelection(newIdx) {
     if (selectedPreviewIdx === newIdx) return;
 
+    if (newIdx >= 0) drawRowsUpTo(newIdx);
+
     const oldSelection = queryPreviews[selectedPreviewIdx];
-    if (oldSelection) {
+    if (oldSelection && oldSelection.svgBackground) {
       oldSelection.svgBackground.classList.remove("sa-mcp-preview-block-bg-selection");
-      oldSelection.svgBlock.classList.remove("sa-mcp-preview-block-selection");
     }
 
     if (queryPreviews.length === 0 && queryIllegalResult) {
@@ -272,9 +343,8 @@ export default async function ({ addon, msg, console }) {
     }
 
     const newSelection = queryPreviews[newIdx];
-    if (newSelection && newSelection.autocompleteFactory) {
+    if (newSelection && newSelection.autocompleteFactory && newSelection.svgBackground) {
       newSelection.svgBackground.classList.add("sa-mcp-preview-block-bg-selection");
-      newSelection.svgBlock.classList.add("sa-mcp-preview-block-selection");
 
       newSelection.svgBackground.scrollIntoView({
         block: "nearest",
@@ -294,29 +364,6 @@ export default async function ({ addon, msg, console }) {
   document.addEventListener("selectionchange", updateCursor);
 
   function updateCursor() {
-    const cursorPos = popupInput.selectionStart ?? 0;
-    const cursorPosRel = popupInput.value.length === 0 ? 0 : cursorPos / popupInput.value.length;
-
-    let y = 0;
-    for (let previewIdx = 0; previewIdx < queryPreviews.length; previewIdx++) {
-      const preview = queryPreviews[previewIdx];
-
-      var blockX = 5;
-      // pm: The pop-up can be resized, so we dont need to account for this actually
-      // if (blockX + preview.renderedBlock.width > previewWidth / previewScale)
-      //   blockX += (previewWidth / previewScale - blockX - preview.renderedBlock.width) * previewScale * cursorPosRel;
-      var blockY = (y + 30) * previewScale;
-
-      // if (preview.block.typeInfo.shape.canBeRound) {
-      //   preview.svgBlock.setAttribute("transform", `translate(${blockX}, ${blockY}) scale(${previewScale})`);
-      // } else {
-      //   preview.svgBlock.setAttribute("transform", `translate(6, ${blockY}) scale(${previewScale})`);
-      // }
-      preview.svgBlock.setAttribute("transform", `translate(${blockX}, ${blockY}) scale(${previewScale})`);
-
-      y += getBlockHeight(preview.block);
-    }
-
     popupInputSuggestion.scrollLeft = popupInput.scrollLeft;
   }
 
@@ -377,7 +424,7 @@ export default async function ({ addon, msg, console }) {
       type: "mousedown",
       stopPropagation: function () {},
       preventDefault: function () {},
-      target: selectedPreview.svgBlock,
+      target: selectedPreview.svgBackground,
     };
     if (workspace.getGesture(fakeEvent)) {
       workspace.startDragWithFakeEvent(fakeEvent, newBlock);
