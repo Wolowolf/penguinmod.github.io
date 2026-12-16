@@ -203,6 +203,10 @@ export default function patchCollapse (ScratchBlocks) {
             if (text) out.push({text, colour: words, owner});
             return;
         }
+        if (B.FieldCheckboxOriginal && field instanceof B.FieldCheckboxOriginal) { // drawn as a tick or a cross
+            out.push({text: String(field.getValue()).toUpperCase() === 'TRUE' ? '✓' : '✗', colour: VALUE, owner});
+            return;
+        }
         if (field instanceof B.FieldDropdown && !field.getValue()) {
             out.push({text: '?', colour: DIM, owner});
             return;
@@ -549,15 +553,65 @@ export default function patchCollapse (ScratchBlocks) {
             } else {
                 showNext(this);
                 removeOverlay(this);
+                // Blockly draws the block while it takes the summary away (collapsed_ still true): no handle,
+                // black fill or hidden chain may come back from those drawings
+                this.pmExpanding_ = true;
+                try {
+                    return originalSetCollapsed.call(this, collapsed);
+                } finally {
+                    this.pmExpanding_ = false;
+                    removeOverlay(this);
+                }
             }
         }
         return originalSetCollapsed.call(this, collapsed);
+    };
+    const folded = block => block.collapsed_ && !block.pmExpanding_;
+    // inputs made again while collapsed (a custom block edited, a modular block changed, undo): fold them too, and
+    // keep the summary as the last row
+    const refold = block => {
+        let temp = block.getInput('_TEMP_COLLAPSED_INPUT');
+        const list = block.inputList;
+        for (const input of list) {
+            if (input === temp) continue;
+            if (input.isVisible()) {
+                input.setVisible(false);
+                continue;
+            }
+            // a hidden input that got a field or a block after it was hidden
+            for (const field of input.fieldRow) if (field.isVisible()) field.setVisible(false);
+            const target = input.connection && input.connection.targetBlock();
+            if (target && target.getSvgRoot().style.display !== 'none') {
+                target.getSvgRoot().style.display = 'none';
+                target.rendered = false;
+            }
+        }
+        if (temp && list[list.length - 1] === temp) return;
+        const rendered = block.rendered;
+        block.rendered = false; // no drawing from inside appendDummyInput / appendField: this is drawing already
+        try {
+            if (temp) {
+                list.splice(list.indexOf(temp), 1);
+                list.push(temp);
+            } else {
+                temp = block.appendDummyInput('_TEMP_COLLAPSED_INPUT').appendField(block.pmCollapsedField_());
+            }
+        } finally {
+            block.rendered = rendered;
+        }
+        temp.init();
+    };
+    // the modular −/+ menu entries add or remove inputs: not on a collapsed block (its buttons are hidden too)
+    const originalExpandable = B.Block.prototype.isExpandable;
+    B.Block.prototype.isExpandable = function () {
+        return originalExpandable.call(this) && !this.collapsed_;
     };
 
     // ---- drawing: black fill, rectangle for a compacted script, label tab and right-edge handle ----
     const originalRender = B.BlockSvg.prototype.render;
     B.BlockSvg.prototype.render = function (optBubble) {
-        if (this.collapsed_) {
+        if (folded(this)) {
+            refold(this);
             const script = !!foldOf(this).script && !!this.nextConnection;
             if (script) hideNext(this);
             else showNext(this);
@@ -568,7 +622,7 @@ export default function patchCollapse (ScratchBlocks) {
             showNext(this);
         }
         const result = originalRender.call(this, optBubble);
-        if (this.collapsed_ && this.svgPath_) {
+        if (folded(this) && this.svgPath_) {
             this.svgPath_.setAttribute('fill', BACKGROUND);
             this.pmBlack_ = true;
             drawOverlay(this);
@@ -581,12 +635,12 @@ export default function patchCollapse (ScratchBlocks) {
     const originalUpdateColour = B.BlockSvg.prototype.updateColour;
     B.BlockSvg.prototype.updateColour = function () {
         originalUpdateColour.call(this);
-        if (this.collapsed_ && this.svgPath_) this.svgPath_.setAttribute('fill', BACKGROUND);
+        if (folded(this) && this.svgPath_) this.svgPath_.setAttribute('fill', BACKGROUND);
     };
     const originalRenderDraw = B.BlockSvg.prototype.renderDraw_;
     B.BlockSvg.prototype.renderDraw_ = function (iconWidth, inputRows) {
         originalRenderDraw.call(this, iconWidth, inputRows);
-        if (!this.collapsed_ || !foldOf(this).script) return;
+        if (!folded(this) || !foldOf(this).script) return;
         // a rectangle with the notch of a one-row block in its right edge
         const w = this.width;
         const h = this.height;
