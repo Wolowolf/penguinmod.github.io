@@ -38,12 +38,20 @@ export default class DevTools {
   }
   async addContextMenus() {
     const blockly = await this.addon.tab.traps.getBlockly();
-    const self = this;
-    blockly.WorkspaceSvg.prototype.cleanUp = function () {
-      self.doCleanUp();
-    };
-
-    blockly.Msg.CLEAN_UP = this.m("clean-plus");
+    this.addon.tab.createBlockContextMenu(
+      (items) => {
+        // Below Undo and Redo
+        items.splice(2, 0, {
+          enabled: this.getWorkspace().getTopBlocks().length > 1,
+          text: this.m("clean-plus"),
+          callback: () => {
+            this.doCleanUp();
+          },
+        });
+        return items;
+      },
+      { workspace: true }
+    );
 
     this.addon.tab.createBlockContextMenu(
       (items, block) => {
