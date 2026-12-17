@@ -7,18 +7,10 @@ import downloadBlob from 'scratch-vm/src/web-shared/download-blob';
 import {setProjectUnchanged} from '../reducers/project-changed';
 import {showStandardAlert, showAlertWithTimeout} from '../reducers/alerts';
 import {setFileHandle} from '../reducers/tw';
-import FileSystemAPI from '../lib/tw-filesystem-api';
+import FileSystemAPI, {getProjectTitleFromFilename} from '../lib/tw-filesystem-api';
 import {getIsShowingProject} from '../reducers/project-state';
 import log from '../lib/log';
 
-// from sb-file-uploader-hoc.jsx
-const getProjectTitleFromFilename = fileInputFilename => {
-    if (!fileInputFilename) return '';
-    // only .2DC project files (any letter case)
-    const matches = fileInputFilename.match(/^(.*)\.2dc$/i);
-    if (!matches) return '';
-    return matches[1].substring(0, 100); // truncate project title to max 100 chars
-};
 
 /**
  * @param {Uint8Array[]} arrays List of byte arrays

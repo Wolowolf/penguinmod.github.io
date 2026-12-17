@@ -18,6 +18,9 @@ import {
     setProjectId,
 } from "../reducers/project-state";
 import { activateTab, BLOCKS_TAB_INDEX } from "../reducers/editor-tab";
+import { setFileHandle } from "../reducers/tw";
+import { setProjectTitle } from "../reducers/project-title";
+import FileSystemAPI, { getProjectTitleFromFilename } from "./tw-filesystem-api";
 
 import log from "./log";
 import storage from "./storage";
@@ -70,6 +73,14 @@ const ProjectFetcherHOC = function (WrappedComponent) {
             }
             if (this.props.isShowingProject && !prevProps.isShowingProject) {
                 this.props.onProjectUnchanged();
+                // pm-desktop: a project opened from Explorer saves back to its file (see fetchProject)
+                const openedFileName = this.openedFileName;
+                this.openedFileName = null;
+                if (openedFileName) {
+                    this.props.onSetFileHandle(FileSystemAPI.desktopFileHandle(openedFileName));
+                    const title = getProjectTitleFromFilename(openedFileName);
+                    if (title) this.props.onSetProjectTitle(title);
+                }
             }
             if (
                 this.props.isShowingProject &&
@@ -129,7 +140,12 @@ const ProjectFetcherHOC = function (WrappedComponent) {
                         }
                         return r.arrayBuffer();
                     })
-                    .then((buffer) => ({ data: buffer }));
+                    .then(async (buffer) => {
+                        // pm-desktop: the file name of a project opened from Explorer, for Save (componentDidUpdate)
+                        this.openedFileName = window.PMDesktop && window.PMDesktop.openedFile ?
+                            await window.PMDesktop.openedFile(projectUrl).catch(() => null) : null;
+                        return { data: buffer };
+                    });
             } else {
                 // patch for default project
                 if (projectId === "0") {
@@ -190,6 +206,8 @@ const ProjectFetcherHOC = function (WrappedComponent) {
                 onError: onErrorProp,
                 onFetchedProjectData: onFetchedProjectDataProp,
                 onProjectUnchanged,
+                onSetFileHandle,
+                onSetProjectTitle,
                 projectHost,
                 projectId,
                 reduxProjectId,
@@ -219,6 +237,8 @@ const ProjectFetcherHOC = function (WrappedComponent) {
         onError: PropTypes.func,
         onFetchedProjectData: PropTypes.func,
         onProjectUnchanged: PropTypes.func,
+        onSetFileHandle: PropTypes.func,
+        onSetProjectTitle: PropTypes.func,
         projectHost: PropTypes.string,
         projectToken: PropTypes.string,
         projectId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
@@ -260,6 +280,8 @@ const ProjectFetcherHOC = function (WrappedComponent) {
         },
         setProjectId: (projectId) => dispatch(setProjectId(projectId)),
         onProjectUnchanged: () => dispatch(setProjectUnchanged()),
+        onSetFileHandle: (fileHandle) => dispatch(setFileHandle(fileHandle)),
+        onSetProjectTitle: (title) => dispatch(setProjectTitle(title)),
     });
     // Allow incoming props to override redux-provided props. Used to mock in tests.
     const mergeProps = (stateProps, dispatchProps, ownProps) =>

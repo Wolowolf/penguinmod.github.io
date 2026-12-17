@@ -5,7 +5,7 @@ import {defineMessages, intlShape, injectIntl} from 'react-intl';
 import {connect} from 'react-redux';
 import log from '../lib/log';
 import sharedMessages from './shared-messages';
-import FileSystemAPI from './tw-filesystem-api';
+import FileSystemAPI, {getProjectTitleFromFilename} from './tw-filesystem-api';
 import {isTypeFilterAvailable} from './pm-mature-fs-available';
 import {setFileHandle} from '../reducers/tw';
 
@@ -49,7 +49,6 @@ const SBFileUploaderHOC = function (WrappedComponent) {
             super(props);
             bindAll(this, [
                 'createFileObjects',
-                'getProjectTitleFromFilename',
                 'handleFinishedLoadingUpload',
                 'handleStartSelectingFileUpload',
                 'handleChange',
@@ -190,14 +189,6 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                 this.removeFileObjects();
             }
         }
-        // used in step 6 below
-        getProjectTitleFromFilename (fileInputFilename) {
-            if (!fileInputFilename) return '';
-            // only .2DC project files (any letter case)
-            const matches = fileInputFilename.match(/^(.*)\.2dc$/i);
-            if (!matches) return '';
-            return matches[1].substring(0, 100); // truncate project title to max 100 chars
-        }
         // step 6: attached as a handler on our FileReader object; called when
         // file upload raw data is available in the reader
         onload () {
@@ -210,7 +201,7 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                 this.props.vm.loadProject(this.fileReader.result)
                     .then(() => {
                         if (filename) {
-                            const uploadedProjectTitle = this.getProjectTitleFromFilename(filename);
+                            const uploadedProjectTitle = getProjectTitleFromFilename(filename);
                             this.props.onSetProjectTitle(uploadedProjectTitle);
                         }
                         this.props.vm.renderer.draw();
