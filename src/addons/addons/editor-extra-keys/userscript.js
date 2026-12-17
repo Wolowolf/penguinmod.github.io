@@ -1,6 +1,8 @@
 export default async function ({ addon, msg }) {
   const ScratchBlocks = await addon.tab.traps.getBlockly();
 
+  const KEY_NAMES = addon.tab.traps.vm.runtime.ioDevices.keyboard.constructor.KEY_NAMES;
+  const extraKeys = KEY_NAMES.filter((name) => !["space", "up arrow", "down arrow", "left arrow", "right arrow", "enter"].includes(name));
   let defaultKeys = null;
   function appendKeys(keys) {
     if (!defaultKeys) {
@@ -14,22 +16,8 @@ export default async function ({ addon, msg }) {
       ]
     );
     keys.splice(5, 0, [msg("enter-key"), "enter"]);
-    keys.push(
-      ...[
-        ["backspace", "backspace"],
-        ["delete", "delete"],
-        ["shift", "shift"],
-        ["caps lock", "caps lock"],
-        ["scroll lock", "scroll lock"],
-        ["control", "control"],
-        ["escape", "escape"],
-        ["insert", "insert"],
-        ["home", "home"],
-        ["end", "end"],
-        ["page up", "page up"],
-        ["page down", "page down"],
-      ]
-    );
+    // Desktop fork (section 469): the engine keyboard's own key names (shift sides, alt, tab, f1-f12, ...)
+    keys.push(...extraKeys.map((name) => [name, name]));
     return keys;
   }
 

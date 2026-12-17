@@ -38,6 +38,7 @@ const vmListenerHOC = function (WrappedComponent) {
             bindAll(this, [
                 'handleKeyDown',
                 'handleKeyUp',
+                'handleBlur',
                 'handleProjectChanged',
                 'handleTargetsUpdate',
                 'handleCloudDataUpdate',
@@ -80,6 +81,7 @@ const vmListenerHOC = function (WrappedComponent) {
             if (this.props.attachKeyboardEvents) {
                 document.addEventListener('keydown', this.handleKeyDown);
                 document.addEventListener('keyup', this.handleKeyUp);
+                window.addEventListener('blur', this.handleBlur);
             }
         }
         componentDidUpdate (prevProps) {
@@ -95,6 +97,7 @@ const vmListenerHOC = function (WrappedComponent) {
             if (this.props.attachKeyboardEvents) {
                 document.removeEventListener('keydown', this.handleKeyDown);
                 document.removeEventListener('keyup', this.handleKeyUp);
+                window.removeEventListener('blur', this.handleBlur);
             }
         }
         handleCloudDataUpdate (hasCloudVariables) {
@@ -134,6 +137,7 @@ const vmListenerHOC = function (WrappedComponent) {
             this.props.vm.postIOData('keyboard', {
                 key: key,
                 keyCode: e.keyCode,
+                code: e.code, // Desktop fork (section 469): which shift (left / right)
                 isDown: true
             });
 
@@ -159,6 +163,8 @@ const vmListenerHOC = function (WrappedComponent) {
             this.props.vm.postIOData('keyboard', {
                 key: key,
                 keyCode: e.keyCode,
+                code: e.code,
+                shiftKey: e.shiftKey,
                 isDown: false
             });
 
@@ -166,6 +172,11 @@ const vmListenerHOC = function (WrappedComponent) {
             if (e.target !== document && e.target !== document.body) {
                 e.preventDefault();
             }
+        }
+        // Desktop fork (section 469): the window lost the focus (alt + tab): its key ups go elsewhere, so let go of
+        // every key
+        handleBlur () {
+            this.props.vm.runtime.ioDevices.keyboard.releaseAll();
         }
         render () {
             const {
