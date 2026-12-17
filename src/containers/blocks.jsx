@@ -25,6 +25,7 @@ import attachBetterComments from '../lib/better-comments.js';
 import attachCategoryDrag from '../lib/pm-category-drag.js';
 import * as pmScriptActivity from '../lib/pm-script-activity.js';
 import {attachCollapseUpdates} from '../lib/pm-collapse.js';
+import {attachRunOrder} from '../lib/pm-run-order.js';
 
 import {connect} from 'react-redux';
 import {updateToolbox} from '../reducers/toolbox';
@@ -173,6 +174,7 @@ class Blocks extends React.Component {
         );
         this.workspace = this.ScratchBlocks.inject(this.blocks, workspaceConfig);
         attachCollapseUpdates(this.ScratchBlocks, this.workspace);
+        attachRunOrder(this.ScratchBlocks, this.workspace, this.props.vm);
 
         // Register buttons under new callback keys for creating variables,
         // lists, and procedures from extensions.
