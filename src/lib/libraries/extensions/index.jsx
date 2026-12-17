@@ -28,6 +28,7 @@ import pmTilemapExtensionIcon from './penguinmod/extensions/tilemap.svg';
 import pmRaysExtensionIcon from './penguinmod/extensions/rays.svg';
 import pmInputMapExtensionIcon from './penguinmod/extensions/input-map.svg';
 import pmAnimationExtensionIcon from './penguinmod/extensions/animation.svg';
+import pmSpriteTreeExtensionIcon from './penguinmod/extensions/sprite-tree.svg';
 import pmPathfindingExtensionIcon from './penguinmod/extensions/pathfinding.svg';
 
 // cl waw
@@ -259,6 +260,14 @@ const menuItems = [
         iconURL: pmAnimationExtensionIcon,
         tags: ['penguinmod'],
         description: 'Play costume animations like game engines.',
+        featured: true
+    },
+    {
+        name: 'Sprite Tree',
+        extensionId: 'pmSpriteTree',
+        iconURL: pmSpriteTreeExtensionIcon,
+        tags: ['penguinmod'],
+        description: 'Child sprites follow their parent.',
         featured: true
     },
     {

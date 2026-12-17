@@ -38,7 +38,7 @@ const keysByTag = {
     // clones, sprites that follow or group with others, tile maps, then touching and physics
     cat_sprites: [
         'Lily/ClonesPlus.js',
-        'Sprite-Parenting.js',
+        'pmSpriteTree',
         'jgTailgating',
         'pmTilemap',
         'pmRays',

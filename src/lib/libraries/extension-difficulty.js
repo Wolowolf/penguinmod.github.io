@@ -17,7 +17,7 @@ const difficultyByKey = {
     'pmOperatorsExpansion': 2,
     // Sprites / Clones
     'Lily/ClonesPlus.js': 2,
-    'Sprite-Parenting.js': 2,
+    'pmSpriteTree': 1,
     'jgTailgating': 2,
     'pmTilemap': 2,
     'pmRays': 2,
