@@ -21,6 +21,7 @@ const difficultyByKey = {
     'jgTailgating': 2,
     'pmTilemap': 2,
     'pmRays': 2,
+    'pmInputMap': 1,
     'pmPathfinding': 2,
     // Costumes / Effects
     'MubiLop/spritesheeter.js': 2,
@@ -49,7 +50,6 @@ const difficultyByKey = {
     'Xeltalliv/simple3D.js': 4,
     'ObviousAlexC/3DMath.js': 4,
     // Input / Controls
-    'KeysPlusV2.js': 2,
     'Gamepad-Expanded.js': 2,
     'cursor.js': 1,
     'veggiecan/mobilekeyboard.js': 2,

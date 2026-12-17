@@ -74,7 +74,7 @@ const keysByTag = {
         'Geolocation.js'
     ],
     cat_input: [
-        'KeysPlusV2.js',
+        'pmInputMap',
         'Gamepad-Expanded.js',
         'cursor.js',
         'obviousAlexC/SensingPlus.js',

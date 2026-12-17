@@ -26,6 +26,7 @@ import jwProtoExtensionIcon from './penguinmod/extensions/proto.svg';
 import pmCameraExtensionIcon from './penguinmod/extensions/pmcamera_thumbnail.png';
 import pmTilemapExtensionIcon from './penguinmod/extensions/tilemap.svg';
 import pmRaysExtensionIcon from './penguinmod/extensions/rays.svg';
+import pmInputMapExtensionIcon from './penguinmod/extensions/input-map.svg';
 import pmPathfindingExtensionIcon from './penguinmod/extensions/pathfinding.svg';
 
 // cl waw
@@ -241,6 +242,14 @@ const menuItems = [
         iconURL: pmRaysExtensionIcon,
         tags: ['penguinmod'],
         description: 'Find what a line hits.',
+        featured: true
+    },
+    {
+        name: 'Input Map',
+        extensionId: 'pmInputMap',
+        iconURL: pmInputMapExtensionIcon,
+        tags: ['penguinmod'],
+        description: 'Name actions and bind keys, buttons and touch.',
         featured: true
     },
     {
