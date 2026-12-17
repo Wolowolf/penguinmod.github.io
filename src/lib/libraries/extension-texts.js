@@ -6,8 +6,8 @@ import {extensionKeyOf} from './extension-categories.js';
 // its side bar is used. Keys as in extension-categories.js.
 const textsByKey = {
     // Block Expansions
-    'pmMotionExpansion': ['More Motion', 'Extra movement blocks.', 'Move steps toward or a percentage of the way to a point, home position, touching a point or rectangle, direction and distance to a point, rotation style, sprite and costume width and height.'],
-    'Lily/LooksPlus.js': ['More Looks', 'Control any sprite\'s looks.', 'Layer and effects of other sprites, costume count and details (size, rotation center, format, SVG, data URI).'],
+    'pmMotionExpansion': ['More Motion', 'Extra movement blocks.', 'Move steps toward or a percentage of the way to a point, home position, touching a point or rectangle, rotation style, sprite and costume width and height.'],
+    'Lily/LooksPlus.js': ['More Looks', 'Read other sprites\' looks.', 'Effects and costume count of other sprites.'],
     'pmEventsExpansion': ['More Events', 'New hats and broadcasts.', 'Broadcasts with data, to one sprite, or waiting for an answer; hats for conditions, changed values, key hit or release, every N frames, clicks, dragging, clones, costume switches and fullscreen; sprite clicked check; force-run a hat.'],
     'pmControlsExpansion': ['More Control', 'Else-if and script restarts.', 'If / else if / else, run blocks as a separate script (with data), restart the script from the top.'],
     'Extra-Controls.js': ['Advanced Control', 'Powerful loops, threads and functions.', 'Wait until a value changes, loops with counts, time limits and conditions, loop index and timer, run blocks at once or in new threads, branches by ID, act as other sprites or clones, functions, force hats on or off.'],

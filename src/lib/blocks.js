@@ -426,6 +426,8 @@ export default function (vm) {
                 [ScratchBlocks.Msg.SENSING_OF_YPOSITION, 'y position'],
                 [ScratchBlocks.Msg.SENSING_OF_DIRECTION, 'direction'],
                 ['costume', 'costume'],
+                // desktop (section 460): set another sprite's layer
+                ['layer', 'layer'],
                 [ScratchBlocks.Msg.SENSING_OF_SIZE, 'size'],
                 [ScratchBlocks.Msg.SENSING_OF_VOLUME, 'volume']
             ];
