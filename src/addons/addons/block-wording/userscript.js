@@ -1,7 +1,7 @@
 // "Block wording" app setting (section 428): shows the symbols or the words of the concepts in dictionary.js.
 // Blocks are changed while they are made (labels, menu items, the turn pictures), so blocks in the palette,
 // the code area, search and every extension follow it; the project itself is not changed.
-import {CONCEPTS, ICONS} from './dictionary.js';
+import {CONCEPTS, ICONS, isEnglish, applyRules as apply} from './dictionary.js';
 import paletteRefresher from '../../libraries/common/cs/palette-refresh.js';
 
 export default async function ({addon}) {
@@ -28,14 +28,7 @@ export default async function ({addon}) {
     };
     buildRules();
     // the rules match English texts: in other languages blocks keep their translation (no English word mixed in)
-    const english = () => /^en(-|$)/.test((Blockly.ScratchMsgs && Blockly.ScratchMsgs.currentLocale_) || 'en');
-    const apply = (list, text, ctx) => {
-        for (const rule of list) {
-            const changed = rule(text, ctx);
-            if (typeof changed === 'string') text = changed;
-        }
-        return text;
-    };
+    const english = () => isEnglish(Blockly.ScratchMsgs && Blockly.ScratchMsgs.currentLocale_);
 
     // pictures: a nested <svg> of plain filled paths; on a block it takes the class (so the ink) of the text it
     // replaces, in a menu the menu item's text colour

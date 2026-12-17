@@ -4,24 +4,30 @@
 // "the head"), the others take no room. That merged block keeps the top notch of the head and the bottom tab of
 // the last one, so blocks still join above and under it. Compact Script / Compact In / Compact All compact each
 // block of the stack(s) one by one, which merges them. Summary rules: black background, each block's words in its
-// colour, typed values in white (the ink of the black background), C mouths as " ⟦ … ⟧ " in the C block's colour
-// (zebra stripes followed), reporters in ( ) round, [ ] square, ⟨ ⟩ boolean, a hat followed by ":", blocks one
-// after another wrapped at a width set by dragging the right edge; one block's summary never breaks over two
-// lines (the width snaps to whole summaries).
-// " ⟦" stays on the line of its block's words and of the first block inside; " ⟧" on the line of the block before
-// it. Pictures stay pictures (their hidden word is kept for search only). Double-click, a click on the right edge,
+// colour, typed values in white (the ink of the black background), C mouths as " ⟦…⟧" in the C block's colour
+// (zebra stripes followed), reporters in ( ) round, [ ] square, ⟨ ⟩ boolean, blocks one after another separated by
+// a space, wrapped at a width set by dragging the right edge (unset: about square, at most half the code area); a
+// line breaks between blocks or before a field or menu (the width snaps to the widest part that cannot break).
+// " ⟦" stays on the line of its block's words and of the first block inside; "⟧" on the line of the block before
+// it. Short forms (section 466): labels always in their symbols (Block wording), units right after their value
+// (1s, 90°), "repeat 10" as "10×", "then" before a mouth left out, long typed texts cut with "…", identical blocks
+// one after another shown once with "×n" underlined in their colour.
+// Pictures stay pictures (their hidden word is kept for search only). Double-click, a click on the right edge,
 // Ctrl+click or Alt+C unpack it again. Hovering a block's summary underlines it, lights its brackets
 // and shows it as a tooltip. Saved per block as pmFold {width, label} (VM); the head's are used,
-// the label as a bold first line.
+// the label in bold at the start of the first line.
+
+import {SYMBOL_LABEL_RULES, applyRules, isEnglish} from '../addons/addons/block-wording/dictionary.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const BACKGROUND = '#000000'; // fixed on purpose: the user's choice
 const VALUE = '#ffffff'; // typed values and pictures: the ink of the black background
-const DIM = '#9a9a9a'; // "?", the dot between blocks: 7:1 on black
-const LINE_HEIGHT = 20; // block units
+const DIM = '#9a9a9a'; // "?" and the edge of a colour swatch: 7:1 on black
+const LINE_HEIGHT = 18; // block units
+const MAX_TEXT = 20; // characters of a typed text or menu item shown before "…"
+const UNIT = /^(s|ms|°)(\s|$)/; // a unit label written right after its value
 const PICTURE_SIZE = 16; // a picture's height, like the block text
 const HANDLE_WIDTH = 12; // the right edge strip that resizes (drag) or expands (click), block units
-const DEFAULT_WIDTH = 360;
 const DOUBLE_CLICK_MS = 300;
 const BRACKETS = {round: ['(', ')'], square: ['[', ']'], hexagon: ['⟨', '⟩'], mouth: ['⟦', '⟧']};
 // plain text of the pictures (tooltip, copy as text); a picture without one gives nothing
@@ -44,6 +50,16 @@ const svg = (name, attrs, parent) => {
     if (parent) parent.appendChild(el);
     return el;
 };
+// an underline: a whole number of screen pixels at any scale and zoom
+const hairline = (x1, x2, y, colour, parent) => svg('line', {'x1': x1,
+    'x2': x2,
+    'y1': y,
+    'y2': y,
+    'stroke': colour,
+    'style': 'stroke-width: var(--pm-hairline, 1px)',
+    'vector-effect': 'non-scaling-stroke',
+    'shape-rendering': 'crispEdges',
+    'pointer-events': 'none'}, parent);
 
 // ---- text widths (canvas, the block font read once from a block text) ----
 let measureContext = null;
@@ -131,13 +147,12 @@ export default function patchCollapse (ScratchBlocks) {
         unpackScript: 'Unpack Script',
         unpackAll: 'Unpack All',
         label: 'Label…',
-        labelPrompt: 'Label shown as the first line of the compacted blocks (leave empty to remove it):',
+        labelPrompt: 'Label shown in bold at the start of the compacted blocks (leave empty to remove it):',
         labelTitle: 'Label',
         copyText: 'Copy as Text'
     };
 
     const foldOf = block => block.pmFold_ || {};
-    const isHat = block => !block.previousConnection && !block.outputConnection;
     const isArgument = block => B.scratchBlocksUtils.isShadowArgumentReporter(block);
     const chainOf = first => {
         const list = [];
@@ -188,7 +203,10 @@ export default function patchCollapse (ScratchBlocks) {
     };
 
     // ---- the summary as a tree: a block's pieces before, between and after its C mouths ----
-    // piece: {text | picture | swatch, colour, owner (block the piece belongs to), tight (no space before), bracket}
+    // piece: {text | picture | swatch, colour, owner (block the piece belongs to), tight (no space before), bracket,
+    // label (a block's own words or picture), field (a field or menu: a line may break before it), full (the whole
+    // text of a cut one), underline}
+    const english = () => isEnglish(B.ScratchMsgs && B.ScratchMsgs.currentLocale_);
     const shownInput = (block, input) => (block.isCollapsed() ?
         !(block.pmHiddenBefore_ && block.pmHiddenBefore_.has(input)) : input.isVisible());
     const shownField = (block, field) => (block.isCollapsed() ?
@@ -201,43 +219,60 @@ export default function patchCollapse (ScratchBlocks) {
         if ((B.FieldExpandable && field instanceof B.FieldExpandable) ||
             (B.FieldVerticalSeparator && field instanceof B.FieldVerticalSeparator)) return;
         const words = onBlack(owner.getColour());
+        const last = out[out.length - 1];
+        const afterValue = !!last && !last.label;
         if (field instanceof B.FieldImage) {
             if (afterMouth) return; // the loop arrow under a C mouth
             const size = field.size_ || {width: PICTURE_SIZE, height: PICTURE_SIZE};
             out.push({picture: {src: field.src_, ratio: size.width / (size.height || 1)},
                 plain: PICTURE_TEXT[pictureName(field.src_)] || field.getText() || '',
-                owner});
+                owner,
+                label: true});
             return;
         }
         // a label drawn as a picture (Block wording): the picture, never its hidden word
         const element = field.textElement_;
         if (field.iconName_ && element && element.tagName.toLowerCase() === 'svg') {
-            out.push({picture: {node: element}, plain: PICTURE_TEXT[field.iconName_] || '', owner});
+            out.push({picture: {node: element, name: field.iconName_},
+                plain: PICTURE_TEXT[field.iconName_] || '',
+                owner,
+                label: true});
             return;
         }
         if ((B.FieldColourSlider && field instanceof B.FieldColourSlider) ||
             (B.FieldColour && field instanceof B.FieldColour)) {
-            out.push({swatch: field.getValue(), plain: field.getValue(), owner});
+            out.push({swatch: field.getValue(), plain: field.getValue(), owner, field: true});
             return;
         }
         if (field instanceof B.FieldLabel && !field.EDITABLE) {
-            const text = field.getText();
-            if (text) out.push({text, colour: words, owner});
+            let text = field.getText();
+            // the symbols of the Block wording setting, whatever it is set to; a unit sticks to its value
+            if (text && english()) {
+                const block = field.sourceBlock_;
+                text = applyRules(SYMBOL_LABEL_RULES, text, {type: block && block.type, afterValue});
+            }
+            if (text) out.push({text, colour: words, owner, label: true, tight: afterValue && UNIT.test(text)});
             return;
         }
         if (B.FieldCheckboxOriginal && field instanceof B.FieldCheckboxOriginal) { // the block's own tick or cross
             const on = String(field.getValue()).toUpperCase() === 'TRUE';
             const node = svg('svg', {viewBox: '-8 -8 16 16'});
             svg('path', {d: on ? B.FieldCheckboxOriginal.SYMBOL_TRUE : B.FieldCheckboxOriginal.SYMBOL_FALSE}, node);
-            out.push({picture: {node}, plain: on ? '✓' : '✗', owner});
+            out.push({picture: {node, name: on ? 'tick' : 'cross'}, plain: on ? '✓' : '✗', owner, field: true});
             return;
         }
         if (field instanceof B.FieldDropdown && !field.getValue()) {
-            out.push({text: '?', colour: DIM, owner});
+            out.push({text: '?', colour: DIM, owner, field: true});
             return;
         }
         const text = field.getText();
-        out.push({text: text === '' ? '""' : text, colour: VALUE, owner});
+        const chars = Array.from(text);
+        const cut = chars.length > MAX_TEXT;
+        out.push({text: text === '' ? '""' : (cut ? `${chars.slice(0, MAX_TEXT - 1).join('')}…` : text),
+            ...(cut ? {full: text} : {}),
+            colour: VALUE,
+            owner,
+            field: true});
     };
     const shapeBrackets = block => {
         if (isArgument(block)) return BRACKETS.round;
@@ -246,20 +281,42 @@ export default function patchCollapse (ScratchBlocks) {
         if (shape === B.OUTPUT_SHAPE_SQUARE) return BRACKETS.square;
         return BRACKETS.round;
     };
+    // "⟦" then the first piece inside with no space, "⟧" right after the last one
     const flatten = (node, out) => {
         node.parts.forEach((part, i) => {
             out.push(...part);
             if (i < node.mouths.length) {
                 const colour = onBlack(node.block.getColour());
-                out.push({text: BRACKETS.mouth[0], colour, owner: node.block, bracket: true});
-                node.mouths[i].forEach((inner, j) => {
-                    if (j && !isHat(node.mouths[i][j - 1].block)) out.push({sep: true, owner: null});
-                    flatten(inner, out);
-                });
-                out.push({text: BRACKETS.mouth[1], colour, owner: node.block, bracket: true});
+                out.push({text: BRACKETS.mouth[0], colour, owner: node.block, bracket: true, tight: node.joinMouth});
+                const start = out.length;
+                node.mouths[i].forEach(inner => flatten(inner, out));
+                if (out.length > start) out[start] = {...out[start], tight: true};
+                out.push({text: BRACKETS.mouth[1], colour, owner: node.block, bracket: true, tight: true});
             }
         });
         return out;
+    };
+    // short forms of a block's own words (English only, like the Block wording rules)
+    const shorten = node => {
+        if (!english()) return;
+        const {block, parts, mouths} = node;
+        // "repeat 10 ⟦" → "10×⟦": clear only because of the mouth after it
+        if (block.type === 'control_repeat') {
+            const first = parts[0];
+            const at = first.findIndex(p => p.label && p.text === 'repeat');
+            if (at >= 0) {
+                first.splice(at, 1);
+                if (first.length) first[0] = {...first[0], tight: false};
+                first.push({text: '×', colour: onBlack(block.getColour()), owner: block, label: true, tight: true});
+                node.joinMouth = true;
+            }
+        }
+        // "then" right before a mouth: the mouth says it
+        for (let i = 0; i < mouths.length; i++) {
+            const part = parts[i];
+            const last = part[part.length - 1];
+            if (last && last.label && last.text === 'then' && last.owner === block) part.pop();
+        }
     };
     const tree = (block, owner) => {
         const node = {block, parts: [[]], mouths: []};
@@ -281,71 +338,85 @@ export default function patchCollapse (ScratchBlocks) {
             } else if (input.connection) {
                 const target = input.connection.targetBlock();
                 if (!target) {
-                    part.push({text: '?', colour: DIM, owner});
+                    part.push({text: '?', colour: DIM, owner, field: true});
                 } else if (target.isShadow() && !isArgument(target)) {
                     part.push(...flatten(tree(target, owner), []));
                 } else {
                     const [open, close] = shapeBrackets(target);
                     const colour = onBlack(target.getColour());
                     const inner = flatten(tree(target, target), []);
-                    if (inner.length) inner[0].tight = true;
+                    if (inner.length) inner[0] = {...inner[0], tight: true};
                     part.push({text: open, colour, owner: target, bracket: true},
                         ...inner, {text: close, colour, owner: target, bracket: true, tight: true});
                 }
             }
         }
+        if (block === owner) shorten(node);
         return node;
     };
+    // what makes two blocks look the same in a summary
+    const pieceKey = p => {
+        if (p.picture) return `${p.picture.src || p.picture.name || ''}|${p.plain || ''}`;
+        if (p.swatch) return `#${p.swatch}`;
+        return p.full || p.text;
+    };
+    const keyOf = node => `${node.block.type}\n${flatten(node, []).map(pieceKey)
+        .join('\u0001')}`;
 
     // ---- units: what can start a line. A block's own summary is one unit; "⟧" sticks to the unit before it and the
     // first unit inside a mouth to the "⟦" before it ----
-    const unitsOf = (node, out, sep) => {
+    const unitsOf = (node, out) => {
         const colour = onBlack(node.block.getColour());
-        const open = {text: BRACKETS.mouth[0], colour, owner: node.block, bracket: true};
-        const close = {text: BRACKETS.mouth[1], colour, owner: node.block, bracket: true};
-        out.push({pieces: [...node.parts[0], ...(node.mouths.length ? [open] : [])], sep});
+        const open = {text: BRACKETS.mouth[0], colour, owner: node.block, bracket: true, tight: node.joinMouth};
+        const close = {text: BRACKETS.mouth[1], colour, owner: node.block, bracket: true, tight: true};
+        out.push({pieces: [...node.parts[0], ...(node.mouths.length ? [open] : [])]});
         node.mouths.forEach((mouth, i) => {
             const first = out.length;
             chainUnits(mouth, out);
-            // " ⟦" never ends a line: the first block inside stays on its line
-            if (out.length > first) out[first].glue = true;
+            // "⟦" never ends a line: the first block inside stays on its line, with no space
+            if (out.length > first) {
+                out[first].glue = true;
+                out[first].pieces[0] = {...out[first].pieces[0], tight: true};
+            }
             const after = node.parts[i + 1];
             const more = i + 1 < node.mouths.length;
             out.push({pieces: [close], glue: true});
-            if (after.length) out.push({pieces: [...after, ...(more ? [{...open}] : [])]});
-            else if (more) out.push({pieces: [{...open}], glue: true});
+            if (after.length) out.push({pieces: [...after, ...(more ? [{...open, tight: false}] : [])]});
+            else if (more) out.push({pieces: [{...open, tight: true}], glue: true});
         });
     };
+    // identical blocks one after another: shown once, then "×n" underlined in their colour
     const chainUnits = (nodes, out) => {
-        nodes.forEach((node, i) => {
-            const start = out.length;
-            unitsOf(node, out, i > 0 && !isHat(nodes[i - 1].block));
-            if (isHat(node.block) && i + 1 < nodes.length) {
-                out[start].pieces.push({text: ':',
-                    colour: onBlack(node.block.getColour()),
-                    owner: node.block,
-                    tight: true});
+        const keys = nodes.map(keyOf);
+        for (let i = 0; i < nodes.length;) {
+            let j = i + 1;
+            while (j < nodes.length && keys[j] === keys[i]) j++;
+            unitsOf(nodes[i], out);
+            if (j - i > 1) {
+                out[out.length - 1].pieces.push({text: `×${j - i}`,
+                    colour: onBlack(nodes[i].block.getColour()),
+                    owner: nodes[i].block,
+                    underline: true});
             }
-        });
+            i = j;
+        }
         return out;
     };
     const summaryUnits = block => chainUnits(runOf(block).map(b => tree(b, b)), []);
 
-    // ---- plain text (tooltips, Copy as Text) ----
+    // ---- plain text (tooltips, Copy as Text): what is shown, cut texts whole ----
     const plain = pieces => {
         let text = '';
         for (const p of pieces) {
-            const t = p.sep ? '·' : (p.text !== undefined ? p.text : (p.plain || ''));
+            const t = p.full || (p.text === undefined ? (p.plain || '') : p.text);
             if (!t) continue;
             text += (text && !p.tight ? ' ' : '') + t;
         }
         return text;
     };
     const textLines = (nodes, indent, lines) => {
-        nodes.forEach((node, i) => {
-            const hat = isHat(node.block) && i + 1 < nodes.length;
-            lines.push(indent + plain(node.parts[0]) + (node.mouths.length ? ` ${BRACKETS.mouth[0]}` : '') +
-                (hat ? ':' : ''));
+        nodes.forEach(node => {
+            lines.push(indent + plain(node.parts[0]) + (node.mouths.length ? ` ${BRACKETS.mouth[0]}` : ''));
             node.mouths.forEach((mouth, j) => {
                 textLines(mouth, `${indent}    `, lines);
                 const after = plain(node.parts[j + 1]);
@@ -444,67 +515,89 @@ export default function patchCollapse (ScratchBlocks) {
         const font = fontOf(probe);
         group.removeChild(probe);
         const space = measure(' ', font);
-        const dot = measure('·', font);
         const units = summaryUnits(block);
-        // piece and unit widths
+        // groups: a unit with the units glued after it ("⟦" and the first block inside, "⟧"); each piece knows the
+        // space before it (left out at the start of a line); a group breaks only before a field or menu
+        const groups = [];
         for (const unit of units) {
-            unit.pieces = unit.pieces.map(p => ({...p})); // a bracket piece can be shared: each place gets its own
-            unit.width = 0;
-            unit.pieces.forEach((p, i) => {
+            const items = unit.pieces.map(piece => {
+                const p = {...piece}; // a bracket piece can be shared: each place gets its own
                 if (p.picture) p.width = PICTURE_SIZE * (p.picture.ratio || 1);
                 else if (p.swatch) p.width = PICTURE_SIZE * 0.75;
                 else p.width = measure(p.text, font);
-                p.gap = i && !p.tight ? space : 0;
-                unit.width += p.gap + p.width;
+                p.gap = p.tight ? 0 : space;
+                return p;
             });
-        }
-        // groups: a unit with the "⟧" units glued after it, never split
-        const groups = [];
-        for (const unit of units) {
+            if (!items.length) continue;
             const last = groups[groups.length - 1];
-            if (unit.glue && last) {
-                last.units.push(unit);
-                last.width += space + unit.width;
-            } else {
-                groups.push({units: [unit], width: unit.width, sep: unit.sep});
-            }
+            if (unit.glue && last) last.items.push(...items);
+            else groups.push({items});
         }
-        const widest = groups.reduce((m, g) => Math.max(m, g.width), 0);
-        const limit = Math.max(foldOf(block).width || DEFAULT_WIDTH, widest);
-        this.pmMinWidth_ = widest;
-        // lines
-        const lines = [[]];
-        let x = 0;
-        let width = 0;
+        let widest = 0;
+        let total = 0;
         for (const g of groups) {
-            const gap = x ? (g.sep ? space + dot + space : space) : 0;
-            if (x && x + gap + g.width > limit) {
-                lines.push([]);
-                x = 0;
-            }
-            const line = lines[lines.length - 1];
-            if (x && g.sep) line.push({sep: true, x: x + space, width: dot});
-            x += x ? (g.sep ? space + dot + space : space) : 0;
-            g.units.forEach((unit, i) => {
-                if (i) x += space;
-                for (const p of unit.pieces) {
-                    x += p.gap;
-                    p.x = x;
-                    line.push(p);
-                    x += p.width;
+            g.segments = [];
+            for (const p of g.items) {
+                const seg = g.segments[g.segments.length - 1];
+                if (!seg || (p.field && seg.items.length && !p.tight)) {
+                    g.segments.push({items: [p], width: p.width});
+                } else {
+                    seg.items.push(p);
+                    seg.width += p.gap + p.width;
                 }
-            });
-            width = Math.max(width, x);
+            }
+            for (const seg of g.segments) {
+                widest = Math.max(widest, seg.width);
+                total += seg.items[0].gap + seg.width;
+            }
         }
-        // the label: its own first line, bold, always underlined in white
+        // the label: bold, always underlined in white, at the start of the first line
         const label = foldOf(block).label;
         const labelFont = `bold ${font.replace(/^\S+ /, '')}`;
         const labelWidth = label ? measure(label, labelFont) : 0;
-        if (label) {
-            lines.unshift(null);
-            width = Math.max(width, labelWidth);
-            this.pmMinWidth_ = Math.max(widest, labelWidth);
+        const minWidth = Math.max(widest, labelWidth);
+        this.pmMinWidth_ = minWidth;
+        const lay = limit => {
+            const lines = [[]];
+            let x = labelWidth;
+            let width = labelWidth;
+            for (const g of groups) {
+                for (const seg of g.segments) {
+                    if (x && x + seg.items[0].gap + seg.width > limit) {
+                        lines.push([]);
+                        x = 0;
+                    }
+                    const line = lines[lines.length - 1];
+                    for (const p of seg.items) {
+                        if (x) x += p.gap;
+                        p.x = x;
+                        line.push(p);
+                        x += p.width;
+                    }
+                    width = Math.max(width, x);
+                }
+            }
+            return {lines, width};
+        };
+        // the width: the one set by dragging, else about square, at most half the code area
+        let laid;
+        const set = foldOf(block).width;
+        if (set) {
+            laid = lay(Math.max(set, minWidth));
+        } else {
+            const ws = block.workspace;
+            const metrics = ws && !ws.isFlyout && ws.getMetrics ? ws.getMetrics() : null;
+            const half = metrics && metrics.viewWidth > 0 ? metrics.viewWidth / (ws.scale || 1) / 2 : Infinity;
+            const most = Math.max(minWidth, half);
+            let limit = Math.min(most, Math.max(minWidth, Math.sqrt((total + labelWidth) * LINE_HEIGHT)));
+            for (let i = 0; i < 8; i++) {
+                laid = lay(limit);
+                const height = laid.lines.length * LINE_HEIGHT;
+                if (height <= laid.width + LINE_HEIGHT || limit >= most) break;
+                limit = Math.min(most, limit + Math.max(LINE_HEIGHT, (height - laid.width) / 2));
+            }
         }
+        const {lines, width} = laid;
         // drawing: one text per line, pictures beside it, over an invisible area that catches the pointer everywhere
         svg('rect', {'x': 0,
             'y': 0,
@@ -512,36 +605,21 @@ export default function patchCollapse (ScratchBlocks) {
             'height': lines.length * LINE_HEIGHT,
             'fill-opacity': 0,
             'pointer-events': 'all'}, group);
+        if (label) {
+            const t = svg('text', {'class': 'blocklyText',
+                'x': 0,
+                'y': LINE_HEIGHT / 2,
+                'dominant-baseline': 'central',
+                'style': `fill:${VALUE};font-weight:bold`}, group);
+            t.textContent = label;
+            hairline(0, labelWidth, LINE_HEIGHT - 2, VALUE, group);
+        }
         const pieces = [];
         lines.forEach((line, row) => {
             const mid = (row * LINE_HEIGHT) + (LINE_HEIGHT / 2);
-            if (!line) {
-                const t = svg('text', {'class': 'blocklyText',
-                    'x': 0,
-                    'y': mid,
-                    'dominant-baseline': 'central',
-                    'style': `fill:${VALUE};font-weight:bold`}, group);
-                t.textContent = label;
-                const y = LINE_HEIGHT - 2;
-                svg('line', {'x1': 0,
-                    'x2': labelWidth,
-                    'y1': y,
-                    'y2': y,
-                    'stroke': VALUE,
-                    'style': 'stroke-width: var(--pm-hairline, 1px)',
-                    'vector-effect': 'non-scaling-stroke',
-                    'shape-rendering': 'crispEdges',
-                    'pointer-events': 'none'}, group);
-                return;
-            }
             const text = svg('text', {'class': 'blocklyText', 'y': mid, 'dominant-baseline': 'central'}, group);
             for (const p of line) {
                 p.row = row;
-                if (p.sep) {
-                    const t = svg('tspan', {x: p.x, style: `fill:${DIM}`}, text);
-                    t.textContent = '·';
-                    continue;
-                }
                 pieces.push(p);
                 if (p.picture) {
                     const h = PICTURE_SIZE;
@@ -574,12 +652,13 @@ export default function patchCollapse (ScratchBlocks) {
                     p.el = svg('tspan', {x: p.x, style: `fill:${p.colour}`}, text);
                     p.el.textContent = p.text;
                 }
+                if (p.underline) hairline(p.x, p.x + p.width, (row * LINE_HEIGHT) + LINE_HEIGHT - 2, p.colour, group);
             }
         });
         this.pmPieces_ = pieces;
         this.pmTitle_ = svg('title', {}, group);
         this.pmMarks_ = svg('g', {}, group);
-        this.text_ = plain(units.flatMap(u => (u.sep ? [{sep: true}, ...u.pieces] : u.pieces)));
+        this.text_ = plain(units.flatMap(u => u.pieces));
         this.size_.width = Math.max(1, width);
         this.size_.height = lines.length * LINE_HEIGHT;
     };
@@ -637,16 +716,7 @@ export default function patchCollapse (ScratchBlocks) {
             rows.set(p.row, r);
         }
         for (const [row, r] of rows) {
-            const y = (row * LINE_HEIGHT) + LINE_HEIGHT - 2;
-            svg('line', {'x1': r.from,
-                'x2': r.to,
-                'y1': y,
-                'y2': y,
-                'stroke': colour,
-                'style': 'stroke-width: var(--pm-hairline, 1px)',
-                'vector-effect': 'non-scaling-stroke',
-                'shape-rendering': 'crispEdges',
-                'pointer-events': 'none'}, marks);
+            hairline(r.from, r.to, (row * LINE_HEIGHT) + LINE_HEIGHT - 2, colour, marks);
         }
     };
     B.Block.prototype.pmCollapsedField_ = function () {
@@ -980,24 +1050,12 @@ export default function patchCollapse (ScratchBlocks) {
             B.Events.setGroup(false);
         }
     };
-    // compact blocks one by one (one undo step); a block that starts a merged block gets the width of the blocks
-    // it will show, measured before anything changes
+    // compact blocks one by one (one undo step)
     const compactBlocks = blocks => group(() => {
         const todo = blocks.filter(b => !b.isCollapsed() && b.pmCanCollapse_());
         if (!todo.length) return;
         const set = new Set(todo);
-        const will = b => b.isCollapsed() || set.has(b);
-        const starts = todo.map(b => {
-            const parent = b.getParent();
-            if (foldOf(b).width || (parent && parent.getNextBlock() === b && will(parent))) return 0;
-            let w = b.width;
-            for (let n = b.getNextBlock(); n && will(n); n = n.getNextBlock()) w = Math.max(w, n.width);
-            return Math.max(120, w - (2 * B.BlockSvg.SEP_SPACE_X));
-        });
-        batch(() => todo.forEach((b, i) => {
-            if (starts[i]) setFold(b, {...foldOf(b), width: starts[i]});
-            b.setCollapsed(true);
-        }));
+        batch(() => todo.forEach(b => b.setCollapsed(true)));
         // the selection stays visible: a block merged into the one above passes it to that one
         const selected = B.selected;
         if (selected && set.has(selected) && absorbed(selected)) headOf(selected).select();

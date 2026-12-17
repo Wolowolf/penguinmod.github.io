@@ -139,3 +139,14 @@ export const CONCEPTS = [
     {id: 'random', word: 'pick random / random', symbol: 'dice', icon: {name: 'dice', label: /\b(pick )?random\b/, option: /^random\b/, value: /^_random_$/}},
     {id: 'wait', word: 'wait', symbol: 'hourglass', icon: {name: 'hourglass', label: /\bwait\b/}}
 ];
+
+// shared by the setting and by compacted blocks (section 446), which always show the symbols of labels
+export const isEnglish = locale => /^en(-|$)/.test(locale || 'en');
+export const applyRules = (list, text, ctx) => {
+    for (const rule of list) {
+        const changed = rule(text, ctx);
+        if (typeof changed === 'string') text = changed;
+    }
+    return text;
+};
+export const SYMBOL_LABEL_RULES = CONCEPTS.filter(c => c.symbols && c.symbols.label).map(c => c.symbols.label);
