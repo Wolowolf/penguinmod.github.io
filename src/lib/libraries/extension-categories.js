@@ -35,12 +35,11 @@ const keysByTag = {
         'jwProto',
         'Sharktilities.js'
     ],
-    // clones, sprites that follow or group with others, grids, then touching and physics
+    // clones, sprites that follow or group with others, tile maps, then touching and physics
     cat_sprites: [
         'Lily/ClonesPlus.js',
         'Sprite-Parenting.js',
         'jgTailgating',
-        'SharkPool/Tile-Grids.js',
         'pmTilemap',
         'pmRays',
         'pmPathfinding',
@@ -87,7 +86,6 @@ const keysByTag = {
     // sound, music and speech, then video and the camera
     cat_sound: [
         'Lily/SoundExpanded.js',
-        'music',
         'SharkPool/Sound-Waves.js',
         'Gen1x/beat_sync.js',
         'MIDI-Tools.js',
@@ -106,15 +104,14 @@ const keysByTag = {
         'MubiLop/toastnotifs.js',
         'clipboard.js'
     ],
-    // saving progress, save states (scenes), files, imported assets and image data, printing
+    // saving progress, save states (scenes), files, imported assets and image data
     cat_storage: [
         'local-storage.js',
         'Scenes.js',
         'Files-Expanded.js',
         'CST1229/zip.js',
         'TheShovel/ShovelUtils.js',
-        'jgPrism',
-        'sharkpoolPrinting'
+        'jgPrism'
     ],
     // numbers, then time, then 3D (vectors and 3D rendering)
     cat_math: [
@@ -136,7 +133,6 @@ const keysByTag = {
         'MikeDev101/webrtc.js',
         'Ikelene/googleAuthExtension.js',
         'steamworks.js',
-        'itchio.js',
         'encoding.js',
         'gaimerI17/crypto.js',
         'QR-Codes.js'

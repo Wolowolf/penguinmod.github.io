@@ -3,9 +3,6 @@ import React from 'react';
 import {FormattedMessage} from 'react-intl';
 import {APP_NAME} from '../../brand';
 
-import musicIconURL from './music/music.png';
-import musicInsetIconURL from './music/music-small.svg';
-
 import penIconURL from './pen/pen.png';
 import penInsetIconURL from './pen/pen-small.svg';
 
@@ -51,7 +48,6 @@ import clippingblending from './penguinmod/extensions/clippingblending.svg';
 
 
 // sharkpool
-import sharkpoolPrintingIcon from './penguinmod/extensions/printing.svg';
 import sharkpoolMBPIcon from './penguinmod/extensions/myBlocksPlus.svg';
 import sharkpoolPEIcon from './penguinmod/extensions/particleEngine.svg';
 import spTurboSkinsIcon from './penguinmod/extensions/turboSkins.svg';
@@ -76,28 +72,6 @@ import pmOperatorsExpansionExtensionIcon from './penguinmod/extensions/operators
 // default icon if one is not made yet...
 
 const menuItems = [
-    {
-        name: (
-            <FormattedMessage
-                defaultMessage="Music"
-                description="Name for the 'Music' extension"
-                id="gui.extension.music.name"
-            />
-        ),
-        extensionId: 'music',
-        iconURL: musicIconURL,
-        insetIconURL: musicInsetIconURL,
-        customInsetColor: '#CF63CF',
-        tags: ['scratch'],
-        description: (
-            <FormattedMessage
-                defaultMessage="Play instruments and drums."
-                description="Description for the 'Music' extension"
-                id="gui.extension.music.description"
-            />
-        ),
-        featured: true
-    },
     {
         name: (
             <FormattedMessage
@@ -278,15 +252,6 @@ const menuItems = [
         featured: true
     },
     {
-        name: 'Tile Grids',
-        extensionId: 'https://extensions.penguinmod.com/extensions/SharkPool/Tile-Grids.js',
-        iconURL: 'https://extensions.penguinmod.com/images/SharkPool/Tile-Grids.svg',
-        tags: ['penguinmod'],
-        description: 'Place sprites on grids.',
-        extDeveloper: 'SharkPool-SP',
-        featured: true
-    },
-    {
         name: 'Clones+',
         extensionId: 'https://extensions.turbowarp.org/Lily/ClonesPlus.js',
         tags: ['turbowarp'],
@@ -364,14 +329,6 @@ const menuItems = [
                 id="jwProto.jwProtoExtension.description"
             />
         ),
-        featured: true
-    },
-    {
-        name: 'Printing',
-        tags: ['penguinmod'],
-        extensionId: 'sharkpoolPrinting',
-        iconURL: sharkpoolPrintingIcon,
-        description: 'Allows you to show a dialog for printing text, images, and custom HTML to a printer.',
         featured: true
     },
     {

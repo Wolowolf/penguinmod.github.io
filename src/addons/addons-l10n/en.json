@@ -143,8 +143,6 @@
     "block-switching/motion_turnright": "turn right",
     "block-switching/motion_xposition": "x position",
     "block-switching/motion_yposition": "y position",
-    "block-switching/music_changeTempo": "change tempo",
-    "block-switching/music_setTempo": "set tempo",
     "block-switching/operator_add": "+",
     "block-switching/operator_and": "and",
     "block-switching/operator_divide": "/",

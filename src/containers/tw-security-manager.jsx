@@ -89,9 +89,6 @@ const isAlwaysTrustedForFetching = parsed => (
     // Sourcehut Pages
     parsed.origin.endsWith('.srht.site') ||
 
-    // Itch
-    parsed.origin.endsWith('.itch.io') ||
-
     // GameJolt
     parsed.origin === 'https://api.gamejolt.com' ||
 
@@ -163,7 +160,6 @@ const notAllowedToAskUnsandbox = new Set();
 const SECURITY_MANAGER_METHODS = [
     'canFetch',
     'canOpenWindow',
-    'canRedirect',
     'canRecordAudio',
     'canRecordVideo',
     'canReadClipboard',
@@ -337,21 +333,6 @@ class TWSecurityManagerComponent extends React.Component {
         }
         const { showModal } = await this.acquireModalLock();
         return showModal(SecurityModals.OpenWindow, {
-            url
-        });
-    }
-
-    /**
-     * @param {string} url The website to redirect to
-     * @returns {Promise<boolean>} True if the website can be redirected to
-     */
-    async canRedirect(url) {
-        const parsed = parseURL(url, VISITABLE_PROTOCOLS);
-        if (!parsed) {
-            return false;
-        }
-        const { showModal } = await this.acquireModalLock();
-        return showModal(SecurityModals.Redirect, {
             url
         });
     }

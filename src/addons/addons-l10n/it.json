@@ -134,8 +134,6 @@
     "block-switching/motion_turnright": "ruota a destra",
     "block-switching/motion_xposition": "posizione x",
     "block-switching/motion_yposition": "posizione y",
-    "block-switching/music_changeTempo": "cambia tempo di",
-    "block-switching/music_setTempo": "imposta tempo a bpm",
     "block-switching/operator_and": "e",
     "block-switching/operator_mod": "resto della divisione",
     "block-switching/operator_or": "o",

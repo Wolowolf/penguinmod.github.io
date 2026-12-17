@@ -128,8 +128,6 @@
     "block-switching/motion_turnright": "girar a la derecha",
     "block-switching/motion_xposition": "posición en x",
     "block-switching/motion_yposition": "posición en y",
-    "block-switching/music_changeTempo": "cambiar tempo",
-    "block-switching/music_setTempo": "fijar tempo",
     "block-switching/operator_and": "y",
     "block-switching/operator_mod": "módulo",
     "block-switching/operator_or": "o",

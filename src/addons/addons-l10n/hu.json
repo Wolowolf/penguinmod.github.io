@@ -134,8 +134,6 @@
     "block-switching/motion_turnright": "fordulj jobbra",
     "block-switching/motion_xposition": "x pozíció",
     "block-switching/motion_yposition": "y pozíció",
-    "block-switching/music_changeTempo": "tempó változzon",
-    "block-switching/music_setTempo": "tempó legyen",
     "block-switching/operator_and": "és",
     "block-switching/operator_mod": "maradéka",
     "block-switching/operator_or": "vagy",

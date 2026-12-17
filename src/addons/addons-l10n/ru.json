@@ -131,8 +131,6 @@
     "block-switching/motion_turnright": "повернуть направо",
     "block-switching/motion_xposition": "позиция x",
     "block-switching/motion_yposition": "позиция y",
-    "block-switching/music_changeTempo": "изменить темп",
-    "block-switching/music_setTempo": "задать темп",
     "block-switching/operator_and": "и",
     "block-switching/operator_mod": "мод",
     "block-switching/operator_or": "или",

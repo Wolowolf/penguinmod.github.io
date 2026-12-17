@@ -19,7 +19,6 @@ const textsByKey = {
     'Lily/ClonesPlus.js': ['More Clones', 'Tell clones apart by variable.', 'Create clones with a variable set, then find, count, stop or delete clones by variable, read and set variables of clones or the main sprite, touching clones or the main sprite.'],
     'Sprite-Parenting.js': ['Sprite Families', 'Sprites that follow a parent.', 'Group sprites under a parent; children follow its position, direction, size, effects or visibility; add, remove and list members.'],
     'jgTailgating': ['Follow Behind', 'Sprites trailing another sprite.', 'Record a sprite\'s past positions so other sprites or clones follow it at a distance, like RPG party members.'],
-    'SharkPool/Tile-Grids.js': ['Tile Grids', 'Place sprites on grids.', 'Grids with a tile size and offset; place or snap sprites onto tiles.'],
     'pmTilemap': ['Tilemaps', 'Big tile worlds drawn by the graphics card.', 'Maps of tiles cut from a costume, any size, drawn in chunks; set, fill, turn or load tiles from text, lists or Tiled maps; animated tiles; position, size, camera, parallax, layer and effects; tiles at a point; touching a map or a tile; saved with the project.'],
     'pmPathfinding': ['Pathfinding', 'Find the shortest way around walls.', 'A grid of cells, blocked or with a cost to cross, made by size or from a tile map; find the shortest path between two cells in 4 or 8 directions without cutting corners; read its length, cost and the x and y of each point.'],
     'pmRays': ['Rays', 'Find what a line hits.', 'Cast a ray from a point in a direction and get the first sprite hitbox or tile it hits: distance, hit point, surface direction, sprite, tile map, tile, column and row. At anything, any sprite, one sprite and its clones, or tile maps only.'],
@@ -57,9 +56,8 @@ const textsByKey = {
     'veggiecan/mobilekeyboard.js': ['Mobile Keyboard', 'On-screen keyboard on phones.', 'Show it (text, number, email, web, search) without a popup; read and edit the typed text and selection. Android only.'],
     'gaimerI17/DeviceMotion.js': ['Device Motion', 'Phone and tablet movement.', 'Acceleration, rotation rate, direction, tilt, shaking, calibration.'],
     'electricfuzzball_pm/MIDI.js': ['MIDI Keyboard', 'Play with a MIDI keyboard.', 'Notes pressed and released with velocity and channel, drum pads, pitch bend, mod wheel, note sequences, devices.'],
-    // Sound / Music / Speech
+    // Sound / Speech
     'Lily/SoundExpanded.js': ['More Sound', 'Looping, sound control and effects per sound.', 'Loop sounds or parts of them, play between times, pause and resume one sound, overlap, reverse, when a sound starts or stops; current time, channels, sample rate, BPM, frequencies, loudness and pitch at a time, crop and join; per-sound volume, pitch, pan, 3D pan, reverb, delay, distortion, fuzz, filters, tremolo, flanger, compressor, equalizer, bitcrush; effects of other sprites, project volume.'],
-    'music': ['Music', 'Instruments and drums.', 'Play drums and notes, rests and tempo.'],
     'SharkPool/Sound-Waves.js': ['Synth Notes', 'Generate tones.', 'Play sine, square, sawtooth or triangle notes for a time or until stopped, with volume and pitch per note; keyboard keys as notes.'],
     'Gen1x/beat_sync.js': ['Beat Sync', 'Sync to a musical beat.', 'BPM and measures, beat and measure numbers, wait for beats, hats on beats, steps and measures.'],
     'MIDI-Tools.js': ['MIDI Files', 'Play and read MIDI songs.', 'Load from a URL, file, list or base64; play with speed, transpose and track muting; note hats, notes at a time, BPM, note names and frequencies.'],
@@ -106,12 +104,10 @@ const textsByKey = {
     'true-fantom/network.js': ['Network', 'Web requests and connection info.', 'Get, post, put, patch and delete with headers and forms; response text, JSON, status and headers; online and connection speed; open links.'],
     // Web Services / Accounts
     'steamworks.js': ['Steam', 'Steam features for games.', 'User name, level, country and ID, achievements, DLC check, Steam overlay.'],
-    'itchio.js': ['itch.io', 'itch.io pages and game data.', 'Open pages; a game\'s details, price, sale, rewards and sub-products.'],
     'Ikelene/googleAuthExtension.js': ['Google Sign-in', 'Log in with Google.', 'Through your own Google client: name, ID, picture; email if asked. Shows your privacy policy first.'],
     'Geolocation.js': ['Geolocation', 'Where the user is.', 'Device position, altitude and speed (with permission), watch for changes, country names, real-world distances.'],
     // Browser / Device
     'clipboard.js': ['Clipboard', 'Copy and paste events.', 'The last pasted text, empty the clipboard, copy and paste hats.'],
-    'sharkpoolPrinting': ['Printing', 'Print to paper.', 'Text, images or the stage with fonts, colors, positions and backgrounds.'],
     'navigator.js': ['Device Info', 'Device, screen and battery.', 'Device memory, connection type, dark mode, reduced motion and contrast preferences; keep the screen awake; battery level, charging and time left, hats when they change.'],
     // Encoding / Security
     'encoding.js': ['Encoding', 'Encode, compress and convert.', 'Encode and decode base64, URLs, HTML-safe text or numbers for cloud variables; compress text (lz-string) or byte lists (deflate); convert numbers between bases 2 to 36.'],

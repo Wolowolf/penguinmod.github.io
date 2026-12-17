@@ -132,8 +132,6 @@
     "block-switching/motion_turnright": "draai rechts",
     "block-switching/motion_xposition": "x-positie",
     "block-switching/motion_yposition": "y-positie",
-    "block-switching/music_changeTempo": "verander tempo",
-    "block-switching/music_setTempo": "maak tempo",
     "block-switching/operator_and": "en",
     "block-switching/operator_mod": "modulo",
     "block-switching/operator_or": "of",

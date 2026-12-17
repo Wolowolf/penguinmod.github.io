@@ -1,7 +1,6 @@
 const SecurityModals = {
     Fetch: 'Fetch',
     OpenWindow: 'OpenWindow',
-    Redirect: 'Redirect',
     RecordAudio: 'RecordAudio',
     RecordVideo: 'RecordVideo',
     ReadClipboard: 'ReadClipboard',

@@ -132,8 +132,6 @@
     "block-switching/motion_turnright": "右回転",
     "block-switching/motion_xposition": "x座標",
     "block-switching/motion_yposition": "y座標",
-    "block-switching/music_changeTempo": "テンポを～ずつ変える",
-    "block-switching/music_setTempo": "テンポを～にする",
     "block-switching/operator_and": "かつ",
     "block-switching/operator_mod": "余り",
     "block-switching/operator_or": "または",

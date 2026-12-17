@@ -6,7 +6,6 @@ import Modal from '../../containers/modal.jsx';
 import SecurityModals from '../../lib/tw-security-manager-constants';
 import FetchModal from './fetch.jsx';
 import OpenWindowModal from './open-window.jsx';
-import RedirectModal from './redirect.jsx';
 import RecordAudio from './record-audio.jsx';
 import RecordVideo from './record-video.jsx';
 import ReadClipboard from './read-clipboard.jsx';
@@ -41,8 +40,6 @@ const SecurityManagerModalComponent = props => (
                 <FetchModal {...props.data} />
             ) : props.type === SecurityModals.OpenWindow ? (
                 <OpenWindowModal {...props.data} />
-            ) : props.type === SecurityModals.Redirect ? (
-                <RedirectModal {...props.data} />
             ) : props.type === SecurityModals.RecordAudio ? (
                 <RecordAudio {...props.data} />
             ) : props.type === SecurityModals.RecordVideo ? (

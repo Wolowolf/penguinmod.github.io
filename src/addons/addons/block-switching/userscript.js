@@ -713,18 +713,6 @@ export default async function ({ addon, console, msg }) {
         },
         noopSwitch,
       ];
-      blockSwitches["music_setTempo"] = [
-        noopSwitch,
-        {
-          opcode: "music_changeTempo",
-        },
-      ];
-      blockSwitches["music_changeTempo"] = [
-        {
-          opcode: "music_setTempo",
-        },
-        noopSwitch,
-      ];
 
       if (vm.extensionManager) {
         const switches = vm.extensionManager.getAddonBlockSwitches();

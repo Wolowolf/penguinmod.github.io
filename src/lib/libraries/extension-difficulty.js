@@ -19,7 +19,6 @@ const difficultyByKey = {
     'Lily/ClonesPlus.js': 2,
     'Sprite-Parenting.js': 2,
     'jgTailgating': 2,
-    'SharkPool/Tile-Grids.js': 2,
     'pmTilemap': 2,
     'pmRays': 2,
     'pmPathfinding': 2,
@@ -57,9 +56,8 @@ const difficultyByKey = {
     'veggiecan/mobilekeyboard.js': 2,
     'gaimerI17/DeviceMotion.js': 2,
     'electricfuzzball_pm/MIDI.js': 3,
-    // Sound / Music / Speech
+    // Sound / Speech
     'Lily/SoundExpanded.js': 2,
-    'music': 1,
     'SharkPool/Sound-Waves.js': 2,
     'Gen1x/beat_sync.js': 3,
     'MIDI-Tools.js': 4,
@@ -106,12 +104,10 @@ const difficultyByKey = {
     'true-fantom/network.js': 3,
     // Web Services / Accounts
     'steamworks.js': 3,
-    'itchio.js': 3,
     'Ikelene/googleAuthExtension.js': 3,
     'Geolocation.js': 2,
     // Browser / Device
     'clipboard.js': 1,
-    'sharkpoolPrinting': 2,
     'navigator.js': 1,
     // Encoding / Security
     'encoding.js': 2,

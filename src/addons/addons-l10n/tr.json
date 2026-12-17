@@ -134,8 +134,6 @@
     "block-switching/motion_turnright": "sağa dön",
     "block-switching/motion_xposition": "x konumu",
     "block-switching/motion_yposition": "y konumu",
-    "block-switching/music_changeTempo": "tempoyu değiştir",
-    "block-switching/music_setTempo": "tempoyu ayarla",
     "block-switching/operator_and": "ve",
     "block-switching/operator_or": "veya",
     "block-switching/pen_changePenColorParamBy": "parametreyi değiştir",

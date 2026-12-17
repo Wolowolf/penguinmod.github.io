@@ -127,8 +127,6 @@
     "block-switching/motion_turnright": "obrni se desno",
     "block-switching/motion_xposition": "položaj x",
     "block-switching/motion_yposition": "položaj y",
-    "block-switching/music_changeTempo": "spremeni tempo",
-    "block-switching/music_setTempo": "nastavi tempo",
     "block-switching/operator_and": "in",
     "block-switching/operator_or": "ali",
     "block-switching/pen_changePenColorParamBy": "spremeni parameter",

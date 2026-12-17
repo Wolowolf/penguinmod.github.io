@@ -130,8 +130,6 @@
     "block-switching/motion_turnright": "skręć w prawo",
     "block-switching/motion_xposition": "pozycja x",
     "block-switching/motion_yposition": "pozycja y",
-    "block-switching/music_changeTempo": "zmień tempo",
-    "block-switching/music_setTempo": "ustaw tempo",
     "block-switching/operator_and": "i",
     "block-switching/operator_mod": "modulo",
     "block-switching/operator_or": "lub",

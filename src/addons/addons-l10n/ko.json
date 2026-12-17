@@ -110,8 +110,6 @@
     "block-switching/motion_turnright": "오른쪽으로 회전하기",
     "block-switching/motion_xposition": "x좌표",
     "block-switching/motion_yposition": "y좌표",
-    "block-switching/music_changeTempo": "빠르기 변경하기",
-    "block-switching/music_setTempo": "빠르기 설정하기",
     "block-switching/operator_and": "그리고",
     "block-switching/operator_mod": "나머지",
     "block-switching/operator_or": "또는",

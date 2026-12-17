@@ -133,8 +133,6 @@
     "block-switching/motion_turnright": "drehe dich nach rechts",
     "block-switching/motion_xposition": "x-Position",
     "block-switching/motion_yposition": "y-Position",
-    "block-switching/music_changeTempo": "ändere Tempo um",
-    "block-switching/music_setTempo": "setze Tempo auf",
     "block-switching/operator_and": "und",
     "block-switching/operator_or": "oder",
     "block-switching/pen_changePenColorParamBy": "ändere Parameter",

@@ -15,7 +15,6 @@ const networkByKey = {
     'cloudlink.js': 'required',
     'godslayerakp/ws.js': 'required',
     'MikeDev101/webrtc.js': 'required',
-    'itchio.js': 'required',
     'Ikelene/googleAuthExtension.js': 'required',
     // orange: partly needs the internet
     'obviousAlexC/penPlus.js': 'partial', // custom shader editor is a web page
@@ -39,7 +38,6 @@ const networkByKey = {
     'CST1229/zip.js': 'optional',
     'Variables-Expanded.js': 'optional',
     'TheShovel/ShovelUtils.js': 'optional',
-    'sharkpoolPrinting': 'optional',
     'QR-Codes.js': 'optional'
 };
 

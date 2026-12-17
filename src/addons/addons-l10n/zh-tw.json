@@ -114,8 +114,6 @@
     "block-switching/motion_turnright": "右轉",
     "block-switching/motion_xposition": "x  座標",
     "block-switching/motion_yposition": "y 座標",
-    "block-switching/music_changeTempo": "演奏速度改變",
-    "block-switching/music_setTempo": "演奏速度設為",
     "block-switching/operator_and": "且",
     "block-switching/operator_mod": "取餘數",
     "block-switching/operator_or": "或",
