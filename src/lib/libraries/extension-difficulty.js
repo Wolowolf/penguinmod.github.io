@@ -72,7 +72,6 @@ const difficultyByKey = {
     // Text Display / Popups
     'Gen1x/iris-text.js': 3,
     'SharkPool/Font-Manager.js': 2,
-    'Speech-Bubbles.js': 2,
     'Popup-Phoenix.js': 3,
     'MubiLop/toastnotifs.js': 2,
     // Pause / Scenes / Runtime

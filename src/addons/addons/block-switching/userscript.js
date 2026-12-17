@@ -173,24 +173,6 @@ export default async function ({ addon, console, msg }) {
         },
         noopSwitch,
       ];
-      blockSwitches["looks_setShape"] = [
-        {
-          opcode: "looks_setShape",
-        },
-        noopSwitch,
-      ];
-      blockSwitches["looks_setColor"] = [
-        {
-          opcode: "looks_setColor",
-        },
-        noopSwitch,
-      ];
-      blockSwitches["looks_setFont"] = [
-        {
-          opcode: "looks_setFont",
-        },
-        noopSwitch,
-      ];
       blockSwitches["looks_nextcostume"] = [
         noopSwitch,
         {
@@ -200,82 +182,6 @@ export default async function ({ addon, console, msg }) {
       blockSwitches["looks_nextbackdrop"] = [
         {
           opcode: "looks_nextcostume",
-        },
-        noopSwitch,
-      ];
-      blockSwitches["looks_say"] = [
-        noopSwitch,
-        {
-          opcode: "looks_sayforsecs",
-          createInputs: {
-            SECS: {
-              shadowType: "math_number",
-              value: "2",
-            },
-          },
-        },
-        {
-          opcode: "looks_think",
-        },
-        {
-          opcode: "looks_thinkforsecs",
-          createInputs: {
-            SECS: {
-              shadowType: "math_number",
-              value: "2",
-            },
-          },
-        },
-      ];
-      blockSwitches["looks_think"] = [
-        {
-          opcode: "looks_say",
-        },
-        {
-          opcode: "looks_sayforsecs",
-          createInputs: {
-            SECS: {
-              shadowType: "math_number",
-              value: "2",
-            },
-          },
-        },
-        noopSwitch,
-        {
-          opcode: "looks_thinkforsecs",
-          createInputs: {
-            SECS: {
-              shadowType: "math_number",
-              value: "2",
-            },
-          },
-        },
-      ];
-      blockSwitches["looks_sayforsecs"] = [
-        {
-          opcode: "looks_say",
-          splitInputs: ["SECS"],
-        },
-        {
-          opcode: "looks_think",
-          splitInputs: ["SECS"],
-        },
-        noopSwitch,
-        {
-          opcode: "looks_thinkforsecs",
-        },
-      ];
-      blockSwitches["looks_thinkforsecs"] = [
-        {
-          opcode: "looks_say",
-          splitInputs: ["SECS"],
-        },
-        {
-          opcode: "looks_think",
-          splitInputs: ["SECS"],
-        },
-        {
-          opcode: "looks_sayforsecs",
         },
         noopSwitch,
       ];

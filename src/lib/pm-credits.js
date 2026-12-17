@@ -186,13 +186,14 @@ const creditText = credits => {
 
 /* The credits screen script (sb3 blocks, no extension). Clicking the sprite makes a clone that fades
    in to black ("credits screen" costume, as big as the stage) and makes a clone for page 1. Each
-   page starts with the top of its text at the bottom of the stage, glides up one stage height
-   (its text is at most that high), makes the next page there and glides on until its text has left
-   the stage. A new clone's script runs in the frame it is made, so the next page starts gliding in
-   the same frame as the one above it: they stay exactly one stage height apart. The last page
-   broadcasts "credits end": the black clone fades out. Sizes come from the costumes ("height of
-   costume"), so the script works for any stage size. */
-const NUMBER_INPUTS = /^(NUM\d?|X|Y|SECS|SIZE|VALUE|CHANGE|WIDTH|DURATION|TIMES)$/;
+   page starts with the top of its text at the bottom of the stage, scrolls up one stage height
+   (its text is at most that high), makes the next page there and scrolls on until its text has left
+   the stage. Pages scroll by "delta time" (the seconds since the last frame) times their speed, all
+   pages by the same amount in a frame. A new clone's script runs in the frame it is made, so the next
+   page starts scrolling in the same frame as the one above it: they stay exactly one stage height apart.
+   The last page broadcasts "credits end": the black clone fades out. Sizes come from the costumes
+   ("height of costume"), so the script works for any stage size. */
+const NUMBER_INPUTS = /^(NUM\d?|X|Y|DY|SECS|SIZE|VALUE|CHANGE|WIDTH|DURATION|TIMES)$/;
 const SHADOW_TYPES = {TIMES: 6, DURATION: 5, DIRECTION: 8};
 const BOOLEAN_OPS = /^operator_(not|and|or|equals|lt|gt)$/;
 const buildBlocks = (scripts, prefix) => {
@@ -251,7 +252,14 @@ const creditScripts = (endId, prefix) => {
     const stageHeight = height(costumeMenu(SCREEN));
     const textHeight = minus(height(costumeName), MARGIN * 2); // this page's text, without the empty margins
     const yPosition = {op: 'motion_yposition'};
-    const glide = (secs, y, comment) => ({op: 'motion_glidesecstoxy', i: {SECS: secs, X: 0, Y: y}, comment});
+    // Desktop fork (section 456): scroll up to y at the speed SPEED gives, then sit exactly there (no glide blocks)
+    const scroll = (y, comment) => [
+        {op: 'control_repeat_until', i: {
+            CONDITION: not({op: 'operator_lt', i: {OPERAND1: yPosition, OPERAND2: y}}),
+            SUBSTACK: [{op: 'motion_changeyby', i: {DY: times(divide(stageHeight, SPEED), {op: 'sensing_deltatime'})}}]
+        }, comment},
+        {op: 'motion_sety', i: {Y: y}}
+    ];
     const wearCostume = name => ({op: 'looks_switchcostumeto', i: {COSTUME: costumeMenu(name)}});
     const cloneMyself = {op: 'control_create_clone_of', i: {CLONE_OPTION: {menu: true, op: 'control_create_clone_of_menu', f: {CLONE_OPTION: '_myself_'}}}};
     const ghost = (op, value) => ({op, i: {[op === 'looks_seteffectto' ? 'VALUE' : 'CHANGE']: value}, f: {EFFECT: 'GHOST'}});
@@ -268,15 +276,15 @@ const creditScripts = (endId, prefix) => {
             CONDITION: isPage,
             SUBSTACK: [ // a text page
                 {op: 'motion_gotoxy', i: {X: 0, Y: minus(0, divide(stageHeight, 2))}, comment: note(1550, 600, 330, 150,
-                    'Each page starts just below the stage (the top of its text), glides up one stage height, ' +
-                    'makes the next page below itself, then glides on until its text has left the stage.')},
+                    'Each page starts just below the stage (the top of its text), scrolls up one stage height, ' +
+                    'makes the next page below itself, then scrolls on until its text has left the stage.')},
                 front,
-                glide(SPEED, plus(yPosition, stageHeight), note(1550, 770, 330, 110,
-                    `Scroll speed: change the ${SPEED} in both glide blocks (seconds the text takes to cross the stage, smaller = faster).`)),
+                ...scroll(divide(stageHeight, 2), note(1550, 770, 330, 110,
+                    `Scroll speed: change the ${SPEED} in both "repeat until" loops (seconds the text takes to cross the stage, smaller = faster).`)),
                 {op: 'looks_nextcostume'},
                 {op: 'control_if', i: {CONDITION: isPage, SUBSTACK: [cloneMyself]}},
                 wearCostume('previous costume'),
-                glide(times(divide(textHeight, stageHeight), SPEED), plus(yPosition, textHeight)),
+                ...scroll(plus(divide(stageHeight, 2), textHeight)),
                 {op: 'looks_nextcostume'},
                 {op: 'control_if', i: {CONDITION: not(isPage), SUBSTACK: [
                     {op: 'event_broadcast', i: {BROADCAST_INPUT: {literal: [11, END_MESSAGE, endId]}}}

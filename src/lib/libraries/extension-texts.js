@@ -72,7 +72,6 @@ const textsByKey = {
     // Text Display / Popups
     'Gen1x/iris-text.js': ['Rich Text', 'Styled, animated text on sprites.', 'Fonts, colors, gradients, shadows, borders, backgrounds and markup; typewriter effect; move, rotate, scale, color, animate and mask single characters; size limits and spacing.'],
     'SharkPool/Font-Manager.js': ['Fonts', 'Add custom fonts.', 'From URLs or the system; remove and list them, font details, hat when fonts change.'],
-    'Speech-Bubbles.js': ['Speech Bubbles', 'Custom speech bubbles.', 'On any sprite, with font, size, alignment, width, colors, image, arrow, offset, glow and effects.'],
     'Popup-Phoenix.js': ['Popups', 'Custom popup windows.', 'Labels, text, number, slider and dropdown inputs and button rows; position, fonts, borders, shadows, effects; wait for and read answers.'],
     'MubiLop/toastnotifs.js': ['Notifications', 'Pop-up and system notifications.', 'Toasts with title, image, position, custom style and sound; operating-system notifications after asking permission.'],
     // Pause / Scenes / Runtime

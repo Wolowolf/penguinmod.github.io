@@ -101,7 +101,6 @@ const keysByTag = {
     cat_text: [
         'Gen1x/iris-text.js',
         'SharkPool/Font-Manager.js',
-        'Speech-Bubbles.js',
         'Embin/embintranslation.js',
         'Popup-Phoenix.js',
         'MubiLop/toastnotifs.js',

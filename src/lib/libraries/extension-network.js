@@ -34,7 +34,6 @@ const networkByKey = {
     'Lily/Video.js': 'optional',
     'Gen1x/iris-text.js': 'optional',
     'SharkPool/Font-Manager.js': 'optional',
-    'Speech-Bubbles.js': 'optional',
     'MubiLop/toastnotifs.js': 'optional',
     'Files-Expanded.js': 'optional',
     'CST1229/zip.js': 'optional',
