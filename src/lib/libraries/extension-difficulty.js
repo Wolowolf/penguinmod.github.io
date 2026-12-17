@@ -24,15 +24,14 @@ const difficultyByKey = {
     'pmInputMap': 1,
     'pmPathfinding': 2,
     // Costumes / Effects
-    'MubiLop/spritesheeter.js': 2,
     'GIF-Manager.js': 2,
     'Turbo-Skins.js': 2,
     'TheShovel/CanvasEffects.js': 1,
     'Gen1x/lighting.js': 3,
     'Xeltalliv/clippingblending.js': 3,
     // Animation / Particles
+    'pmAnimation': 1,
     'jgTween': 2,
-    'Animations.js': 2,
     'Particle-Engine.js': 3,
     // Pen / Drawing / Colors
     'pen': 1,

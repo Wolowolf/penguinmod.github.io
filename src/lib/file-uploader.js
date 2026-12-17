@@ -3,6 +3,7 @@ import PMBitmapAdapter from './pm-bitmap-import.js'; // PMDESKTOP_STAGE_PATCH: c
 import randomizeSpritePosition from './randomize-sprite-position.js';
 import bmpConverter from './bmp-converter';
 import gifDecoder from './gif-decoder';
+import {ANIMATION_EXTENSION, animationFromDelays} from './pm-animation-import.js';
 import fixSVG from './tw-svg-fixer';
 import convertAudioToWav from './tw-convert-audio-wav.js';
 
@@ -141,10 +142,23 @@ const costumeUpload = function (fileData, fileType, vm, handleCostume, handleErr
         return;
     }
     case 'image/gif': {
-        gifDecoder(fileData, (frameNumber, dataUrl, numFrames) => {
-            costumeUpload(dataUrl, 'image/png', vm, handleCostume, handleError);
-        });
-
+        // Desktop fork (section 463): every frame first, then one call with all of them in order and their delays
+        // (handleCostume's second argument: {delays}, milliseconds), so that they can become an animation. Before,
+        // each frame was a call of its own: a GIF uploaded as a sprite became one sprite per frame.
+        const dataUrls = [];
+        const delays = [];
+        try {
+            gifDecoder(fileData, (frameNumber, dataUrl, numFrames, delay) => {
+                dataUrls.push(dataUrl);
+                delays.push(delay);
+                if (frameNumber < numFrames - 1) return;
+                Promise.all(dataUrls.map(url => pngCostume(vm, url)))
+                    .then(costumes => handleCostume(costumes, {delays}))
+                    .catch(handleError);
+            });
+        } catch (e) {
+            handleError(e);
+        }
         return; // Abandon this load, do not try to load gif itself
     }
     default:
@@ -180,6 +194,16 @@ const costumeUpload = function (fileData, fileType, vm, handleCostume, handleErr
             .catch(handleError);
     }
 };
+
+/**
+ * Desktop fork (section 463): a PNG (data URL or bytes) as a costume ready to add, for GIF frames and cut sprite sheets.
+ * @param {VM} vm - the VM
+ * @param {string|ArrayBuffer} data - the PNG
+ * @returns {Promise.<object>} the costume
+ */
+const pngCostume = (vm, data) => new Promise((resolve, reject) => {
+    costumeUpload(data, 'image/png', vm, costumes => resolve(costumes[0]), reject);
+});
 
 /**
  * Handles loading a sound using the provided, context-relevant information.
@@ -286,7 +310,7 @@ const spriteUpload = function (fileData, fileType, spriteName, vm, handleSprite,
     case 'image/webp':
     case 'image/gif': {
         // Make a sprite from an image by making it a costume first
-        costumeUpload(fileData, fileType, vm, vmCostumes => {
+        costumeUpload(fileData, fileType, vm, (vmCostumes, timing) => {
             vmCostumes.forEach((costume, i) => {
                 costume.name = `${spriteName}${i ? i + 1 : ''}`;
             });
@@ -306,6 +330,13 @@ const spriteUpload = function (fileData, fileType, spriteName, vm, handleSprite,
                 costumes: costumesForJSON(vm.runtime.storage, vmCostumes), // PMDESKTOP_STAGE_PATCH (section 83)
                 sounds: [] // TODO are all of these necessary?
             };
+            // Desktop fork (section 463): a GIF's frames also become an animation named after the sprite
+            if (timing && timing.delays && vmCostumes.length > 1) {
+                newSprite.extensions = [ANIMATION_EXTENSION];
+                newSprite.extensionData = {[ANIMATION_EXTENSION]: {animations: [
+                    animationFromDelays(spriteName, vmCostumes.map(costume => costume.name), timing.delays)
+                ]}};
+            }
             randomizeSpritePosition(newSprite);
             // TODO probably just want sprite upload to handle this object directly
             handleSprite(JSON.stringify(newSprite));
@@ -322,6 +353,7 @@ const spriteUpload = function (fileData, fileType, spriteName, vm, handleSprite,
 export {
     handleFileUpload,
     costumeUpload,
+    pngCostume,
     soundUpload,
     spriteUpload,
     externalFileUpload

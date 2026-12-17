@@ -22,6 +22,7 @@ import StageSelectorComponent, {nextFitMode} from '../components/stage-selector/
 import {getBackdropLibrary} from '../lib/libraries/tw-async-libraries';
 import {addRandomOfflineAsset} from '../lib/pm-asset-sources.js';
 import {handleFileUpload, costumeUpload} from '../lib/file-uploader.js';
+import {addUploadedCostumes} from '../lib/pm-animation-import.js';
 
 const dragTypes = [
     DragConstants.COSTUME,
@@ -143,12 +144,17 @@ class StageSelector extends React.Component {
         const vm = this.props.vm;
         this.props.onShowImporting();
         handleFileUpload(e.target, (buffer, fileType, fileName, fileIndex, fileCount) => {
-            costumeUpload(buffer, fileType, vm, vmCostumes => {
+            costumeUpload(buffer, fileType, vm, (vmCostumes, timing) => {
                 this.props.vm.setEditingTarget(this.props.id);
                 vmCostumes.forEach((costume, i) => {
                     costume.name = `${fileName}${i ? i + 1 : ''}`;
                 });
-                this.handleNewBackdrop(vmCostumes).then(() => {
+                // Desktop fork (section 463): a GIF's frames in order, and an animation of them
+                const added = timing ?
+                    addUploadedCostumes(vm, this.props.id, vmCostumes, timing, fileName)
+                        .then(() => this.props.onActivateTab(COSTUMES_TAB_INDEX)) :
+                    this.handleNewBackdrop(vmCostumes);
+                added.then(() => {
                     if (fileIndex === fileCount - 1) {
                         this.props.onCloseImporting();
                     }

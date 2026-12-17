@@ -24,7 +24,6 @@ const networkByKey = {
     'steamworks.js': 'partial', // opens web pages in the Steam overlay
     // green: can use the internet, works without it
     'pen': 'optional',
-    'MubiLop/spritesheeter.js': 'optional',
     'GIF-Manager.js': 'optional',
     'Turbo-Skins.js': 'optional',
     'Particle-Engine.js': 'optional',

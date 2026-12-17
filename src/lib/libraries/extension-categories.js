@@ -47,9 +47,8 @@ const keysByTag = {
     ],
     // moving and animating sprites, then how sprites and the stage look
     cat_effects: [
+        'pmAnimation',
         'jgTween',
-        'Animations.js',
-        'MubiLop/spritesheeter.js',
         'GIF-Manager.js',
         'Particle-Engine.js',
         'Turbo-Skins.js',

@@ -24,15 +24,14 @@ const textsByKey = {
     'pmInputMap': ['Input Map', 'Name actions and bind keys, buttons and touch.', 'Name actions like jump or fire and bind keys, key combinations, mouse buttons, gamepad buttons and sticks, or a finger on a sprite to them; ask whether an action is pressed, just pressed or just released and for how long, or start scripts when it is. Rebind in the game with the last input pressed, save and load the whole map, and simulate key presses and mouse clicks.'],
     'pmRays': ['Rays', 'Find what a line hits.', 'Cast a ray from a point in a direction and get the first sprite hitbox or tile it hits: distance, hit point, surface direction, sprite, tile map, tile, column and row. At anything, any sprite, one sprite and its clones, or tile maps only.'],
     // Costumes / Effects
-    'MubiLop/spritesheeter.js': ['Spritesheets', 'Animate from spritesheet images.', 'Cut a spritesheet into frames by size or XML, step through frames, read frame names, sizes and images, set a sprite\'s costume to a frame.'],
-    'GIF-Manager.js': ['GIFs', 'Make and split GIFs.', 'Build GIFs from images with size, colors, dithering and frame delays, export them; read the frames of a GIF.'],
+    'GIF-Manager.js': ['GIF Export', 'Make GIFs.', 'Build GIFs from images with size, colors, dithering and frame delays, and export them.'],
     'Turbo-Skins.js': ['Skins', 'Any image as a sprite\'s look.', 'Show an image, costume or another sprite on any sprite as a skin with its own rotation center and hitbox.'],
     'TheShovel/CanvasEffects.js': ['Stage Effects', 'Effects on the whole stage.', 'Blur, contrast, saturation, color shift, brightness, invert, sepia, transparency, scale, skew, offset, rotation, borders, rounded corners; render size and pixelated scaling.'],
     'Gen1x/lighting.js': ['Lighting', 'Lights and shadows over the stage.', 'Point, spot and area lights with ambient light, shadows and bloom; sprites left out or touching lights; pixelation, contrast, color temperature; follow the camera.'],
     'Xeltalliv/clippingblending.js': ['Clipping & Blending', 'Crop sprites and blend colors.', 'Hide a sprite outside a rectangle; draw it with additive, subtract, multiply, invert, mask or erase blending.'],
     // Animation / Particles
+    'pmAnimation': ['Animation', 'Play costume animations like game engines.', 'Named animations made of costumes, with frames per second, frame lengths and loop, once or ping-pong; play, play and wait, stop, go to a frame, set the speed or play backwards; a hat when an animation is finished. Sprite sheets and GIFs become animations in the costume editor.'],
     'jgTween': ['Tweening', 'Smooth eased animations.', 'Change variables, position or other properties over time with easing styles; eased values between two numbers.'],
-    'Animations.js': ['Costume Animations', 'Animations and keyframes.', 'Animations from costumes with pauses and speed; play, loop or stop them; keyframes for position, direction, scale and stretch.'],
     'Particle-Engine.js': ['Particles', 'Particle effects without clones.', 'Emitters on any sprite: texture or shape, amount, lifetime, speed, gravity, spin, size, stretch, color and fade over time, waves, blend modes, trails; save and load settings.'],
     // Pen / Drawing / Colors
     'pen': ['Pen', 'Draw on the stage.', 'Lines and stamps with color and size; squares, triangles, polygons, images (resized, cropped, rotated) and text with font, size, color and outline; pen in front or behind.'],

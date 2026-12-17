@@ -1,0 +1,122 @@
+@import "../../css/colors.css";
+
+/* Desktop fork (section 463): the sprite sheet dialog. Panels behind, the preview and fields on Workspace, buttons
+   on Controls, borders in Lines, text in Ink, frame outlines and the main button in Accent. */
+.modal-content {
+    width: 460px;
+}
+
+.body {
+    background: $ui-secondary;
+    padding: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    /* section 222: this background's ink, accent and tints */
+    --text-primary: var(--text-on-panel);
+    --text-secondary: var(--text-dim-on-panel);
+    --text-disabled: var(--text-off-on-panel);
+    --ui-accent-symbol: var(--accent-on-panel);
+    --ui-tertiary: var(--hover-on-panel);
+    --ui-selected: var(--selected-on-panel);
+    --paint-text-primary: var(--text-on-panel);
+    color: var(--text-primary);
+}
+
+.preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+    background: var(--ui-workspace, #fbfcfe);
+    border: var(--pm-hairline, 1px) solid $ui-edge;
+}
+
+.preview canvas {
+    display: block;
+    image-rendering: pixelated;
+}
+
+.row, .footer {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.footer {
+    align-items: center;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.input {
+    width: 6rem;
+    height: 1.75rem;
+    padding: 0 0.25rem;
+    font: inherit;
+    background: var(--ui-workspace, #fbfcfe);
+    border: var(--pm-hairline, 1px) solid $ui-edge;
+    /* section 222: this background's ink */
+    --text-primary: var(--text-on-workspace);
+    color: var(--text-primary);
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: 1.75rem;
+}
+
+.button, .main-button {
+    height: 1.75rem;
+    padding: 0 0.5rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    background: $ui-surface;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
+    /* section 222: this background's ink */
+    --text-primary: var(--text-on-surface);
+    color: var(--text-primary);
+}
+
+.main-button {
+    background: var(--ui-accent);
+    border-color: var(--ui-accent);
+    /* section 222: this background's ink */
+    --text-primary: var(--text-on-accent);
+    color: var(--text-primary);
+}
+
+.main-button:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+.summary {
+    flex: 1;
+}
+
+.atlas-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    align-self: center;
+}
+
+.error {
+    align-self: center;
+    color: var(--text-secondary);
+}
+
+.hidden {
+    display: none;
+}

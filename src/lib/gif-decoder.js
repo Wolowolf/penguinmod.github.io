@@ -1,5 +1,7 @@
 import {GifReader} from 'omggif';
 
+// Desktop fork (section 463): onFrame also gets the frame's delay in milliseconds (for the costume editor's animations)
+
 export default (arrayBuffer, onFrame) => {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
@@ -14,7 +16,7 @@ export default (arrayBuffer, onFrame) => {
     const loadFrame = i => {
         const framePixels = [];
         gifReader.decodeAndBlitFrameRGBA(i, framePixels);
-        const {x, y, width, height, disposal} = gifReader.frameInfo(i);
+        const {x, y, width, height, disposal, delay} = gifReader.frameInfo(i);
         for (let row = 0; row < height; row++) {
             for (let column = 0; column < width; column++) {
                 const indexOffset = 4 * (x + (y * canvas.width));
@@ -47,7 +49,7 @@ export default (arrayBuffer, onFrame) => {
             break;
 
         }
-        onFrame(i, dataUrl, numFrames);
+        onFrame(i, dataUrl, numFrames, delay * 10);
 
         if (i < numFrames - 1) {
             setTimeout(() => {

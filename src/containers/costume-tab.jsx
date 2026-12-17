@@ -33,9 +33,12 @@ import fileUploadIcon from '../components/action-menu/icon--file-upload.svg';
 import paintIcon from '../components/action-menu/icon--paint.svg';
 import surpriseIcon from '../components/action-menu/icon--surprise.svg';
 import searchIcon from '../components/action-menu/icon--search.svg';
+import spriteSheetIcon from '../components/action-menu/icon--sprite-sheet.svg';
+import SpriteSheetModal from '../components/pm-sprite-sheet-modal/sprite-sheet-modal.jsx';
 
 import { getCostumeLibrary, getBackdropLibrary } from '../lib/libraries/tw-async-libraries';
 import {addRandomOfflineAsset} from '../lib/pm-asset-sources.js';
+import {addUploadedCostumes} from '../lib/pm-animation-import.js';
 
 let messages = defineMessages({
     addLibraryBackdropMsg: {
@@ -67,6 +70,12 @@ let messages = defineMessages({
         defaultMessage: 'Upload Costume',
         description: 'Button to add a costume by uploading a file in the editor tab',
         id: 'gui.costumeTab.addFileCostume'
+    },
+    // Desktop fork (section 463)
+    addSpriteSheetMsg: {
+        defaultMessage: 'Import Sprite Sheet',
+        description: 'Button to cut a sprite sheet into costumes and an animation in the editor tab',
+        id: 'pm.costumeTab.addSpriteSheet'
     }
 });
 
@@ -85,6 +94,10 @@ class CostumeTab extends React.Component {
             'handleSurpriseCostume',
             'handleSurpriseBackdrop',
             'handleFileUploadClick',
+            'handleSpriteSheetClick',
+            'handleSpriteSheetFile',
+            'handleSpriteSheetClose',
+            'setSpriteSheetInput',
             'handleCostumeUpload',
             'handleDrop',
             'setFileInput'
@@ -212,11 +225,12 @@ class CostumeTab extends React.Component {
         const targetId = this.props.vm.editingTarget.id;
         this.props.onShowImporting();
         handleFileUpload(e.target, (buffer, fileType, fileName, fileIndex, fileCount) => {
-            costumeUpload(buffer, fileType, vm, vmCostumes => {
+            costumeUpload(buffer, fileType, vm, (vmCostumes, timing) => {
                 vmCostumes.forEach((costume, i) => {
                     costume.name = `${fileName}${i ? i + 1 : ''}`;
                 });
-                this.handleNewCostume(vmCostumes, false, targetId).then(() => {
+                // Desktop fork (section 463): a GIF's frames in order, and an animation of them
+                addUploadedCostumes(vm, targetId, vmCostumes, timing, fileName).then(() => {
                     if (fileIndex === fileCount - 1) {
                         this.props.onCloseImporting();
                     }
@@ -226,6 +240,28 @@ class CostumeTab extends React.Component {
     }
     handleFileUploadClick() {
         this.fileInput.click();
+    }
+    // Desktop fork (section 463): a sprite sheet picked here opens the dialog that cuts it (pm-sprite-sheet-modal)
+    handleSpriteSheetClick() {
+        this.spriteSheetInput.click();
+    }
+    handleSpriteSheetFile(e) {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file || !this.props.vm.editingTarget) return;
+        const reader = new FileReader();
+        reader.onload = () => this.setState({spriteSheet: {
+            dataUrl: reader.result,
+            name: file.name.replace(/\.[^.]*$/, '') || 'sheet',
+            targetId: this.props.vm.editingTarget.id
+        }});
+        reader.readAsDataURL(file);
+    }
+    handleSpriteSheetClose() {
+        this.setState({spriteSheet: null});
+    }
+    setSpriteSheetInput(input) {
+        this.spriteSheetInput = input;
     }
     handleDrop(dropInfo) {
         if (dropInfo.dragType === DragConstants.COSTUME) {
@@ -304,6 +340,14 @@ class CostumeTab extends React.Component {
                         fileMultiple: true
                     },
                     {
+                        title: intl.formatMessage(messages.addSpriteSheetMsg),
+                        img: spriteSheetIcon,
+                        onClick: this.handleSpriteSheetClick,
+                        fileAccept: '.png, .jpg, .jpeg, .webp, .bmp',
+                        fileChange: this.handleSpriteSheetFile,
+                        fileInput: this.setSpriteSheetInput
+                    },
+                    {
                         title: intl.formatMessage(messages.addSurpriseCostumeMsg),
                         img: surpriseIcon,
                         onClick: addSurpriseFunc
@@ -329,6 +373,15 @@ class CostumeTab extends React.Component {
                 onExportClick={this.handleExportCostume}
                 onItemClick={this.handleSelectCostume}
             >
+                {this.state.spriteSheet ? (
+                    <SpriteSheetModal
+                        dataUrl={this.state.spriteSheet.dataUrl}
+                        name={this.state.spriteSheet.name}
+                        targetId={this.state.spriteSheet.targetId}
+                        vm={vm}
+                        onClose={this.handleSpriteSheetClose}
+                    />
+                ) : null}
                 {target.costumes ?
                     <PaintEditorWrapper
                         selectedCostumeIndex={this.state.selectedCostumeIndex}

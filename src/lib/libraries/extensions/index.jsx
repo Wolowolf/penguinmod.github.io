@@ -27,6 +27,7 @@ import pmCameraExtensionIcon from './penguinmod/extensions/pmcamera_thumbnail.pn
 import pmTilemapExtensionIcon from './penguinmod/extensions/tilemap.svg';
 import pmRaysExtensionIcon from './penguinmod/extensions/rays.svg';
 import pmInputMapExtensionIcon from './penguinmod/extensions/input-map.svg';
+import pmAnimationExtensionIcon from './penguinmod/extensions/animation.svg';
 import pmPathfindingExtensionIcon from './penguinmod/extensions/pathfinding.svg';
 
 // cl waw
@@ -250,6 +251,14 @@ const menuItems = [
         iconURL: pmInputMapExtensionIcon,
         tags: ['penguinmod'],
         description: 'Name actions and bind keys, buttons and touch.',
+        featured: true
+    },
+    {
+        name: 'Animation',
+        extensionId: 'pmAnimation',
+        iconURL: pmAnimationExtensionIcon,
+        tags: ['penguinmod'],
+        description: 'Play costume animations like game engines.',
         featured: true
     },
     {
