@@ -11,7 +11,8 @@
 // " ⟦" stays on the line of its block's words and of the first block inside; " ⟧" on the line of the block before
 // it. Pictures stay pictures (their hidden word is kept for search only). Double-click, a click on the right edge,
 // Ctrl+click or Alt+C unpack it again. Hovering a block's summary underlines it, lights its brackets
-// and shows it as a tooltip. Saved per block as pmFold {width, label} (VM); the head's are used, the label as a tab.
+// and shows it as a tooltip. Saved per block as pmFold {width, label} (VM); the head's are used,
+// the label as a bold first line.
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const BACKGROUND = '#000000'; // fixed on purpose: the user's choice
@@ -21,7 +22,6 @@ const LINE_HEIGHT = 20; // block units
 const PICTURE_SIZE = 16; // a picture's height, like the block text
 const HANDLE_WIDTH = 12; // the right edge strip that resizes (drag) or expands (click), block units
 const DEFAULT_WIDTH = 360;
-const LABEL_HEIGHT = LINE_HEIGHT; // the label tab: one line of summary text, in the same font
 const DOUBLE_CLICK_MS = 300;
 const BRACKETS = {round: ['(', ')'], square: ['[', ']'], hexagon: ['⟨', '⟩'], mouth: ['⟦', '⟧']};
 // plain text of the pictures (tooltip, copy as text); a picture without one gives nothing
@@ -131,7 +131,7 @@ export default function patchCollapse (ScratchBlocks) {
         unpackScript: 'Unpack Script',
         unpackAll: 'Unpack All',
         label: 'Label…',
-        labelPrompt: 'Label shown above the collapsed blocks (leave empty to remove it):',
+        labelPrompt: 'Label shown as the first line of the compacted blocks (leave empty to remove it):',
         labelTitle: 'Label',
         copyText: 'Copy as Text'
     };
@@ -496,6 +496,15 @@ export default function patchCollapse (ScratchBlocks) {
             });
             width = Math.max(width, x);
         }
+        // the label: its own first line, bold, always underlined in white
+        const label = foldOf(block).label;
+        const labelFont = `bold ${font.replace(/^\S+ /, '')}`;
+        const labelWidth = label ? measure(label, labelFont) : 0;
+        if (label) {
+            lines.unshift(null);
+            width = Math.max(width, labelWidth);
+            this.pmMinWidth_ = Math.max(widest, labelWidth);
+        }
         // drawing: one text per line, pictures beside it, over an invisible area that catches the pointer everywhere
         svg('rect', {'x': 0,
             'y': 0,
@@ -506,6 +515,25 @@ export default function patchCollapse (ScratchBlocks) {
         const pieces = [];
         lines.forEach((line, row) => {
             const mid = (row * LINE_HEIGHT) + (LINE_HEIGHT / 2);
+            if (!line) {
+                const t = svg('text', {'class': 'blocklyText',
+                    'x': 0,
+                    'y': mid,
+                    'dominant-baseline': 'central',
+                    'style': `fill:${VALUE};font-weight:bold`}, group);
+                t.textContent = label;
+                const y = LINE_HEIGHT - 2;
+                svg('line', {'x1': 0,
+                    'x2': labelWidth,
+                    'y1': y,
+                    'y2': y,
+                    'stroke': VALUE,
+                    'style': 'stroke-width: var(--pm-hairline, 1px)',
+                    'vector-effect': 'non-scaling-stroke',
+                    'shape-rendering': 'crispEdges',
+                    'pointer-events': 'none'}, group);
+                return;
+            }
             const text = svg('text', {'class': 'blocklyText', 'y': mid, 'dominant-baseline': 'central'}, group);
             for (const p of line) {
                 p.row = row;
@@ -798,7 +826,7 @@ export default function patchCollapse (ScratchBlocks) {
         if (parent && folded(parent) && parent.getNextBlock() === block) redrawHead(parent);
     };
 
-    // ---- drawing: black fill, label tab and right-edge handle ----
+    // ---- drawing: black fill and right-edge handle ----
     const originalRender = B.BlockSvg.prototype.render;
     B.BlockSvg.prototype.render = function (optBubble) {
         if (absorbed(this)) return renderAbsorbed(this, optBubble);
@@ -855,9 +883,7 @@ export default function patchCollapse (ScratchBlocks) {
 
     const removeOverlay = block => {
         if (block.pmHandle_) block.pmHandle_.remove();
-        if (block.pmLabel_) block.pmLabel_.remove();
         block.pmHandle_ = null;
-        block.pmLabel_ = null;
     };
     const drawOverlay = block => {
         if (block.isInFlyout || block.isInsertionMarker()) return;
@@ -877,24 +903,6 @@ export default function patchCollapse (ScratchBlocks) {
         handle.setAttribute('width', handleWidth);
         handle.setAttribute('height', block.height);
         root.appendChild(handle);
-        const label = foldOf(block).label;
-        if (!label) {
-            if (block.pmLabel_) block.pmLabel_.remove();
-            block.pmLabel_ = null;
-            return;
-        }
-        if (!block.pmLabel_) block.pmLabel_ = svg('g', {'class': 'pmFoldLabel', 'pointer-events': 'none'});
-        const tab = block.pmLabel_;
-        while (tab.firstChild) tab.removeChild(tab.firstChild);
-        const font = fontOf(null);
-        const w = measure(label, font) + 8;
-        svg('rect', {x: 0, y: -LABEL_HEIGHT, width: w, height: LABEL_HEIGHT, fill: BACKGROUND}, tab);
-        const t = svg('text', {'x': 4,
-            'y': -LABEL_HEIGHT / 2,
-            'dominant-baseline': 'central',
-            'style': `fill:${VALUE};font:${font}`}, tab);
-        t.textContent = label;
-        root.appendChild(tab);
     };
 
     // right edge: drag changes the width (snapping to whole summaries), a click expands
