@@ -168,6 +168,8 @@ class Stage extends React.Component {
         document.addEventListener('mouseup', this.onMouseUp);
         document.addEventListener('touchmove', this.onTouchMove);
         document.addEventListener('touchend', this.onTouchUp);
+        // Desktop fork (section 459): a finger the system takes away (a gesture, a call) is lifted too
+        document.addEventListener('touchcancel', this.onTouchUp);
         canvas.addEventListener('mousedown', this.onMouseDown);
         canvas.addEventListener('touchstart', this.onTouchDown);
         canvas.addEventListener('wheel', this.onWheel);
@@ -178,6 +180,7 @@ class Stage extends React.Component {
         document.removeEventListener('mouseup', this.onMouseUp);
         document.removeEventListener('touchmove', this.onTouchMove);
         document.removeEventListener('touchend', this.onTouchUp);
+        document.removeEventListener('touchcancel', this.onTouchUp);
         canvas.removeEventListener('mousedown', this.onMouseDown);
         canvas.removeEventListener('touchstart', this.onTouchDown);
         canvas.removeEventListener('wheel', this.onWheel);
