@@ -68,7 +68,6 @@ const keysByTag = {
     // the game camera, the stage size and frame rate, the app window, and the device it runs on
     cat_camera: [
         'pmCamera',
-        'DogeisCut/Resolution.js',
         'runtime-options.js',
         'CubesterYT/WindowControls.js',
         'navigator.js',

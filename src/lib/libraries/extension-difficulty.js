@@ -42,7 +42,6 @@ const difficultyByKey = {
     'TheShovel/ColorPicker.js': 1,
     // Camera / Screen
     'pmCamera': 2,
-    'DogeisCut/Resolution.js': 2,
     'CubesterYT/WindowControls.js': 1,
     // Physics / Collisions
     'pooiod/Box2D.js': 4,

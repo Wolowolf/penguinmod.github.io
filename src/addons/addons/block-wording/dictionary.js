@@ -21,8 +21,7 @@ const PLACE_MENUS = new Set([
     'motion_move_sprite_to_scene_side',
     'toastnotifs_menu_positions', 'toastnotifs_showToastNew', 'toastnotifs_showImageToast',
     'MouseCursor_menu_imagePositions',
-    'cubesterWindowControls_menu_MOVE', 'cubesterWindowControls_moveToPresets',
-    'dogeiscutResolution_menu_stageEdgeMenu', 'dogeiscutResolution_stageEdgePositionX', 'dogeiscutResolution_stageEdgePositionY'
+    'cubesterWindowControls_menu_MOVE', 'cubesterWindowControls_moveToPresets'
 ]);
 const PLACES = [
     // longest first: "top left" before "top"

@@ -42,13 +42,12 @@ const textsByKey = {
     'TheShovel/ColorPicker.js': ['Color Picker', 'The system color picker.', 'Open it at a position, read the chosen color as hex or RGB, hat when it changes.'],
     // Camera / Screen
     'pmCamera': ['Camera', 'Move, turn and zoom over a world.', 'Move, turn and zoom one camera over the world; sprites go anywhere. Make a sprite fixed to the screen for menus and scores, or the backdrop part of the world.'],
-    'DogeisCut/Resolution.js': ['Screen Resolution', 'Adapt to any window size.', 'Pixel ratio, suggested stage size, hat when the window resizes, edge and anchor positions for any stage size.'],
     'CubesterYT/WindowControls.js': ['Window Controls', 'Control the app window.', 'Move, resize, rename, close or make it fullscreen; screen size, focus and screen-edge checks.'],
     // Physics / Collisions
     'pooiod/Box2D.js': ['Physics Objects & Joints', 'Physics with joints and springs.', 'Box2D with named circles, boxes, polygons or costume shapes, and sprites that follow them: forces, velocity, collision layers, impacts, springs, sliders, pins and other joints, gravity, wind, slow motion.'],
     // 3D / AR
     'Xeltalliv/simple3D.js': ['3D Graphics', 'Real 3D rendering.', 'On the graphics card: meshes with colors, textures (costume, text, URL, video), instances and bones, OBJ and OFF models, perspective and transforms, render to textures, fog, blending, culling.'],
-    'ObviousAlexC/3DMath.js': ['3D Math', 'Build 3D from sprites.', '2D and 3D vectors and quaternions and their math, a 3D camera that projects points to the screen, 3D position and size for sprites, 3D triangles with Pen Plus.'],
+    'ObviousAlexC/3DMath.js': ['3D Math', 'Vector and quaternion math.', '2D and 3D vectors and quaternions and their math, projecting a 3D point to the screen from a given position and rotation.'],
     // Input / Controls
     'KeysPlusV2.js': ['Keys Plus', 'Key combos, keybindings and simulated input.', 'Key-combination presses, hits and hold times, details of the current key, mouse button hats, clicks and hold times, named actions bound to keys, key tags, save and load bindings; simulated key presses, mouse clicks and mouse moves.'],
     'Gamepad-Expanded.js': ['Gamepad', 'Game controller input.', 'Buttons, triggers and sticks (direction, strength, deadzones), press and move hats, rumble.'],
@@ -74,7 +73,7 @@ const textsByKey = {
     'MubiLop/toastnotifs.js': ['Notifications', 'Pop-up and system notifications.', 'Toasts with title, image, position, custom style and sound; operating-system notifications after asking permission.'],
     // Pause / Scenes / Runtime
     'Scenes.js': ['Scenes', 'Save and switch project states.', 'Save the whole project state as named scenes and switch between them; hat on switch.'],
-    'runtime-options.js': ['Runtime Options', 'Change project settings.', 'Turbo mode, frame rate, stage size, hat when they change. Clone limit, limits, pen quality and interpolation are fixed in this app.'],
+    'runtime-options.js': ['Runtime Options', 'Change project settings.', 'Turbo mode, frame rate, stage size, hat when they or the window size change, suggested stage size for the window, device pixel ratio. Clone limit, limits, pen quality and interpolation are fixed in this app.'],
     // Saving / Files
     'local-storage.js': ['Local Storage', 'Save data on this computer.', 'Values that stay after closing; separate namespaces; hat when another window changes them.'],
     'Files-Expanded.js': ['Files', 'Open and save files.', 'Open files or folders as text, data URL, base64 or hex, download text or URLs as files, keep stored files, sizes and dates, styled file picker.'],
