@@ -164,7 +164,7 @@ export default function patchCollapse (ScratchBlocks) {
     const setFold = (block, fold) => {
         const old = block.pmFold_ ? JSON.stringify(block.pmFold_) : null;
         const clean = fold && (fold.width || fold.label) ? {
-            ...(fold.width ? {width: Math.round(fold.width)} : {}),
+            ...(fold.width ? {width: Math.ceil(fold.width)} : {}),
             ...(fold.label ? {label: fold.label} : {})
         } : null;
         const now = clean ? JSON.stringify(clean) : null;
@@ -563,7 +563,7 @@ export default function patchCollapse (ScratchBlocks) {
             let width = labelWidth;
             for (const g of groups) {
                 for (const seg of g.segments) {
-                    if (x && x + seg.items[0].gap + seg.width > limit) {
+                    if (x && x + seg.items[0].gap + seg.width > limit + 0.01) { // a hair over from adding up decimal widths still fits
                         lines.push([]);
                         x = 0;
                     }
