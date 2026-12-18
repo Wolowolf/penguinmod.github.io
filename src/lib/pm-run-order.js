@@ -58,6 +58,21 @@ export default function patchRunOrder (ScratchBlocks) {
     };
 
     // ---- the badge ----
+    // Section 472, snap to grid (the Snap scripts to grid addon): the original rounds only the shift, so the script keeps the
+    // fraction of where it was dropped and two scripts on the same grid cell differ by fractions, which then decide
+    // the run order before x does. This one puts the script exactly on the cell.
+    B.BlockSvg.prototype.snapToGrid = function () {
+        if (!this.workspace || this.workspace.isDragging() || this.getParent() || this.isInFlyout) return;
+        const grid = this.workspace.getGrid();
+        if (!grid || !grid.shouldSnap()) return;
+        const size = grid.getSpacing();
+        const half = size / 2;
+        const at = this.getRelativeToSurfaceXY();
+        const x = Math.round((at.x - half) / size) * size + half;
+        const y = Math.round((at.y - half) / size) * size + half;
+        if (x !== at.x || y !== at.y) this.moveBy(x - at.x, y - at.y);
+    };
+
     B.BlockSvg.prototype.pmSetOrder_ = function (order) {
         if (order === this.pmOrder_) return;
         this.pmOrder_ = order;
