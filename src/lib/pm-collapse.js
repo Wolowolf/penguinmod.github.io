@@ -939,7 +939,7 @@ export default function patchCollapse (ScratchBlocks) {
             return originalDrawBottom.call(this, steps, cursorY);
         } finally {
             this.nextConnection = next;
-            next.setOffsetInBlock(B.BlockSvg.NOTCH_WIDTH, cursorY - B.BlockSvg.JOIN_OVERLAP);
+            next.setOffsetInBlock(B.BlockSvg.NOTCH_WIDTH, cursorY);
         }
     };
     // a merged block's hidden blocks take no room
@@ -948,7 +948,7 @@ export default function patchCollapse (ScratchBlocks) {
         if (!this.pmAbsorbed_) return originalHeightWidth.call(this);
         const next = this.getNextBlock();
         return next ? next.getHeightWidth() :
-            {height: B.BlockSvg.NOTCH_HEIGHT + B.BlockSvg.JOIN_OVERLAP, width: 0};
+            {height: B.BlockSvg.NOTCH_HEIGHT, width: 0};
     };
 
     const removeOverlay = block => {

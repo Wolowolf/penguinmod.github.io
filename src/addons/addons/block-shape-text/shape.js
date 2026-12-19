@@ -134,32 +134,26 @@ export default async function ({ addon, console }) {
       BlockSvg.NOTCH_START_PADDING = 0;
       BlockSvg.NOTCH_SPAN = span;
       BlockSvg.NOTCH_LEFT_DROP = shape === "cut" ? depth : 0;
-      // NOTCH_PATH_INNER: the dent at the bottom of a C mouth, drawn from the wall. The block in the mouth sits
-      // JOIN_OVERLAP further left and lower, so this dent is that much smaller and stays inside its bump (no gap);
-      // starting at the wall, it never cuts into the wall when the mouth is empty.
-      // NOTCH_PATH_MOUTH: the bump at the top of a C mouth, drawn from JOIN_OVERLAP left of NOTCH_SPAN (in line with
-      // the block inside, which sits that far into the wall) and cut off where it meets the wall, so its tip has no
-      // step; NOTCH_MOUTH_DROP is how far below the mouth top it meets the wall.
-      const o = BlockSvg.JOIN_OVERLAP || 0;
+      // NOTCH_PATH_INNER: the dent at the bottom of a C mouth (the same as a block's top notch), drawn from the wall.
+      // NOTCH_PATH_MOUTH: the bump at the top of a C mouth (the same as a block's bottom notch);
+      // NOTCH_MOUTH_DROP is how far below the mouth top it meets the wall.
+      // Blocks sit exactly edge to edge: both edges of a join lie on the same line, and stack blocks are drawn
+      // without smoothing (scratch-blocks renderDraw_), so every screen pixel belongs to exactly one of them.
       if (shape === "cut") {
         BlockSvg.NOTCH_PATH_LEFT = `l ${span} ${-depth} `;
         BlockSvg.NOTCH_PATH_RIGHT = `l ${-span} ${depth} `;
-        BlockSvg.NOTCH_PATH_INNER = `v ${depth - o} l ${span - o} ${o - depth} `;
-        BlockSvg.NOTCH_MOUTH_DROP = (depth * (span - o)) / span;
-        BlockSvg.NOTCH_PATH_MOUTH = `l ${o - span} ${BlockSvg.NOTCH_MOUTH_DROP} `;
+        BlockSvg.NOTCH_PATH_INNER = `v ${depth} ${BlockSvg.NOTCH_PATH_LEFT}`;
       } else if (shape === "saw") {
         BlockSvg.NOTCH_PATH_LEFT = `l ${span} ${depth} v ${-depth} `;
         BlockSvg.NOTCH_PATH_RIGHT = `v ${depth} l ${-span} ${-depth} `;
-        BlockSvg.NOTCH_PATH_INNER = `l ${span - o} ${depth - o} v ${o - depth} `;
-        BlockSvg.NOTCH_MOUTH_DROP = (depth * o) / span;
-        BlockSvg.NOTCH_PATH_MOUTH = `v ${depth} l ${o - span} ${BlockSvg.NOTCH_MOUTH_DROP - depth} `;
+        BlockSvg.NOTCH_PATH_INNER = BlockSvg.NOTCH_PATH_LEFT;
       } else {
         BlockSvg.NOTCH_PATH_LEFT = `l ${span / 2} ${depth} l ${span / 2} ${-depth} `;
         BlockSvg.NOTCH_PATH_RIGHT = `l ${-span / 2} ${depth} l ${-span / 2} ${-depth} `;
-        BlockSvg.NOTCH_PATH_INNER = `l ${span / 2 - o} ${depth - o} l ${span / 2} ${o - depth} `;
-        BlockSvg.NOTCH_MOUTH_DROP = (2 * depth * o) / span;
-        BlockSvg.NOTCH_PATH_MOUTH = `l ${-span / 2} ${depth} l ${o - span / 2} ${BlockSvg.NOTCH_MOUTH_DROP - depth} `;
+        BlockSvg.NOTCH_PATH_INNER = BlockSvg.NOTCH_PATH_LEFT;
       }
+      BlockSvg.NOTCH_MOUTH_DROP = BlockSvg.NOTCH_LEFT_DROP;
+      BlockSvg.NOTCH_PATH_MOUTH = BlockSvg.NOTCH_PATH_RIGHT;
 
       /* Custom Notch API Support (switch/case): as wide as the narrow V (a curvy notch squeezed into a right-angle
          notch's width is hard to read), at the left edge; the bump first moves from NOTCH_SPAN to its own width */
