@@ -75,7 +75,6 @@ export const CONCEPTS = [
             option: text => sub(text, /(^|\s)#(?=\s|$)/g, '$1number')
         },
         symbols: {
-            label: text => sub(text, /\bnumber of\b/g, '# of'),
             option: (text, ctx) => (text === 'number' && /^looks_(costume|backdrop)numbername$/.test(ctx.type) ? '#' : undefined)
         }
     },
