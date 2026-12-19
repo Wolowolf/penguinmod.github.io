@@ -4,7 +4,8 @@
  * block above reaching a little under the next one (the notch shapes in the block-shape-text addon).
  *
  * The unit is BlockSvg.NOTCH_HEIGHT (4 at the default padding): row heights, block widths and script positions are
- * multiples of it, and the zoom only takes values where the unit is a whole number of screen pixels.
+ * multiples of it, and the zoom only takes values where the unit is a whole number of screen pixels. Far out
+ * (CRISP_LEVEL and below) nothing is smoothed, so there are no seams at any zoom and it changes freely.
  */
 const EPSILON = 1e-6;
 
@@ -86,9 +87,11 @@ export default function (B) {
     // ---- zoom levels: the unit is 1, 2, 3, … screen pixels ----
     const levelOf = scale => scale * unit() * devicePixelRatio;
     const scaleOf = level => level / (unit() * devicePixelRatio);
+    const crispLevel = () => B.BlockSvg.CRISP_LEVEL || 1;
+    const snapLevel = level => (level < crispLevel() ? level : Math.round(level));
     const clampLevel = (workspace, level) => {
         const {minScale, maxScale} = workspace.options.zoomOptions;
-        const low = Math.max(1, Math.round(levelOf(minScale || 0)));
+        const low = snapLevel(levelOf(minScale || 0.01));
         const high = maxScale ? Math.max(low, Math.floor(levelOf(maxScale) + EPSILON)) : Infinity;
         return Math.min(high, Math.max(low, level));
     };
@@ -107,10 +110,10 @@ export default function (B) {
     };
     const setScale = B.WorkspaceSvg.prototype.setScale;
     B.WorkspaceSvg.prototype.setScale = function (scale) {
-        const level = Math.round(clampLevel(this, levelOf(scale)));
+        const level = snapLevel(clampLevel(this, levelOf(scale)));
         withoutLimits(this, () => setScale.call(this, scaleOf(level)));
         // far out, slants are too small to blend: everything in the code area is drawn without smoothing
-        const rendering = level <= (B.BlockSvg.CRISP_LEVEL || 1) ? 'crispEdges' : 'auto';
+        const rendering = level <= crispLevel() + EPSILON ? 'crispEdges' : 'auto';
         if (this.pmRendering_ !== rendering) {
             this.pmRendering_ = rendering;
             this.svgBlockCanvas_.setAttribute('shape-rendering', rendering);
@@ -124,10 +127,10 @@ export default function (B) {
         // small steps (touchpad) add up until the next level is reached
         if (this.pmZoomScale_ !== this.scale) this.pmZoomLevel_ = level;
         const wanted = clampLevel(this, this.pmZoomLevel_ * Math.pow(speed, amount));
-        let next = Math.round(wanted);
+        let next = snapLevel(wanted);
         // a whole step (button, key, wheel notch) always changes the zoom
-        if (Math.abs(amount) >= 1 && Math.abs(next - level) < 0.5) {
-            next = clampLevel(this, Math.round(level) + Math.sign(amount));
+        if (Math.abs(amount) >= 1 && Math.abs(next - level) < EPSILON) {
+            next = snapLevel(clampLevel(this, Math.round(level) + Math.sign(amount)));
         }
         this.pmZoomLevel_ = Math.abs(next - wanted) <= 0.5 ? wanted : next;
         if (Math.abs(next - level) > EPSILON) {
