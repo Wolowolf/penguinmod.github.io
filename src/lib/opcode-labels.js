@@ -124,7 +124,7 @@ const messages = defineMessages({
         id: 'pm.opcodeLabels.tintColor'
     },
     looks_getSpriteVisible: {
-        defaultMessage: 'shown?',
+        defaultMessage: 'shown',
         description: 'Label for the visible monitor when shown on the stage',
         id: 'pm.opcodeLabels.getSpriteVisible'
     },
@@ -234,12 +234,12 @@ const messages = defineMessages({
         id: 'pm.opcodeLabels.fps'
     },
     sensing_mousedown: {
-        defaultMessage: 'mouse down?',
+        defaultMessage: 'mouse down',
         description: 'Label for the mouse down monitor when shown on the stage',
         id: 'gui.opcodeLabels.mousedown'
     },
     sensing_mouseclicked: {
-        defaultMessage: 'mouse clicked?',
+        defaultMessage: 'mouse clicked',
         description: 'Label for the mouse clicked monitor when shown on the stage',
         id: 'gui.opcodeLabels.mouseclicked'
     },
@@ -259,17 +259,17 @@ const messages = defineMessages({
         id: 'pm.opcodeLabels.getclipboard'
     },
     sensing_getdragmode: {
-        defaultMessage: 'draggable?',
+        defaultMessage: 'draggable',
         description: 'Label for the draggable monitor when shown on the stage',
         id: 'gui.opcodeLabels.getdragmode'
     },
     sensing_loud: {
-        defaultMessage: 'loud?',
+        defaultMessage: 'loud',
         description: 'Label for the loud monitor when shown on the stage',
         id: 'gui.opcodeLabels.loud'
     },
     sensing_loggedin: {
-        defaultMessage: 'logged in?',
+        defaultMessage: 'logged in',
         description: 'Label for the logged in monitor when shown on the stage',
         id: 'pm.opcodeLabels.loggedin'
     }

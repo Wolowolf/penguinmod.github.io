@@ -133,7 +133,7 @@ export const CONCEPTS = [
     // pictures (symbols mode only); "volume heard" before "volume": the first concept wins a tie
     {id: 'volumeHeard', word: 'volume heard', symbol: 'microphone', icon: {name: 'microphone', label: /\bvolume heard\b/, option: /^volume heard$/, value: /^LOUDNESS$/}},
     {id: 'sound', word: 'sound / volume', symbol: 'speaker', icon: {name: 'speaker', label: /\b(sounds?|volume)\b/}},
-    {id: 'show', word: 'show / shown?', symbol: 'eye', icon: {name: 'eye', label: ctx => (SHOW_HIDE.test(ctx.type) ? /^show\b/ : /\bshown(?=\?)/)}},
+    {id: 'show', word: 'show / shown', symbol: 'eye', icon: {name: 'eye', label: ctx => (SHOW_HIDE.test(ctx.type) ? /^show\b/ : /\bshown\b/)}},
     {id: 'hide', word: 'hide', symbol: 'crossed eye', icon: {name: 'eyeCrossed', label: ctx => (SHOW_HIDE.test(ctx.type) ? /^hide\b/ : undefined)}},
     {id: 'delete', word: 'delete', symbol: 'bin', icon: {name: 'bin', label: /\bdelete\b/}},
     {id: 'random', word: 'pick random / random', symbol: 'dice', icon: {name: 'dice', label: /\b(pick )?random\b/, option: /^random\b/, value: /^_random_$/}},

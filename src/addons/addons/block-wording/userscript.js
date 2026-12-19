@@ -90,7 +90,7 @@ export default async function ({addon}) {
             if (before.trim()) pieces.push({text: before.trim(), joined});
             pieces.push({word: best.match[0], name: best.icon.name});
             rest = rest.slice(best.match.index + best.match[0].length);
-            joined = !/^\s/.test(rest); // "shown?": the "?" sits right after the eye
+            joined = !/^\s/.test(rest); // text glued to the picture stays glued
         }
         if (!pieces.length) return null;
         if (rest.trim()) pieces.push({text: rest.trim(), joined});
