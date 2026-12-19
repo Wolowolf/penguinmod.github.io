@@ -87,6 +87,7 @@ export default async function ({ addon, console }) {
     function updateAllBlocks() {
       const workspace = Blockly.getMainWorkspace();
       if (workspace) {
+        workspace.pmFitZoom(); // another padding: other zoom levels (pm-whole-pixels.js)
         if (vm.editingTarget) {
           vm.emitWorkspaceUpdate();
         }
@@ -137,27 +138,36 @@ export default async function ({ addon, console }) {
       // NOTCH_PATH_INNER: the dent at the bottom of a C mouth (the same as a block's top notch), drawn from the wall.
       // NOTCH_PATH_MOUTH: the bump at the top of a C mouth (the same as a block's bottom notch);
       // NOTCH_MOUTH_DROP is how far below the mouth top it meets the wall.
-      // Blocks sit exactly edge to edge: both edges of a join lie on the same line, and stack blocks are drawn
-      // without smoothing (scratch-blocks renderDraw_), so every screen pixel belongs to exactly one of them.
+      // Section 475: a bump is `under` deeper than the dent it fills. The next block is drawn over that part, so its
+      // smoothed slants blend with the block above instead of letting the background through.
+      const unit = BlockSvg.NOTCH_HEIGHT;
+      const under = unit * (shape === "saw" ? 0.6 : 0.75);
+      BlockSvg.CRISP_LEVEL = shape === "saw" ? 2 : 1; // zoom levels drawn without smoothing (pm-whole-pixels.js)
       if (shape === "cut") {
+        const side = (under * span) / depth;
         BlockSvg.NOTCH_PATH_LEFT = `l ${span} ${-depth} `;
-        BlockSvg.NOTCH_PATH_RIGHT = `l ${-span} ${depth} `;
+        BlockSvg.NOTCH_PATH_RIGHT = `h ${side} l ${-span - side} ${depth + under} `;
         BlockSvg.NOTCH_PATH_INNER = `v ${depth} ${BlockSvg.NOTCH_PATH_LEFT}`;
       } else if (shape === "saw") {
+        const side = unit / 4;
+        const rise = ((span + side) * depth) / span;
         BlockSvg.NOTCH_PATH_LEFT = `l ${span} ${depth} v ${-depth} `;
-        BlockSvg.NOTCH_PATH_RIGHT = `v ${depth} l ${-span} ${-depth} `;
+        BlockSvg.NOTCH_PATH_RIGHT = `h ${side} v ${under + rise} l ${-span - side} ${-rise} `;
         BlockSvg.NOTCH_PATH_INNER = BlockSvg.NOTCH_PATH_LEFT;
       } else {
+        const side = (under * span) / 2 / depth;
         BlockSvg.NOTCH_PATH_LEFT = `l ${span / 2} ${depth} l ${span / 2} ${-depth} `;
-        BlockSvg.NOTCH_PATH_RIGHT = `l ${-span / 2} ${depth} l ${-span / 2} ${-depth} `;
+        BlockSvg.NOTCH_PATH_RIGHT = `h ${side} l ${-span / 2 - side} ${depth + under} l ${-span / 2} ${-depth} `;
         BlockSvg.NOTCH_PATH_INNER = BlockSvg.NOTCH_PATH_LEFT;
       }
-      BlockSvg.NOTCH_MOUTH_DROP = BlockSvg.NOTCH_LEFT_DROP;
+      BlockSvg.NOTCH_MOUTH_DROP = BlockSvg.NOTCH_LEFT_DROP + under;
       BlockSvg.NOTCH_PATH_MOUTH = BlockSvg.NOTCH_PATH_RIGHT;
+      BlockSvg.STATEMENT_INPUT_EDGE_WIDTH = Math.max(1, Math.round((4 * GRID_UNIT) / unit)) * unit;
 
       /* Custom Notch API Support (switch/case): as wide as the narrow V (a curvy notch squeezed into a right-angle
          notch's width is hard to read), at the left edge; the bump first moves from NOTCH_SPAN to its own width */
       const customSpan = oldWidth * 0.6;
+      const deep = unit * 1.25; // `under` for these steeper notches
 
       // Where an item (text, input, picture) next to a notch may start: the first x, from the notch's start, where
       // the notch is at most (its top gap - 1) deep, plus 1 (section 441). gap = space between the row's top and the
@@ -178,7 +188,8 @@ export default async function ({ addon, console }) {
         }
         const scaleX = customSpan / pathWidth(notch.ogLeft);
         notch.left = scalePathXY(notch.ogLeft, scaleX, 1);
-        notch.right = (customSpan === span ? "" : `h ${customSpan - span} `) + scalePathXY(notch.ogRight, scaleX, 1);
+        const right = scalePathXY(notch.ogRight, scaleX, 1);
+        notch.right = `h ${customSpan - span + unit / 2} v ${deep} h ${-unit / 2} ${right} v ${-deep} `;
       });
 
       BlockSvg.INPUT_SHAPE_HEXAGONAL_WIDTH = 12 * GRID_UNIT * multiplier;

@@ -520,7 +520,7 @@ class Blocks extends React.Component {
             const {scrollX, scrollY, scale} = this.props.workspaceMetrics.targets[this.props.vm.editingTarget.id];
             this.workspace.scrollX = scrollX;
             this.workspace.scrollY = scrollY;
-            this.workspace.scale = scale;
+            this.workspace.setScale(scale);
             this.workspace.resize();
         }
         // section 365: show a new error's script once the scroll position is back
@@ -898,8 +898,7 @@ Blocks.propTypes = {
             scrollbarHover: PropTypes.string,
             insertionMarker: PropTypes.string,
             insertionMarkerOpacity: PropTypes.number,
-            fieldShadow: PropTypes.string,
-            dragShadowOpacity: PropTypes.number
+            fieldShadow: PropTypes.string
         }),
         comments: PropTypes.bool,
         collapse: PropTypes.bool
@@ -936,8 +935,7 @@ Blocks.defaultOptions = {
         scrollbarHover: '#CECDCE',
         insertionMarker: '#000000',
         insertionMarkerOpacity: 1,
-        fieldShadow: 'rgba(255, 255, 255, 0.3)',
-        dragShadowOpacity: 0.6
+        fieldShadow: 'rgba(255, 255, 255, 0.3)'
     },
     comments: true,
     collapse: true,
