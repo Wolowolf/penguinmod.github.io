@@ -218,7 +218,48 @@ export const findOptionIcon = (icons, text, value, fixed, type) => {
     return null;
 };
 
-// shared by the setting and by compacted blocks (section 446), which always show the symbols of labels
+// a picture: an <svg> of plain filled paths in the colour of its class
+const SVG_NS = 'http://www.w3.org/2000/svg';
+export const ICON_SIZE = 16; // block units, the height of the block text
+export const makeIcon = name => {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('width', ICON_SIZE);
+    svg.setAttribute('height', ICON_SIZE);
+    for (const d of ICONS[name]) {
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill-rule', 'evenodd');
+        svg.appendChild(path);
+    }
+    return svg;
+};
+// a block text split into texts and pictures, or null when it has no picture
+export const splitIcons = (icons, text, ctx) => {
+    if (!icons.length) return null;
+    const pieces = [];
+    let rest = text;
+    let joined = false;
+    for (;;) {
+        let best = null;
+        for (const icon of icons) {
+            const re = typeof icon.label === 'function' ? icon.label(ctx) : icon.label;
+            const match = re && re.exec(rest);
+            if (match && (!best || match.index < best.match.index)) best = {icon, match};
+        }
+        if (!best) break;
+        const before = rest.slice(0, best.match.index);
+        if (before.trim()) pieces.push({text: before.trim(), joined});
+        pieces.push({word: best.match[0], name: best.icon.name});
+        rest = rest.slice(best.match.index + best.match[0].length);
+        joined = !/^\s/.test(rest); // text glued to the picture stays glued
+    }
+    if (!pieces.length) return null;
+    if (rest.trim()) pieces.push({text: rest.trim(), joined});
+    return pieces;
+};
+
+// shared by the setting and by compacted blocks (section 446), which always show every symbol, in words mode too
 export const isEnglish = locale => /^en(-|$)/.test(locale || 'en');
 export const applyRules = (list, text, ctx) => {
     for (const rule of list) {
@@ -227,4 +268,18 @@ export const applyRules = (list, text, ctx) => {
     }
     return text;
 };
-export const SYMBOL_LABEL_RULES = CONCEPTS.filter(c => c.symbols && c.symbols.label).map(c => c.symbols.label);
+const symbolRules = kind => CONCEPTS.filter(c => c.symbols && c.symbols[kind]).map(c => c.symbols[kind]);
+const SYMBOL_LABEL_RULES = symbolRules('label');
+const SYMBOL_OPTION_RULES = symbolRules('option');
+const LABEL_ICONS = CONCEPTS.filter(c => c.icon && c.icon.label).map(c => c.icon);
+const OPTION_ICONS = CONCEPTS.filter(c => c.icon && c.icon.option).map(c => c.icon);
+// a block text in symbols: [{text} | {word, name (of the picture)}]
+export const symbolLabel = (text, ctx) => {
+    const changed = applyRules(SYMBOL_LABEL_RULES, text, ctx);
+    return splitIcons(LABEL_ICONS, changed, ctx) || [{text: changed}];
+};
+// a menu item in symbols: {rest (its text), name (of the picture, if any), after}
+export const symbolOption = (text, value, fixed, type) => {
+    if (fixed) text = applyRules(SYMBOL_OPTION_RULES, text, {type});
+    return findOptionIcon(OPTION_ICONS, text, value, fixed, type) || {rest: text};
+};

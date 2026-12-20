@@ -9,7 +9,8 @@
 // a space, wrapped at a width set by dragging the right edge (unset: about square, at most half the code area); a
 // line breaks between blocks or before a field or menu (the width snaps to the widest part that cannot break).
 // " ⟦" stays on the line of its block's words and of the first block inside; "⟧" on the line of the block before
-// it. Short forms (section 466): labels always in their symbols (Block wording), units right after their value
+// it. Short forms (section 466): words and menu items always in their symbols
+// (Block wording, in words mode too: section 480), units right after their value
 // (1s, 90°), "repeat 10" as "10×", "then" before a mouth left out, long typed texts cut with "…", identical blocks
 // one after another shown once with "×n" underlined in their colour.
 // Pictures stay pictures (their hidden word is kept for search only). Double-click, a click on the right edge,
@@ -17,7 +18,7 @@
 // and shows it as a tooltip. Saved per block as pmFold {width, label} (VM); the head's are used,
 // the label in bold at the start of the first line.
 
-import {SYMBOL_LABEL_RULES, applyRules, isEnglish, isOwnText} from '../addons/addons/block-wording/dictionary.js';
+import {makeIcon, symbolLabel, symbolOption, isEnglish, isFixedMenu, isOwnText} from '../addons/addons/block-wording/dictionary.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const BACKGROUND = '#000000'; // fixed on purpose: the user's choice
@@ -39,6 +40,7 @@ const PICTURE_TEXT = {
     'microphone': '🎤',
     'speaker': '🔈',
     'eye': '👁',
+    'eyeCrossed': '🙈',
     'bin': '🗑',
     'dice': '🎲',
     'hourglass': '⌛',
@@ -61,6 +63,13 @@ const PICTURE_TEXT = {
     'folder': '📁',
     'gamepad': '🎮',
     'list': '☰'
+};
+
+// the pictures of the Block wording dictionary, each made once: the drawing copies them
+const icons = new Map();
+const iconPiece = (name, owner) => {
+    if (!icons.has(name)) icons.set(name, makeIcon(name));
+    return {picture: {node: icons.get(name), name}, plain: PICTURE_TEXT[name] || '', owner};
 };
 
 const svg = (name, attrs, parent) => {
@@ -234,28 +243,51 @@ export default function patchCollapse (ScratchBlocks) {
         const match = /([a-z-]+)\.svg$/i.exec(src || '');
         return match ? match[1] : '';
     };
+    // no text or value of the block before this field (a verb has a picture only there)
+    const startsBlock = (block, field) => {
+        for (const input of block.inputList) {
+            for (const other of input.fieldRow) {
+                if (other === field) return true;
+                if (!(other instanceof B.FieldImage) && !other.pmPicture_) return false;
+            }
+            if (input.connection) return false;
+        }
+        return true;
+    };
+    // a menu item in symbols: {rest, name, after}
+    const menuItem = field => {
+        const text = field.getText();
+        const block = field.sourceBlock_;
+        if (!english() || !block || field.imageJson_ || (B.FieldVariable && field instanceof B.FieldVariable)) {
+            return {rest: text};
+        }
+        const value = field.getValue();
+        const fixed = isFixedMenu(block.type, field.menuGenerator_);
+        // words mode changed the item: start from the text it was made from
+        const source = fixed && field.pmSourceOptions_ &&
+            field.pmSourceOptions_().find(option => String(option[1]) === String(value));
+        return symbolOption(source && typeof source[0] === 'string' ? source[0] : text, value, fixed, block.type);
+    };
     const fieldPieces = (field, owner, out, afterMouth) => {
         if ((B.FieldExpandable && field instanceof B.FieldExpandable) ||
             (B.FieldVerticalSeparator && field instanceof B.FieldVerticalSeparator)) return;
         const words = onBlack(owner.getColour());
         const last = out[out.length - 1];
         const afterValue = !!last && !last.label;
-        if (field instanceof B.FieldImage) {
+        const image = field instanceof B.FieldImage ? {src: field.src_, size: field.size_} :
+            field.pmPicture_; // a picture shown as a word in words mode
+        if (image) {
             if (afterMouth) return; // the loop arrow under a C mouth
-            const size = field.size_ || {width: PICTURE_SIZE, height: PICTURE_SIZE};
-            out.push({picture: {src: field.src_, ratio: size.width / (size.height || 1)},
-                plain: PICTURE_TEXT[pictureName(field.src_)] || field.getText() || '',
+            const size = image.size || {width: PICTURE_SIZE, height: PICTURE_SIZE};
+            out.push({picture: {src: image.src, ratio: size.width / (size.height || 1)},
+                plain: PICTURE_TEXT[pictureName(image.src)] || field.getText() || '',
                 owner,
                 label: true});
             return;
         }
         // a label drawn as a picture (Block wording): the picture, never its hidden word
-        const element = field.textElement_;
-        if (field.iconName_ && element && element.tagName.toLowerCase() === 'svg') {
-            out.push({picture: {node: element, name: field.iconName_},
-                plain: PICTURE_TEXT[field.iconName_] || '',
-                owner,
-                label: true});
+        if (field.iconName_) {
+            out.push({...iconPiece(field.iconName_, owner), label: true});
             return;
         }
         if ((B.FieldColourSlider && field instanceof B.FieldColourSlider) ||
@@ -264,13 +296,15 @@ export default function patchCollapse (ScratchBlocks) {
             return;
         }
         if (field instanceof B.FieldLabel && !field.EDITABLE) {
-            let text = field.getText();
+            const text = field.getText();
+            if (!text) return;
             // the symbols of the Block wording setting, whatever it is set to; a unit sticks to its value
             const block = field.sourceBlock_;
-            if (text && english() && !(block && isOwnText(block.type))) {
-                text = applyRules(SYMBOL_LABEL_RULES, text, {type: block && block.type, afterValue});
-            }
-            if (text) out.push({text, colour: words, owner, label: true, tight: afterValue && UNIT.test(text)});
+            const source = field.pmSource_ && field.pmSource_.shown === text ? field.pmSource_.text : text;
+            const pieces = english() && block && !isOwnText(block.type) ?
+                symbolLabel(source, {type: block.type, afterValue, first: startsBlock(block, field)}) : [{text}];
+            pieces.forEach((piece, i) => out.push(piece.name ? {...iconPiece(piece.name, owner), label: true} :
+                {text: piece.text, colour: words, owner, label: true, tight: !i && afterValue && UNIT.test(piece.text)}));
             return;
         }
         if (B.FieldCheckboxOriginal && field instanceof B.FieldCheckboxOriginal) { // the block's own tick or cross
@@ -285,19 +319,15 @@ export default function patchCollapse (ScratchBlocks) {
             return;
         }
         // a menu item drawn with a picture (Block wording): the picture and the words beside it stay on one line
-        const item = field.pmIcon_ && field.pmItem_;
-        const text = item ? item.rest : field.getText();
+        const item = field instanceof B.FieldDropdown ? menuItem(field) : {rest: field.getText()};
+        const text = item.rest;
         const chars = Array.from(text);
         const cut = chars.length > MAX_TEXT;
-        const shown = item && !text ? [] : [{text: text === '' ? '""' : (cut ? `${chars.slice(0, MAX_TEXT - 1).join('')}…` : text),
+        const shown = item.name && !text ? [] : [{text: text === '' ? '""' : (cut ? `${chars.slice(0, MAX_TEXT - 1).join('')}…` : text),
             ...(cut ? {full: text} : {}),
             colour: VALUE,
             owner}];
-        if (item) {
-            shown.splice(item.after ? 1 : 0, 0, {picture: {node: field.pmIcon_, name: item.name},
-                plain: PICTURE_TEXT[item.name] || '',
-                owner});
-        }
+        if (item.name) shown.splice(item.after ? 1 : 0, 0, iconPiece(item.name, owner));
         shown[0].field = true;
         out.push(...shown);
     };

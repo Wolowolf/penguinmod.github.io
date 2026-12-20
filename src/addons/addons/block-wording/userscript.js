@@ -1,7 +1,8 @@
 // "Block wording" app setting (section 428): shows the symbols or the words of the concepts in dictionary.js.
 // Blocks are changed while they are made (labels, menu items, the turn pictures), so blocks in the palette,
 // the code area, search and every extension follow it; the project itself is not changed.
-import {CONCEPTS, ICONS, isEnglish, isOwnText, isFixedMenu, findOptionIcon, applyRules as apply} from './dictionary.js';
+import {CONCEPTS, ICON_SIZE, makeIcon, splitIcons, isEnglish, isOwnText, isFixedMenu, findOptionIcon,
+    applyRules as apply} from './dictionary.js';
 import paletteRefresher from '../../libraries/common/cs/palette-refresh.js';
 
 export default async function ({addon}) {
@@ -30,24 +31,9 @@ export default async function ({addon}) {
     // the rules match English texts: in other languages blocks keep their translation (no English word mixed in)
     const english = () => isEnglish(Blockly.ScratchMsgs && Blockly.ScratchMsgs.currentLocale_);
 
-    // pictures: a nested <svg> of plain filled paths; on a block it takes the class (so the ink) of the text it
-    // replaces, in a menu the menu item's text colour
-    const SVG_NS = 'http://www.w3.org/2000/svg';
-    const ICON_SIZE = 16; // block units, the height of the block text
+    // pictures: on a block they take the class (so the ink) of the text they replace, in a menu the menu item's
+    // text colour
     const ICON_GAP = 4; // between a picture and the text right after it in a menu field
-    const makeIcon = name => {
-        const svg = document.createElementNS(SVG_NS, 'svg');
-        svg.setAttribute('viewBox', '0 0 16 16');
-        svg.setAttribute('width', ICON_SIZE);
-        svg.setAttribute('height', ICON_SIZE);
-        for (const d of ICONS[name]) {
-            const path = document.createElementNS(SVG_NS, 'path');
-            path.setAttribute('d', d);
-            path.setAttribute('fill-rule', 'evenodd');
-            svg.appendChild(path);
-        }
-        return svg;
-    };
     // a label that shows a picture; its text stays the word (search, collapsed blocks, copying)
     function IconLabel (word, name, cls) {
         Blockly.FieldLabel.call(this, word, cls);
@@ -72,30 +58,6 @@ export default async function ({addon}) {
     IconLabel.prototype.render_ = function () {
         this.size_.width = ICON_SIZE;
     };
-    // a block text split into texts and pictures, or null when it has no picture
-    const splitIcons = (text, ctx) => {
-        if (!rules.iconLabel.length) return null;
-        const pieces = [];
-        let rest = text;
-        let joined = false;
-        for (;;) {
-            let best = null;
-            for (const icon of rules.iconLabel) {
-                const re = typeof icon.label === 'function' ? icon.label(ctx) : icon.label;
-                const match = re && re.exec(rest);
-                if (match && (!best || match.index < best.match.index)) best = {icon, match};
-            }
-            if (!best) break;
-            const before = rest.slice(0, best.match.index);
-            if (before.trim()) pieces.push({text: before.trim(), joined});
-            pieces.push({word: best.match[0], name: best.icon.name});
-            rest = rest.slice(best.match.index + best.match[0].length);
-            joined = !/^\s/.test(rest); // text glued to the picture stays glued
-        }
-        if (!pieces.length) return null;
-        if (rest.trim()) pieces.push({text: rest.trim(), joined});
-        return pieces;
-    };
     // the picture at the start or end of a menu item, or null
     const fixedMenu = field => isFixedMenu(field.sourceBlock_ && field.sourceBlock_.type, field.menuGenerator_);
     const optionIcon = (field, text, value) => findOptionIcon(rules.iconOption, text, value, fixedMenu(field),
@@ -103,6 +65,7 @@ export default async function ({addon}) {
 
     // menu items: getOptions is what both the shown value and the opened menu read
     const originalGetOptions = Blockly.FieldDropdown.prototype.getOptions;
+    Blockly.FieldDropdown.prototype.pmSourceOptions_ = originalGetOptions; // read by compacted blocks (lib/pm-collapse.js)
     Blockly.FieldDropdown.prototype.getOptions = function () {
         const options = originalGetOptions.call(this);
         // a menu made by a function lists the user's own names (sprites, variables…): never replaced
@@ -134,7 +97,6 @@ export default async function ({addon}) {
             }
             return fieldRender.call(this);
         }
-        this.pmItem_ = found; // read by compacted blocks (lib/pm-collapse.js)
         const text = this.text_;
         this.text_ = found.rest;
         this.pmShift_ = ICON_SIZE + (found.rest ? ICON_GAP : 0);
@@ -217,7 +179,7 @@ export default async function ({addon}) {
                     } else if (field instanceof Blockly.FieldLabel) {
                         const text = field.getText();
                         const changed = apply(rules.label, text, {type, afterValue});
-                        const pieces = splitIcons(changed, {type, first});
+                        const pieces = splitIcons(rules.iconLabel, changed, {type, first});
                         first = false;
                         if (pieces) {
                             const fields = pieces.map(piece => {
@@ -234,6 +196,8 @@ export default async function ({addon}) {
                             field.dispose();
                         } else if (changed !== text) {
                             field.setText(changed);
+                            // the text it was made from, for compacted blocks (always in symbols)
+                            field.pmSource_ = {text, shown: changed};
                         }
                         afterValue = false;
                     } else if (field instanceof Blockly.FieldImage) {
@@ -241,6 +205,7 @@ export default async function ({addon}) {
                         if (word !== (field.src_ || '')) {
                             const label = new Blockly.FieldLabel(word);
                             label.setSourceBlock(this);
+                            label.pmPicture_ = {src: field.src_, size: field.size_}; // for compacted blocks
                             row[i] = label;
                             field.dispose();
                         }
