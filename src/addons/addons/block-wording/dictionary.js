@@ -9,10 +9,12 @@
 //   option(text, ctx) -> new text or undefined   (a menu item; ctx.type is the block type)
 //   image(src)        -> word or undefined       (a picture shown as a word in "words" mode)
 // A concept can also show a picture (an icon from ICONS, drawn in the ink of the text it replaces):
-//   icon: {name, label: regex or (ctx => regex), option: regex, value: regex}
-// "label" marks the words of a block text the icon replaces (one text can hold several icons); "option" the
-// words at the start of a menu item whose value matches "value" (so a sprite or costume named "random…" keeps
-// its name). The words stay the text of the block (search, other languages, words mode).
+//   icon: {name, label: regex or (ctx => regex), option: regex, value: regex, fixed: regex, menus: regex}
+// "label" marks the words of a block text the icon replaces (one text can hold several icons; ctx.first: the text
+// starts the block); "option" the words at the start or end of a menu item. "value" is a reserved menu value
+// (_random_), replaced in every menu; "fixed" a value replaced only in menus with a fixed list, so a sprite,
+// costume or variable named "width" keeps its name. The words stay the text of the block (search, other
+// languages, words mode). "menus" limits the option to these block types.
 
 const sub = (text, re, to) => (re.test(text) ? text.replace(re, to) : undefined);
 
@@ -21,16 +23,23 @@ const PLACE_MENUS = new Set([
     'motion_move_sprite_to_scene_side',
     'toastnotifs_menu_positions', 'toastnotifs_showToastNew', 'toastnotifs_showImageToast',
     'MouseCursor_menu_imagePositions',
-    'cubesterWindowControls_menu_MOVE', 'cubesterWindowControls_moveToPresets'
+    'cubesterWindowControls_menu_MOVE', 'cubesterWindowControls_moveToPresets',
+    'g1nxIrisText_menu_ALIGN', 'g1nxIrisText_setAlign',
+    'SPpopups_menu_ALIGNMENT', 'SPpopups_setPopupAlign', 'SPpopups_setInputAlign',
+    'pmTilemap_menu_edges', 'pmTilemap_usedArea', 'pmPathfinding_menu_properties', 'pmPathfinding_gridProperty',
+    'videoSensing_menu_direction', 'videoSensing_whenTilted',
+    'xeltallivSimple3D_menu_directions', 'xeltallivSimple3D_readMeasuredText',
+    'event_whenmousescrolled', 'sensing_mousescrolling'
 ]);
 const PLACES = [
     // longest first: "top left" before "top"
     [/^(top[ -]left)\b/, '↖'], [/^(top[ -]right)\b/, '↗'], [/^(bottom[ -]left)\b/, '↙'], [/^(bottom[ -]right)\b/, '↘'],
-    [/^(top|top-center)\b(?!-)/, '↑'], [/^(bottom|bottom-center)\b(?!-)/, '↓'],
+    [/^(top|top-center|up)\b(?!-)/, '↑'], [/^(bottom|bottom-center|down)\b(?!-)/, '↓'],
     [/^(left|center-left)\b(?!-)/, '←'], [/^(right|center-right)\b(?!-)/, '→']
 ];
 const KEYS = {'space': '␣', 'up arrow': '↑', 'down arrow': '↓', 'right arrow': '→', 'left arrow': '←'};
 const ROTATION_STYLES = {'left-right': '↔', 'up-down': '↕', 'all around': '↻', 'don\'t rotate': '⊘'};
+const exactly = text => sub(text, /^(===|exactly equals)/, 'exactly =');
 const bitsSide = text => sub(text, /^rotate bits (right|left)$/, (m, side) => `rotate bits ${side === 'right' ? '→' : '←'}`);
 
 // Pictures: 16 x 16 grid, plain filled shapes (no lines, no curves), drawn in the ink of the text they replace.
@@ -42,10 +51,37 @@ export const ICONS = {
     eyeCrossed: ['M0 8l5-5h6l5 5-5 5H5zM3 8l3 3h4l3-3-3-3H6zM6 6h4v4H6z', 'M1 13.6L13.6 1 15 2.4 2.4 15z'],
     bin: ['M2 3h12v2H2zM6 1h4v2H6z', 'M3 6h10v9H3zM5 8v5h2V8zM9 8v5h2V8z'],
     dice: ['M1 1h14v14H1zM3 3v3h3V3zM10 3v3h3V3zM6.5 6.5v3h3v-3zM3 10v3h3v-3zM10 10v3h3v-3z'],
-    hourglass: ['M2 1h12v2H2zM2 13h12v2H2zM4 4h8L8 8l4 4H4l4-4z']
+    hourglass: ['M2 1h12v2H2zM2 13h12v2H2zM4 4h8L8 8l4 4H4l4-4z'],
+    stop: ['M2 2h12v12H2z'],
+    play: ['M3 1l11 7-11 7z'],
+    pause: ['M3 2h4v12H3zM9 2h4v12H9z'],
+    resume: ['M3 1l11 7-11 7zM5 4.6v6.8L10.3 8z'], // hollow, like the button above the stage while paused
+    camera: ['M1 4h10v8H1z', 'M12 7l3-3v8l-3-3z'],
+    video: ['M1 2h14v12H1zM2 3v2h2V3zM5 3v2h2V3zM9 3v2h2V3zM12 3v2h2V3zM3 6v4h10V6zM2 11v2h2v-2zM5 11v2h2v-2zM9 11v2h2v-2zM12 11v2h2v-2z'],
+    note: ['M7 1h2v9H7z', 'M3 10h6v5H3z', 'M9 1l4 3v4L9 5z'],
+    pointer: ['M3 1l10 9H8.5l2.5 5-2 1-2.5-5L3 14z'],
+    fullscreen: ['M1 1h5v2H3v3H1zM10 1h5v5h-2V3h-3zM1 10h2v3h3v2H1zM13 10h2v5h-5v-2h3z'],
+    width: ['M0 8l5-5v4h6V3l5 5-5 5V9H5v4z'],
+    height: ['M8 0l5 5H9v6h4l-5 5-5-5h4V5H3z'],
+    keycap: ['M1 1h14v14H1zM3 3v9h10V3z', 'M7 4h2l2 7H9.2L9 9.8H7L6.8 11H5z'],
+    key: ['M0 3h8v10H0zM2.5 5.5v5h3v-5z', 'M8 6.5h8V12h-2.5V9.5H12V11H9.8V9.5H8z'],
+    lock: ['M2 7h12v8H2zM7 9v4h2V9z', 'M4 7V1h8v6h-2V3H6v4z'],
+    close: ['M3 1l5 5 5-5 2 2-5 5 5 5-2 2-5-5-5 5-2-2 5-5-5-5z'],
+    pen: ['M10 1l5 5-7.5 7.5-5-5z', 'M1.8 9.8l4.4 4.4L1 15z'],
+    clipboard: ['M2 2h3V1h6v1h3v13H2zM6 2v2h4V2zM4 6v2h8V6zM4 10v2h8v-2z'],
+    folder: ['M1 3h5l2 2h7v9H1z'],
+    gamepad: ['M2 4h12v2h1v7h-3l-2-2H6l-2 2H1V6h1zM4 5v1H3v2h1v1h2V8h1V6H6V5zM10 6v2h2V6z'],
+    list: ['M1 2h14v3H1zM1 6.5h14v3H1zM1 11h14v3H1z']
 };
-// blocks whose "show" / "hide" mean showing or hiding a sprite, a variable or a list on the stage
-const SHOW_HIDE = /^(looks_(show|hide|changeVisibilityOfSprite(Show|Hide))|data_(show|hide)(variable|list))$/;
+// the verb a block starts with, except in blocks where the picture would mislead ("stop checking" a case, "start
+// with" a transformation, triangles that are not drawn, the text block that hides what "show" names)
+const NOT_VERB = /^(control_exitCase|xeltallivSimple3D_matStart\w*|penP_setCullMode|g1nxIrisText_clearText)$/;
+const verb = re => ctx => (ctx.first && !NOT_VERB.test(ctx.type) ? re : undefined);
+const inBlocks = (types, re) => ctx => (types.test(ctx.type) ? re : undefined);
+// "key" is a key of the keyboard here, and a key of an encryption or a translation there
+const KEYBOARD_KEY = /^(sensing_keypressed|pmInputMap_pressKey|SPpopups_setForceClose|SPsoundWaves_(convertPressedKeyToNote|getKeyPressedDuration))$/;
+const RECORDING = /^SPrecording2_/; // "start" is also a place in a text (trim)
+const DATA_KEY = /^(gaimeriCryptoExtension|embintranslation)_/;
 
 export const CONCEPTS = [
     {
@@ -80,7 +116,7 @@ export const CONCEPTS = [
     },
     {
         id: 'keys', word: 'space / up arrow …', symbol: '␣ ↑ ↓ → ←',
-        symbols: {option: text => KEYS[text]}
+        symbols: {option: text => (Object.hasOwn(KEYS, text) ? KEYS[text] : undefined)}
     },
     {
         id: 'places', word: 'top left / top …', symbol: '↖ ↑ ↗ ← → ↙ ↓ ↘',
@@ -109,9 +145,10 @@ export const CONCEPTS = [
         symbols: {option: text => (text === 'sqrt' ? '√' : undefined)}
     },
     {
-        id: 'exactlyEqual', word: 'exactly =', symbol: '≡',
-        words: {label: text => sub(text, /^(===|exactly equals)/, 'exactly ='), option: text => (text === '===' ? 'exactly =' : undefined)},
-        symbols: {label: text => sub(text, /^(===|exactly equals)/, '≡'), option: text => (text === '===' ? '≡' : undefined)}
+        // the same in both modes: three bars mean a list
+        id: 'exactlyEqual', word: 'exactly =', symbol: 'exactly =',
+        words: {label: exactly, option: exactly},
+        symbols: {label: exactly, option: exactly}
     },
     {
         id: 'perpendicular', word: 'perpendicular to', symbol: '⊥',
@@ -132,12 +169,55 @@ export const CONCEPTS = [
     // pictures (symbols mode only); "volume heard" before "volume": the first concept wins a tie
     {id: 'volumeHeard', word: 'volume heard', symbol: 'microphone', icon: {name: 'microphone', label: /\bvolume heard\b/, option: /^volume heard$/, value: /^LOUDNESS$/}},
     {id: 'sound', word: 'sound / volume', symbol: 'speaker', icon: {name: 'speaker', label: /\b(sounds?|volume)\b/}},
-    {id: 'show', word: 'show / shown', symbol: 'eye', icon: {name: 'eye', label: ctx => (SHOW_HIDE.test(ctx.type) ? /^show\b/ : /\bshown\b/)}},
-    {id: 'hide', word: 'hide', symbol: 'crossed eye', icon: {name: 'eyeCrossed', label: ctx => (SHOW_HIDE.test(ctx.type) ? /^hide\b/ : undefined)}},
+    {id: 'show', word: 'show / shown', symbol: 'eye', icon: {name: 'eye', label: ctx => (verb(/^show\b/)(ctx) || /\bshown\b/), option: /^show$/, fixed: /^show$/}},
+    {id: 'hide', word: 'hide', symbol: 'crossed eye', icon: {name: 'eyeCrossed', label: verb(/^hide\b/), option: /^hide$/, fixed: /^hide$/}},
     {id: 'delete', word: 'delete', symbol: 'bin', icon: {name: 'bin', label: /\bdelete\b/}},
     {id: 'random', word: 'pick random / random', symbol: 'dice', icon: {name: 'dice', label: /\b(pick )?random\b/, option: /^random\b/, value: /^_random_$/}},
-    {id: 'wait', word: 'wait', symbol: 'hourglass', icon: {name: 'hourglass', label: /\bwait\b/}}
+    {id: 'wait', word: 'wait', symbol: 'hourglass', icon: {name: 'hourglass', label: /\bwait\b/}},
+    {id: 'stop', word: 'stop', symbol: 'square', icon: {name: 'stop', label: verb(/^stop\b/), option: /^stop$/, fixed: /^stop$/, menus: RECORDING}},
+    {id: 'play', word: 'play / start', symbol: 'triangle', icon: {name: 'play', label: verb(/^(play|start)\b/), option: /^start$/, fixed: /^start$/, menus: RECORDING}},
+    {id: 'pause', word: 'pause', symbol: 'two bars', icon: {name: 'pause', label: verb(/^pause\b/), option: /^pause$/, fixed: /^pause$/}},
+    {id: 'resume', word: 'resume', symbol: 'hollow triangle', icon: {name: 'resume', label: verb(/^resume\b/), option: /^resume$/, fixed: /^resume$/}},
+    {id: 'close', word: 'close', symbol: 'cross', icon: {name: 'close', label: verb(/^close\b/)}},
+    // the camera of the stage, not the webcam
+    {id: 'camera', word: 'camera', symbol: 'camera', icon: {name: 'camera', label: ctx => (/^videoSensing_/.test(ctx.type) ? undefined : /\bcamera\b/)}},
+    {id: 'video', word: 'video', symbol: 'film', icon: {name: 'video', label: /\bvideos?\b/}},
+    {id: 'note', word: 'note / notes', symbol: 'music note', icon: {name: 'note', label: /\bnotes?\b/}},
+    {id: 'mouse', word: 'mouse / mouse-pointer', symbol: 'pointer', icon: {name: 'pointer', label: /\bmouse(-pointer)?\b/, option: /^mouse(-pointer)?\b/, value: /^_mouse_$/, fixed: /^mouse /}},
+    {id: 'fullscreen', word: 'fullscreen', symbol: 'four corners', icon: {name: 'fullscreen', label: /\bfullscreen\b/, option: /\bfullscreen$/, fixed: /^(full|windowFull)$/}},
+    // not the thickness of a line
+    {id: 'width', word: 'width', symbol: 'arrow left-right', icon: {name: 'width', label: /(?<!stroke |border )\bwidth\b/, option: /(?<!stroke |border )\bwidth$/, fixed: /^/}},
+    {id: 'height', word: 'height', symbol: 'arrow up-down', icon: {name: 'height', label: /\bheight\b/, option: /\bheight$/, fixed: /^/}},
+    {id: 'keyboardKey', word: 'key', symbol: 'keycap', icon: {name: 'keycap', label: inBlocks(KEYBOARD_KEY, /\bkey\b/), option: /\bkey$/, fixed: /^any key$/}},
+    {id: 'dataKey', word: 'key', symbol: 'key', icon: {name: 'key', label: inBlocks(DATA_KEY, /\bkey\b/)}},
+    {id: 'lock', word: 'lock / locked', symbol: 'padlock', icon: {name: 'lock', label: /\block(ed)?\b/, option: /\block(ed)?$/, fixed: /^/}},
+    {id: 'pen', word: 'pen', symbol: 'pencil', icon: {name: 'pen', label: /\bpen\b(?![+-])/}},
+    {id: 'clipboard', word: 'clipboard', symbol: 'clipboard', icon: {name: 'clipboard', label: /\bclipboard\b/}},
+    {id: 'folder', word: 'folder / directory', symbol: 'folder', icon: {name: 'folder', label: /\b(folder|directory)\b/, option: /^folder$/, fixed: /^folder$/}},
+    {id: 'gamepad', word: 'gamepad / pad', symbol: 'gamepad', icon: {name: 'gamepad', label: ctx => (/^Gamepad_/.test(ctx.type) ? /\b(gamepad|pad)\b/ : /\bgamepad\b/), option: /^gamepad\b/, fixed: /^gamepad /}},
+    {id: 'list', word: 'list / lists', symbol: 'three bars', icon: {name: 'list', label: /\blists?\b/, option: /\blist$/, fixed: /^bytes$/}}
 ];
+
+// the texts of custom blocks are the user's own words: never replaced
+export const isOwnText = type => /^(procedures|argument)_/.test(type || '');
+// menus whose list is fixed although a function makes it
+const FIXED_MENUS = /^pmInputMap_menu_(inputs|keys)$/;
+export const isFixedMenu = (type, generator) => Array.isArray(generator) || FIXED_MENUS.test(type || '');
+// the picture of a menu item: {name, rest, after (the picture follows the rest)}, or null
+export const findOptionIcon = (icons, text, value, fixed, type) => {
+    if (typeof text !== 'string') return null;
+    for (const icon of icons) {
+        if (icon.menus && !icon.menus.test(type)) continue;
+        if (!(icon.value && icon.value.test(value)) && !(fixed && icon.fixed && icon.fixed.test(value))) continue;
+        const match = icon.option.exec(text);
+        if (!match) continue;
+        const before = text.slice(0, match.index).trim();
+        const after = text.slice(match.index + match[0].length).trim();
+        if (!before) return {name: icon.name, rest: after, after: false};
+        if (!after) return {name: icon.name, rest: before, after: true};
+    }
+    return null;
+};
 
 // shared by the setting and by compacted blocks (section 446), which always show the symbols of labels
 export const isEnglish = locale => /^en(-|$)/.test(locale || 'en');

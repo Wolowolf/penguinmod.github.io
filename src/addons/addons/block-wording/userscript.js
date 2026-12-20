@@ -1,7 +1,7 @@
 // "Block wording" app setting (section 428): shows the symbols or the words of the concepts in dictionary.js.
 // Blocks are changed while they are made (labels, menu items, the turn pictures), so blocks in the palette,
 // the code area, search and every extension follow it; the project itself is not changed.
-import {CONCEPTS, ICONS, isEnglish, applyRules as apply} from './dictionary.js';
+import {CONCEPTS, ICONS, isEnglish, isOwnText, isFixedMenu, findOptionIcon, applyRules as apply} from './dictionary.js';
 import paletteRefresher from '../../libraries/common/cs/palette-refresh.js';
 
 export default async function ({addon}) {
@@ -96,21 +96,17 @@ export default async function ({addon}) {
         if (rest.trim()) pieces.push({text: rest.trim(), joined});
         return pieces;
     };
-    // the picture at the start of a menu item, or null
-    const optionIcon = (text, value) => {
-        if (typeof text !== 'string' || typeof value !== 'string') return null;
-        for (const icon of rules.iconOption) {
-            const match = icon.option.exec(text);
-            if (match && (!icon.value || icon.value.test(value))) return {name: icon.name, rest: text.slice(match[0].length).trim()};
-        }
-        return null;
-    };
+    // the picture at the start or end of a menu item, or null
+    const fixedMenu = field => isFixedMenu(field.sourceBlock_ && field.sourceBlock_.type, field.menuGenerator_);
+    const optionIcon = (field, text, value) => findOptionIcon(rules.iconOption, text, value, fixedMenu(field),
+        field.sourceBlock_ ? field.sourceBlock_.type : '');
 
     // menu items: getOptions is what both the shown value and the opened menu read
     const originalGetOptions = Blockly.FieldDropdown.prototype.getOptions;
     Blockly.FieldDropdown.prototype.getOptions = function () {
         const options = originalGetOptions.call(this);
-        if (!rules.option.length || !english()) return options;
+        // a menu made by a function lists the user's own names (sprites, variables…): never replaced
+        if (!rules.option.length || !english() || !fixedMenu(this)) return options;
         const ctx = {type: this.sourceBlock_ ? this.sourceBlock_.type : ''};
         let copy = null;
         for (let i = 0; i < options.length; i++) {
@@ -125,12 +121,12 @@ export default async function ({addon}) {
         return copy || options;
     };
 
-    // menu fields whose item starts with a picture: the picture, then the rest of the text
+    // menu fields whose item starts or ends with a picture: the picture beside the rest of the text
     const fieldRender = Blockly.FieldDropdown.prototype.render_;
     const fieldUpdateWidth = Blockly.FieldDropdown.prototype.updateWidth;
     Blockly.FieldDropdown.prototype.render_ = function () {
         const found = this.visible_ && this.textElement_ && !this.imageJson_ && rules.iconOption.length && english() &&
-            !(this instanceof Blockly.FieldVariable) && optionIcon(this.text_, this.value_);
+            !(this instanceof Blockly.FieldVariable) && optionIcon(this, this.text_, this.value_);
         if (!found) {
             if (this.pmIcon_) {
                 this.pmIcon_.remove();
@@ -138,6 +134,7 @@ export default async function ({addon}) {
             }
             return fieldRender.call(this);
         }
+        this.pmItem_ = found; // read by compacted blocks (lib/pm-collapse.js)
         const text = this.text_;
         this.text_ = found.rest;
         this.pmShift_ = ICON_SIZE + (found.rest ? ICON_GAP : 0);
@@ -151,25 +148,25 @@ export default async function ({addon}) {
         const textElement = this.textElement_;
         const textWidth = found.rest ? Blockly.Field.getCachedWidth(textElement) : 0;
         if (!found.rest) textElement.textContent = '';
-        const x = parseFloat(textElement.getAttribute('x')) + (shift / 2);
+        const x = parseFloat(textElement.getAttribute('x')) + ((found.after ? -shift : shift) / 2);
         textElement.setAttribute('x', x);
         if (!this.pmIcon_ || this.pmIcon_.pmName !== found.name) {
             if (this.pmIcon_) this.pmIcon_.remove();
             this.pmIcon_ = makeIcon(found.name);
             this.pmIcon_.pmName = found.name;
         }
-        // right before the text: above the menu's box, which init adds after the first drawing
+        // before the text in the drawing order: above the menu's box, which init adds after the first drawing
         if (this.pmIcon_.nextSibling !== textElement) textElement.parentNode.insertBefore(this.pmIcon_, textElement);
         this.pmIcon_.setAttribute('class', textElement.getAttribute('class'));
         this.pmIcon_.style.fill = textElement.style.fill;
-        this.pmIcon_.setAttribute('x', x - (textWidth / 2) - shift);
+        this.pmIcon_.setAttribute('x', found.after ? x + (textWidth / 2) + ICON_GAP : x - (textWidth / 2) - shift);
         // centred on the menu's box: the text's y is the box centre plus FIELD_TOP_PADDING (dominant-baseline middle)
         this.pmIcon_.setAttribute('y', parseFloat(textElement.getAttribute('y')) -
             Blockly.BlockSvg.FIELD_TOP_PADDING - (ICON_SIZE / 2));
     };
     Blockly.FieldDropdown.prototype.updateWidth = function () {
         if (!this.pmShift_) return fieldUpdateWidth.call(this);
-        // Field.updateWidth with the picture in front of the text
+        // Field.updateWidth with the picture beside the text
         let width = this.pmShift_ + (this.text_ ? Blockly.Field.getCachedWidth(this.textElement_) : 0);
         if (this.EDITABLE) width += Blockly.BlockSvg.EDITABLE_FIELD_PADDING;
         this.arrowWidth_ = 0;
@@ -189,7 +186,7 @@ export default async function ({addon}) {
         const items = Blockly.DropDownDiv.getContentDiv().querySelectorAll('.goog-menuitem-content');
         if (items.length !== options.length) return;
         items.forEach((content, index) => {
-            const found = optionIcon(options[index][0], options[index][1]);
+            const found = optionIcon(this, options[index][0], options[index][1]);
             if (!found) return;
             const svg = makeIcon(found.name);
             svg.setAttribute('width', '1em');
@@ -199,16 +196,17 @@ export default async function ({addon}) {
             // the item's own text node (the content also holds the check mark)
             const textNode = [...content.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.data.trim());
             if (!textNode) return;
-            textNode.data = found.rest ? ` ${found.rest}` : '';
-            content.insertBefore(svg, textNode);
+            textNode.data = found.rest && (found.after ? `${found.rest} ` : ` ${found.rest}`);
+            content.insertBefore(svg, found.after ? textNode.nextSibling : textNode);
         });
     };
 
     // labels and pictures, once per block, just before it is drawn the first time
     const originalInitSvg = Blockly.BlockSvg.prototype.initSvg;
     Blockly.BlockSvg.prototype.initSvg = function () {
-        if (!this.isInsertionMarker() && english()) {
+        if (!this.isInsertionMarker() && english() && !isOwnText(this.type)) {
             const type = this.type;
+            let first = true; // no text or value before
             let afterValue = false;
             for (const input of this.inputList) {
                 const row = input.fieldRow;
@@ -219,7 +217,8 @@ export default async function ({addon}) {
                     } else if (field instanceof Blockly.FieldLabel) {
                         const text = field.getText();
                         const changed = apply(rules.label, text, {type, afterValue});
-                        const pieces = splitIcons(changed, {type});
+                        const pieces = splitIcons(changed, {type, first});
+                        first = false;
                         if (pieces) {
                             const fields = pieces.map(piece => {
                                 const made = piece.name ?
@@ -260,11 +259,16 @@ export default async function ({addon}) {
                             break;
                         }
                         afterValue = true;
+                        first = false;
                     } else {
                         afterValue = true; // number, text and other value fields
+                        first = false;
                     }
                 }
-                if (input.connection) afterValue = true;
+                if (input.connection) {
+                    afterValue = true;
+                    first = false;
+                }
             }
         }
         return originalInitSvg.call(this);

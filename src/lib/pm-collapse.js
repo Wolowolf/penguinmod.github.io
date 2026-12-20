@@ -17,7 +17,7 @@
 // and shows it as a tooltip. Saved per block as pmFold {width, label} (VM); the head's are used,
 // the label in bold at the start of the first line.
 
-import {SYMBOL_LABEL_RULES, applyRules, isEnglish} from '../addons/addons/block-wording/dictionary.js';
+import {SYMBOL_LABEL_RULES, applyRules, isEnglish, isOwnText} from '../addons/addons/block-wording/dictionary.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const BACKGROUND = '#000000'; // fixed on purpose: the user's choice
@@ -41,7 +41,27 @@ const PICTURE_TEXT = {
     'eye': '👁',
     'bin': '🗑',
     'dice': '🎲',
-    'hourglass': '⌛'
+    'hourglass': '⌛',
+    'stop': '■',
+    'play': '▶',
+    'pause': '⏸',
+    'resume': '▷',
+    'close': '✕',
+    'camera': '🎥',
+    'video': '🎞',
+    'note': '♪',
+    'pointer': '🖱',
+    'fullscreen': '⛶',
+    'width': '↔',
+    'height': '↕',
+    'keycap': '⌨',
+    'key': '🔑',
+    'lock': '🔒',
+    'pen': '✎',
+    'clipboard': '📋',
+    'folder': '📁',
+    'gamepad': '🎮',
+    'list': '☰'
 };
 
 const svg = (name, attrs, parent) => {
@@ -247,8 +267,8 @@ export default function patchCollapse (ScratchBlocks) {
         if (field instanceof B.FieldLabel && !field.EDITABLE) {
             let text = field.getText();
             // the symbols of the Block wording setting, whatever it is set to; a unit sticks to its value
-            if (text && english()) {
-                const block = field.sourceBlock_;
+            const block = field.sourceBlock_;
+            if (text && english() && !(block && isOwnText(block.type))) {
                 text = applyRules(SYMBOL_LABEL_RULES, text, {type: block && block.type, afterValue});
             }
             if (text) out.push({text, colour: words, owner, label: true, tight: afterValue && UNIT.test(text)});
@@ -265,14 +285,22 @@ export default function patchCollapse (ScratchBlocks) {
             out.push({text: '?', colour: DIM, owner, field: true});
             return;
         }
-        const text = field.getText();
+        // a menu item drawn with a picture (Block wording): the picture and the words beside it stay on one line
+        const item = field.pmIcon_ && field.pmItem_;
+        const text = item ? item.rest : field.getText();
         const chars = Array.from(text);
         const cut = chars.length > MAX_TEXT;
-        out.push({text: text === '' ? '""' : (cut ? `${chars.slice(0, MAX_TEXT - 1).join('')}…` : text),
+        const shown = item && !text ? [] : [{text: text === '' ? '""' : (cut ? `${chars.slice(0, MAX_TEXT - 1).join('')}…` : text),
             ...(cut ? {full: text} : {}),
             colour: VALUE,
-            owner,
-            field: true});
+            owner}];
+        if (item) {
+            shown.splice(item.after ? 1 : 0, 0, {picture: {node: field.pmIcon_, name: item.name},
+                plain: PICTURE_TEXT[item.name] || '',
+                owner});
+        }
+        shown[0].field = true;
+        out.push(...shown);
     };
     const shapeBrackets = block => {
         if (isArgument(block)) return BRACKETS.round;
