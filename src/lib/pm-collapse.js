@@ -54,7 +54,6 @@ const PICTURE_TEXT = {
     'fullscreen': '⛶',
     'width': '↔',
     'height': '↕',
-    'keycap': '⌨',
     'key': '🔑',
     'lock': '🔒',
     'pen': '✎',

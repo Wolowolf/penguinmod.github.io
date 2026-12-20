@@ -37,8 +37,9 @@ const PLACES = [
     [/^(top|top-center|up)\b(?!-)/, '↑'], [/^(bottom|bottom-center|down)\b(?!-)/, '↓'],
     [/^(left|center-left)\b(?!-)/, '←'], [/^(right|center-right)\b(?!-)/, '→']
 ];
-const KEYS = {'space': '␣', 'up arrow': '↑', 'down arrow': '↓', 'right arrow': '→', 'left arrow': '←'};
+const KEYS = {'up arrow': '↑', 'down arrow': '↓', 'right arrow': '→', 'left arrow': '←'};
 const ROTATION_STYLES = {'left-right': '↔', 'up-down': '↕', 'all around': '↻', 'don\'t rotate': '⊘'};
+const spacebar = text => (text === 'space' ? 'spacebar' : undefined);
 const exactly = text => sub(text, /^(===|exactly equals)/, 'exactly =');
 const bitsSide = text => sub(text, /^rotate bits (right|left)$/, (m, side) => `rotate bits ${side === 'right' ? '→' : '←'}`);
 
@@ -63,7 +64,6 @@ export const ICONS = {
     fullscreen: ['M1 1h5v2H3v3H1zM10 1h5v5h-2V3h-3zM1 10h2v3h3v2H1zM13 10h2v5h-5v-2h3z'],
     width: ['M0 8l5-5v4h6V3l5 5-5 5V9H5v4z'],
     height: ['M8 0l5 5H9v6h4l-5 5-5-5h4V5H3z'],
-    keycap: ['M1 1h14v14H1zM3 3v9h10V3z', 'M7 4h2l2 7H9.2L9 9.8H7L6.8 11H5z'],
     key: ['M0 3h8v10H0zM2.5 5.5v5h3v-5z', 'M8 6.5h8V12h-2.5V9.5H12V11H9.8V9.5H8z'],
     lock: ['M2 7h12v8H2zM7 9v4h2V9z', 'M4 7V1h8v6h-2V3H6v4z'],
     close: ['M3 1l5 5 5-5 2 2-5 5 5 5-2 2-5-5-5 5-2-2 5-5-5-5z'],
@@ -78,8 +78,7 @@ export const ICONS = {
 const NOT_VERB = /^(control_exitCase|xeltallivSimple3D_matStart\w*|penP_setCullMode|g1nxIrisText_clearText)$/;
 const verb = re => ctx => (ctx.first && !NOT_VERB.test(ctx.type) ? re : undefined);
 const inBlocks = (types, re) => ctx => (types.test(ctx.type) ? re : undefined);
-// "key" is a key of the keyboard here, and a key of an encryption or a translation there
-const KEYBOARD_KEY = /^(sensing_keypressed|pmInputMap_pressKey|SPpopups_setForceClose|SPsoundWaves_(convertPressedKeyToNote|getKeyPressedDuration))$/;
+// "key" is an encryption or a translation key only here: a key of the keyboard has no picture
 const RECORDING = /^SPrecording2_/; // "start" is also a place in a text (trim)
 const DATA_KEY = /^(gaimeriCryptoExtension|embintranslation)_/;
 
@@ -115,8 +114,9 @@ export const CONCEPTS = [
         }
     },
     {
-        id: 'keys', word: 'space / up arrow …', symbol: '␣ ↑ ↓ → ←',
-        symbols: {option: text => (Object.hasOwn(KEYS, text) ? KEYS[text] : undefined)}
+        id: 'keys', word: 'spacebar / up arrow …', symbol: 'spacebar / ↑ ↓ → ←', // "spacebar" in both modes
+        words: {option: spacebar},
+        symbols: {option: text => (Object.hasOwn(KEYS, text) ? KEYS[text] : spacebar(text))}
     },
     {
         id: 'places', word: 'top left / top …', symbol: '↖ ↑ ↗ ← → ↙ ↓ ↘',
@@ -188,7 +188,6 @@ export const CONCEPTS = [
     // not the thickness of a line
     {id: 'width', word: 'width', symbol: 'arrow left-right', icon: {name: 'width', label: /(?<!stroke |border )\bwidth\b/, option: /(?<!stroke |border )\bwidth$/, fixed: /^/}},
     {id: 'height', word: 'height', symbol: 'arrow up-down', icon: {name: 'height', label: /\bheight\b/, option: /\bheight$/, fixed: /^/}},
-    {id: 'keyboardKey', word: 'key', symbol: 'keycap', icon: {name: 'keycap', label: inBlocks(KEYBOARD_KEY, /\bkey\b/), option: /\bkey$/, fixed: /^any key$/}},
     {id: 'dataKey', word: 'key', symbol: 'key', icon: {name: 'key', label: inBlocks(DATA_KEY, /\bkey\b/)}},
     {id: 'lock', word: 'lock / locked', symbol: 'padlock', icon: {name: 'lock', label: /\block(ed)?\b/, option: /\block(ed)?$/, fixed: /^/}},
     {id: 'pen', word: 'pen', symbol: 'pencil', icon: {name: 'pen', label: /\bpen\b(?![+-])/}},
