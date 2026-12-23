@@ -363,9 +363,10 @@ const deleteAllRestorePoints = () => openDB().then(db => new Promise((resolveTra
  * @param {VirtualMachine} vm scratch-vm instance
  * @param {number} id the restore point's ID
  * @param {boolean} dontLoadProject if true, the project will not be loaded and this will simply return the sb3 file
+ * @param {number=} turn the project load's turn (vm.takeProjectLoadTurn), taken when it was asked for
  * @returns {Promise<ArrayBuffer>} Resolves with sb3 file
  */
-const loadRestorePoint = (vm, id, dontLoadProject) => openDB().then(db => new Promise((resolveTransaction, rejectTransaction) => {
+const loadRestorePoint = (vm, id, dontLoadProject, turn) => openDB().then(db => new Promise((resolveTransaction, rejectTransaction) => {
     const transaction = db.transaction([METADATA_STORE, PROJECT_STORE, ASSET_STORE], 'readonly');
     transaction.onerror = () => {
         rejectTransaction(new Error(`Transaction error: ${transaction.error}`));
@@ -390,7 +391,7 @@ const loadRestorePoint = (vm, id, dontLoadProject) => openDB().then(db => new Pr
                 // Don't bother compressing it since it will be immediately decompressed
                 type: 'arraybuffer'
             })
-                .then(sb3 => vm.loadProject(sb3))
+                .then(sb3 => vm.loadProject(sb3, turn))
                 .then(() => {
                     setTimeout(() => {
                         vm.renderer.draw();

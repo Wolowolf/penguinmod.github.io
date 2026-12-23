@@ -62,9 +62,13 @@ const vmManagerHOC = function (WrappedComponent) {
         loadProject() {
             // tw: stop when loading new project
             this.props.vm.stop();
+            // section 488: a newer load took over: it looks after the loading state
+            const loadNumber = this.props.loadNumber;
+            const isReplaced = () => this.props.loadNumber !== loadNumber;
             return this.props.vm
                 .loadProject(this.props.projectData)
                 .then(() => {
+                    if (isReplaced()) return;
                     this.props.onLoadedProject(
                         this.props.loadingState,
                         this.props.canSave,
@@ -85,7 +89,7 @@ const vmManagerHOC = function (WrappedComponent) {
                     }
                 })
                 .catch((e) => {
-                    console.log("WGATS");
+                    if (isReplaced()) return;
                     this.props.onError(e);
                 });
         }
@@ -94,6 +98,7 @@ const vmManagerHOC = function (WrappedComponent) {
                 /* eslint-disable no-unused-vars */
                 fontsLoaded,
                 loadingState,
+                loadNumber,
                 locale,
                 messages,
                 isStarted,
@@ -124,6 +129,7 @@ const vmManagerHOC = function (WrappedComponent) {
         isPlayerOnly: PropTypes.bool,
         isStarted: PropTypes.bool,
         loadingState: PropTypes.oneOf(LoadingStates),
+        loadNumber: PropTypes.number,
         locale: PropTypes.string,
         messages: PropTypes.objectOf(PropTypes.string),
         onError: PropTypes.func,
@@ -145,6 +151,7 @@ const vmManagerHOC = function (WrappedComponent) {
             projectData: state.scratchGui.projectState.projectData,
             projectId: state.scratchGui.projectState.projectId,
             loadingState: loadingState,
+            loadNumber: state.scratchGui.projectState.loadNumber,
             isPlayerOnly: state.scratchGui.mode.isPlayerOnly,
             isStarted: state.scratchGui.vmStatus.started,
         };

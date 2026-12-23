@@ -133,6 +133,7 @@ const GUIComponent = props => {
         onActivateVariablesTab,
         onActivateFilesTab,
         onActivateTab,
+        onCancelLoading,
         onClickLogo,
         onExtensionButtonClick,
         onProjectTelemetryEvent,
@@ -316,12 +317,16 @@ const GUIComponent = props => {
                     />
                 ) : null}
                 {loading ? (
-                    <Loader isFullScreen />
+                    <Loader
+                        isFullScreen
+                        onCancel={onCancelLoading}
+                    />
                 ) : null}
                 {isCreating ? (
                     <Loader
                         isFullScreen
                         messageId={isPlayground ? "pm.loader.playground" : "gui.loader.creating"}
+                        onCancel={onCancelLoading}
                     />
                 ) : null}
                 {isBrowserSupported() ? null : (
@@ -511,6 +516,7 @@ GUIComponent.propTypes = {
     onActivateVariablesTab: PropTypes.func,
     onActivateFilesTab: PropTypes.func,
     onActivateTab: PropTypes.func,
+    onCancelLoading: PropTypes.func,
     onClickAccountNav: PropTypes.func,
     onClickAddonSettings: PropTypes.func,
     onClickAppSettings: PropTypes.func,

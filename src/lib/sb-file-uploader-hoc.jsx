@@ -8,6 +8,8 @@ import sharedMessages from './shared-messages';
 import FileSystemAPI, {getProjectTitleFromFilename} from './tw-filesystem-api';
 import {isTypeFilterAvailable} from './pm-mature-fs-available';
 import {setFileHandle} from '../reducers/tw';
+import {setProjectChanged} from '../reducers/project-changed';
+import startOver from './pm-start-over';
 
 import {
     LoadingStates,
@@ -59,7 +61,9 @@ const SBFileUploaderHOC = function (WrappedComponent) {
             this.expectingFileUploadFinish = false;
         }
         componentDidUpdate (prevProps) {
-            if (this.props.isLoadingUpload && !prevProps.isLoadingUpload && this.expectingFileUploadFinish) {
+            // section 488: also when it replaces a load that still runs
+            const isNewUpload = !prevProps.isLoadingUpload || this.props.loadNumber !== prevProps.loadNumber;
+            if (this.props.isLoadingUpload && isNewUpload && this.expectingFileUploadFinish) {
                 this.handleFinishedLoadingUpload(); // cue step 5 below
             }
         }
@@ -158,11 +162,9 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                     );
                 }
                 if (uploadAllowed) {
-                    // Don't update file handle until after confirming replace.
-                    const handle = thisFileInput.handle;
-                    if (handle) {
-                        this.props.onSetFileHandle(handle);
-                    }
+                    // section 488: Save goes to this file only once it is loaded (step 6): when it fails, the project
+                    // that stays open must not be saved over it
+                    this.fileHandle = thisFileInput.handle;
 
                     // cues step 4
                     this.props.requestProjectUpload(loadingState);
@@ -180,6 +182,7 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         handleFinishedLoadingUpload () {
             this.expectingFileUploadFinish = false;
             if (this.fileToUpload && this.fileReader) {
+                this.loadNumber = this.props.loadNumber;
                 // begin to read data from the file. When finished,
                 // cues step 6 using the reader's onload callback
                 this.fileReader.readAsArrayBuffer(this.fileToUpload);
@@ -191,23 +194,32 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         }
         // step 6: attached as a handler on our FileReader object; called when
         // file upload raw data is available in the reader
-        onload () {
-            if (this.fileReader) {
+        onload (e) {
+            const reader = e.target;
+            const loadNumber = this.loadNumber;
+            // section 488: a newer load took over: it looks after the loading state and the title
+            const isReplaced = () => this.props.loadNumber !== loadNumber;
+            if (reader === this.fileReader && !isReplaced()) {
                 this.props.onLoadingStarted();
                 const filename = this.fileToUpload && this.fileToUpload.name;
+                const fileHandle = this.fileHandle;
+                const projectChanged = this.props.projectChanged;
                 let loadingSuccess = false;
                 // tw: stop when loading new project
                 this.props.vm.stop();
-                this.props.vm.loadProject(this.fileReader.result)
-                    .then(() => {
+                this.props.vm.loadProject(reader.result)
+                    .then(isShown => {
+                        loadingSuccess = true;
+                        if (!isShown) return;
+                        if (fileHandle) this.props.onSetFileHandle(fileHandle);
                         if (filename) {
                             const uploadedProjectTitle = getProjectTitleFromFilename(filename);
                             this.props.onSetProjectTitle(uploadedProjectTitle);
                         }
                         this.props.vm.renderer.draw();
-                        loadingSuccess = true;
                     })
                     .catch(error => {
+                        if (isReplaced()) return;
                         log.warn(error);
                         // eslint-disable-next-line no-alert
                         alert(this.props.intl.formatMessage(messages.loadError, {
@@ -215,10 +227,18 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                         }));
                     })
                     .then(() => {
-                        this.props.onLoadingFinished(this.props.loadingState, loadingSuccess);
                         // go back to step 7: whether project loading succeeded
                         // or failed, reset file objects
-                        this.removeFileObjects();
+                        if (reader === this.fileReader) this.removeFileObjects();
+                        if (isReplaced()) return;
+                        if (!loadingSuccess && !this.props.vm.runtime.targets.length) {
+                            // section 488: it failed after the project before it was cleared
+                            this.props.onStartOver(this.props.vm);
+                            return;
+                        }
+                        this.props.onLoadingFinished(this.props.loadingState, loadingSuccess);
+                        // section 488: the project that stays open still has its unsaved changes
+                        if (!loadingSuccess && projectChanged) this.props.onSetProjectChanged();
                     });
             }
         }
@@ -232,6 +252,7 @@ const SBFileUploaderHOC = function (WrappedComponent) {
             this.inputElement = null;
             this.fileReader = null;
             this.fileToUpload = null;
+            this.fileHandle = null;
         }
 
         render () {
@@ -242,9 +263,12 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                 isLoadingUpload,
                 isShowingWithoutId,
                 loadingState,
+                loadNumber,
                 onLoadingFinished,
                 onLoadingStarted,
                 onSetFileHandle,
+                onSetProjectChanged,
+                onStartOver,
                 onSetProjectTitle,
                 projectChanged,
                 requestProjectUpload: requestProjectUploadProp,
@@ -272,9 +296,12 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         isShowingProject: PropTypes.bool,
         isShowingWithoutId: PropTypes.bool,
         loadingState: PropTypes.oneOf(LoadingStates),
+        loadNumber: PropTypes.number,
         onLoadingFinished: PropTypes.func,
         onLoadingStarted: PropTypes.func,
+        onSetProjectChanged: PropTypes.func,
         onSetProjectTitle: PropTypes.func,
+        onStartOver: PropTypes.func,
         projectChanged: PropTypes.bool,
         requestProjectUpload: PropTypes.func,
         userOwnsProject: PropTypes.bool,
@@ -292,6 +319,7 @@ const SBFileUploaderHOC = function (WrappedComponent) {
             isShowingProject: getIsShowingProject(loadingState),
             isShowingWithoutId: getIsShowingWithoutId(loadingState),
             loadingState: loadingState,
+            loadNumber: state.scratchGui.projectState.loadNumber,
             projectChanged: state.scratchGui.projectChanged,
             userOwnsProject: ownProps.authorUsername && user &&
                 (ownProps.authorUsername === user.username),
@@ -310,7 +338,9 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         },
         // show project loading screen
         onLoadingStarted: () => dispatch(openLoadingProject()),
+        onSetProjectChanged: () => dispatch(setProjectChanged()),
         onSetProjectTitle: title => dispatch(setProjectTitle(title)),
+        onStartOver: vm => startOver(dispatch, vm),
         // step 4: transition the project state so we're ready to handle the new
         // project data. When this is done, the project state transition will be
         // noticed by componentDidUpdate()

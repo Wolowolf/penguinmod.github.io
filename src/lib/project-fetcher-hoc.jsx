@@ -65,7 +65,10 @@ const ProjectFetcherHOC = function (WrappedComponent) {
             if (prevProps.assetHost !== this.props.assetHost) {
                 storage.setAssetHost(this.props.assetHost);
             }
-            if (this.props.isFetchingWithId && !prevProps.isFetchingWithId) {
+            // section 488: another load took over: the file of the one before it must not become this project's file
+            const isReplaced = this.props.loadNumber !== prevProps.loadNumber;
+            if (isReplaced) this.openedFileName = null;
+            if (this.props.isFetchingWithId && (!prevProps.isFetchingWithId || isReplaced)) {
                 this.fetchProject(
                     this.props.reduxProjectId,
                     this.props.loadingState,
@@ -91,6 +94,8 @@ const ProjectFetcherHOC = function (WrappedComponent) {
         }
 
         fetchProject(projectId, loadingState) {
+            const loadNumber = this.props.loadNumber;
+            const isReplaced = () => this.props.loadNumber !== loadNumber;
             // tw: clear and stop the VM before fetching
             // these will also happen later after the project is fetched, but fetching may take a while and
             // the project shouldn't be running while fetching the new project
@@ -142,8 +147,9 @@ const ProjectFetcherHOC = function (WrappedComponent) {
                     })
                     .then(async (buffer) => {
                         // pm-desktop: the file name of a project opened from Explorer, for Save (componentDidUpdate)
-                        this.openedFileName = window.PMDesktop && window.PMDesktop.openedFile ?
+                        const openedFileName = window.PMDesktop && window.PMDesktop.openedFile ?
                             await window.PMDesktop.openedFile(projectUrl).catch(() => null) : null;
+                        if (!isReplaced()) this.openedFileName = openedFileName;
                         return { data: buffer };
                     });
             } else {
@@ -181,6 +187,7 @@ const ProjectFetcherHOC = function (WrappedComponent) {
                     return projectAsset;
                 })
                 .then((projectAsset) => {
+                    if (isReplaced()) return;
                     if (projectAsset) {
                         this.props.onFetchedProjectData(
                             projectAsset.data,
@@ -191,6 +198,7 @@ const ProjectFetcherHOC = function (WrappedComponent) {
                     }
                 })
                 .catch((err) => {
+                    if (isReplaced()) return;
                     this.props.onError(err);
                     log.error(err);
                 });
@@ -202,6 +210,7 @@ const ProjectFetcherHOC = function (WrappedComponent) {
                 intl,
                 isLoadingProject: isLoadingProjectProp,
                 loadingState,
+                loadNumber,
                 onActivateTab,
                 onError: onErrorProp,
                 onFetchedProjectData: onFetchedProjectDataProp,
@@ -233,6 +242,7 @@ const ProjectFetcherHOC = function (WrappedComponent) {
         isLoadingProject: PropTypes.bool,
         isShowingProject: PropTypes.bool,
         loadingState: PropTypes.oneOf(LoadingStates),
+        loadNumber: PropTypes.number,
         onActivateTab: PropTypes.func,
         onError: PropTypes.func,
         onFetchedProjectData: PropTypes.func,
@@ -269,6 +279,7 @@ const ProjectFetcherHOC = function (WrappedComponent) {
             state.scratchGui.projectState.loadingState,
         ),
         loadingState: state.scratchGui.projectState.loadingState,
+        loadNumber: state.scratchGui.projectState.loadNumber,
         reduxProjectId: state.scratchGui.projectState.projectId,
         vm: state.scratchGui.vm,
     });

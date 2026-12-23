@@ -37,6 +37,8 @@ import vmManagerHOC from "../lib/vm-manager-hoc.jsx";
 import cloudManagerHOC from "../lib/cloud-manager-hoc.jsx";
 import TWFullScreenResizerHOC from "../lib/tw-fullscreen-resizer-hoc.jsx";
 
+import startOver from "../lib/pm-start-over";
+
 import GUIComponent from "../components/gui/gui.jsx";
 import { setIsScratchDesktop } from "../lib/isScratchDesktop.js";
 
@@ -84,6 +86,7 @@ class GUI extends React.Component {
             isLoading,
             loadingStateVisible,
             isPlayground,
+            onStartOver,
             ...componentProps
         } = this.props;
         return (
@@ -93,6 +96,7 @@ class GUI extends React.Component {
                         fetchingProject || isLoading || loadingStateVisible
                     }
                     isPlayground={isPlayground}
+                    onCancelLoading={() => onStartOver(this.props.vm)}
                     {...componentProps}
                 >
                     {children}
@@ -119,6 +123,7 @@ GUI.propTypes = {
     loadingStateVisible: PropTypes.bool,
     onProjectLoaded: PropTypes.func,
     onSeeCommunity: PropTypes.func,
+    onStartOver: PropTypes.func,
     onStorageInit: PropTypes.func,
     onUpdateProjectId: PropTypes.func,
     onVmInit: PropTypes.func,
@@ -191,6 +196,7 @@ const mapDispatchToProps = (dispatch) => ({
     onRequestCloseBackdropLibrary: () => dispatch(closeBackdropLibrary()),
     onRequestCloseCostumeLibrary: () => dispatch(closeCostumeLibrary()),
     onRequestCloseTelemetryModal: () => dispatch(closeTelemetryModal()),
+    onStartOver: (vm) => startOver(dispatch, vm),
 });
 
 const ConnectedGUI = injectIntl(

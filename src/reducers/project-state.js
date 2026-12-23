@@ -19,6 +19,7 @@ const START_ERROR = 'scratch-gui/project-state/START_ERROR';
 const START_FETCHING_NEW = 'scratch-gui/project-state/START_FETCHING_NEW';
 const START_LOADING_VM_FILE_UPLOAD = 'scratch-gui/project-state/START_LOADING_VM_FILE_UPLOAD';
 const START_MANUAL_UPDATING = 'scratch-gui/project-state/START_MANUAL_UPDATING';
+const START_OVER = 'scratch-gui/project-state/START_OVER';
 const START_REMIXING = 'scratch-gui/project-state/START_REMIXING';
 const START_UPDATING_BEFORE_CREATING_COPY = 'scratch-gui/project-state/START_UPDATING_BEFORE_CREATING_COPY';
 const START_UPDATING_BEFORE_CREATING_NEW = 'scratch-gui/project-state/START_UPDATING_BEFORE_CREATING_NEW';
@@ -45,6 +46,15 @@ const LoadingState = keyMirror({
 });
 
 const LoadingStates = Object.keys(LoadingState);
+
+// Desktop fork (section 488): a project is on its way; opening another file replaces it
+const REPLACEABLE_STATES = [
+    LoadingState.FETCHING_NEW_DEFAULT,
+    LoadingState.FETCHING_WITH_ID,
+    LoadingState.LOADING_VM_FILE_UPLOAD,
+    LoadingState.LOADING_VM_NEW_DEFAULT,
+    LoadingState.LOADING_VM_WITH_ID
+];
 
 const getIsFetchingWithoutId = loadingState => (
     // LOADING_VM_FILE_UPLOAD is an honorary fetch, since there is no fetching step for file uploads
@@ -108,7 +118,10 @@ const initialState = {
     error: null,
     projectData: null,
     projectId: null,
-    loadingState: LoadingState.NOT_LOADED
+    loadingState: LoadingState.NOT_LOADED,
+    // Desktop fork (section 488): goes up with every load that may replace one still running; a load whose number is no
+    // longer this one leaves the loading state alone when it ends
+    loadNumber: 0
 };
 
 const reducer = function (state, action) {
@@ -287,13 +300,21 @@ const reducer = function (state, action) {
         if ([
             LoadingState.NOT_LOADED,
             LoadingState.SHOWING_WITH_ID,
-            LoadingState.SHOWING_WITHOUT_ID
+            LoadingState.SHOWING_WITHOUT_ID,
+            ...REPLACEABLE_STATES
         ].includes(state.loadingState)) {
             return Object.assign({}, state, {
-                loadingState: LoadingState.LOADING_VM_FILE_UPLOAD
+                loadingState: LoadingState.LOADING_VM_FILE_UPLOAD,
+                loadNumber: state.loadNumber + 1
             });
         }
         return state;
+    case START_OVER:
+        return Object.assign({}, state, {
+            loadingState: LoadingState.FETCHING_NEW_DEFAULT,
+            projectId: defaultProjectId,
+            loadNumber: state.loadNumber + 1
+        });
     case START_MANUAL_UPDATING:
         if (state.loadingState === LoadingState.SHOWING_WITH_ID) {
             return Object.assign({}, state, {
@@ -482,6 +503,11 @@ const requestProjectUpload = loadingState => {
     case LoadingState.NOT_LOADED:
     case LoadingState.SHOWING_WITH_ID:
     case LoadingState.SHOWING_WITHOUT_ID:
+    case LoadingState.FETCHING_NEW_DEFAULT:
+    case LoadingState.FETCHING_WITH_ID:
+    case LoadingState.LOADING_VM_FILE_UPLOAD:
+    case LoadingState.LOADING_VM_NEW_DEFAULT:
+    case LoadingState.LOADING_VM_WITH_ID:
         return {
             type: START_LOADING_VM_FILE_UPLOAD
         };
@@ -489,6 +515,11 @@ const requestProjectUpload = loadingState => {
         break;
     }
 };
+
+// Desktop fork (section 488): open a new project in place of one that is loading or failed to load
+const startOver = () => ({
+    type: START_OVER
+});
 
 const autoUpdateProject = () => ({
     type: START_AUTO_UPDATING
@@ -539,5 +570,6 @@ export {
     requestNewProject,
     requestProjectUpload,
     saveProjectAsCopy,
-    setProjectId
+    setProjectId,
+    startOver
 };

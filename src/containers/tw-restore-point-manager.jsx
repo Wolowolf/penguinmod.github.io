@@ -9,6 +9,7 @@ import {LoadingStates, getIsShowingProject, onLoadedProject, requestProjectUploa
 import {setFileHandle} from '../reducers/tw';
 import TWRestorePointModal from '../components/tw-restore-point-modal/restore-point-modal.jsx';
 import RestorePointAPI from '../lib/tw-restore-point-api';
+import startOver from '../lib/pm-start-over';
 import downloadBlob from 'scratch-vm/src/web-shared/download-blob';
 import log from '../lib/log';
 
@@ -169,10 +170,14 @@ class TWRestorePointManager extends React.Component {
         }
 
         this.props.onCloseModal();
+        const loadNumber = this.props.loadNumber + 1; // what the next line makes it
         this.props.onStartLoadingRestorePoint(this.props.loadingState);
+        // section 488: a newer load took over: it looks after the loading state
+        const isReplaced = () => this.props.loadNumber !== loadNumber;
 
-        RestorePointAPI.loadRestorePoint(this.props.vm, id)
+        RestorePointAPI.loadRestorePoint(this.props.vm, id, false, this.props.vm.takeProjectLoadTurn())
             .then(() => {
+                if (isReplaced()) return;
                 this.props.onFinishLoadingRestorePoint(true, this.props.loadingState);
                 setTimeout(() => {
                     this.props.vm.renderer.draw();
@@ -180,9 +185,15 @@ class TWRestorePointManager extends React.Component {
             })
             .catch(error => {
                 log.error(error);
+                if (isReplaced()) return;
                 alert(this.props.intl.formatMessage(messages.loadError, {
                     error
                 }));
+                if (!this.props.vm.runtime.targets.length) {
+                    // section 488: it failed after the project before it was cleared
+                    this.props.onStartOver(this.props.vm);
+                    return;
+                }
                 this.props.onFinishLoadingRestorePoint(false, this.props.loadingState);
             });
     }
@@ -348,6 +359,8 @@ TWRestorePointManager.propTypes = {
     onFinishLoadingRestorePoint: PropTypes.func.isRequired,
     onCloseModal: PropTypes.func.isRequired,
     loadingState: PropTypes.oneOf(LoadingStates).isRequired,
+    loadNumber: PropTypes.number.isRequired,
+    onStartOver: PropTypes.func.isRequired,
     isShowingProject: PropTypes.bool.isRequired,
     isModalVisible: PropTypes.bool.isRequired,
     vm: PropTypes.shape({
@@ -363,6 +376,7 @@ const mapStateToProps = state => ({
     projectChanged: state.scratchGui.projectChanged,
     projectTitle: state.scratchGui.projectTitle,
     loadingState: state.scratchGui.projectState.loadingState,
+    loadNumber: state.scratchGui.projectState.loadNumber,
     isShowingProject: getIsShowingProject(state.scratchGui.projectState.loadingState),
     isModalVisible: state.scratchGui.modals.restorePointModal,
     vm: state.scratchGui.vm
@@ -381,6 +395,7 @@ const mapDispatchToProps = dispatch => ({
         dispatch(closeLoadingProject());
         dispatch(setFileHandle(null));
     },
+    onStartOver: vm => startOver(dispatch, vm),
     onCloseModal: () => dispatch(closeRestorePointModal())
 });
 

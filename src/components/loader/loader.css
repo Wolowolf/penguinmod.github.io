@@ -125,6 +125,19 @@
     border: var(--pm-hairline, 1px) solid white;
     margin: auto;
 }
+.cancel-button {
+    height: 1.75rem;
+    margin-top: 1rem;
+    padding: 0 0.5rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    background: $ui-surface;
+    border: var(--pm-hairline, 1px) solid $ui-edge;
+    /* section 222: this background's ink */
+    --text-primary: var(--text-on-surface);
+    color: var(--text-primary);
+}
 .tw-progress-inner {
     position: absolute;
     top: 0;

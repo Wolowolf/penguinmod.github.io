@@ -74,6 +74,7 @@ class LoaderComponent extends React.Component {
         this.progress = 0;
         this.complete = 0;
         this.total = 0;
+        this.state = {isLong: false};
         bindAll(this, [
             'barInnerRef',
             'handleProgressChange',
@@ -85,11 +86,14 @@ class LoaderComponent extends React.Component {
             progressMonitor.setProgressHandler(this.handleProgressChange);
         }
         this.updateMessage();
+        // section 488: the cancel button is only for a load that takes long, so it never flashes by
+        this.longTimeout = setTimeout(() => this.setState({isLong: true}), 5000);
     }
     componentDidUpdate () {
         this.update();
     }
     componentWillUnmount () {
+        clearTimeout(this.longTimeout);
         // force completion
         this.progress = 1;
         this.update();
@@ -172,6 +176,18 @@ class LoaderComponent extends React.Component {
                             />
                         </div>
                     )}
+                    {this.props.onCancel && this.state.isLong && (
+                        <button
+                            className={styles.cancelButton}
+                            onClick={this.props.onCancel}
+                        >
+                            <FormattedMessage
+                                defaultMessage="Cancel and Open a New Project"
+                                description="Button on the loading screen when a project takes long to load"
+                                id="pm.loader.cancel"
+                            />
+                        </button>
+                    )}
                 </div>
             </div>
         );
@@ -181,7 +197,8 @@ class LoaderComponent extends React.Component {
 LoaderComponent.propTypes = {
     isFullScreen: PropTypes.bool,
     intl: intlShape.isRequired,
-    messageId: PropTypes.string
+    messageId: PropTypes.string,
+    onCancel: PropTypes.func
 };
 LoaderComponent.defaultProps = {
     isFullScreen: false,
