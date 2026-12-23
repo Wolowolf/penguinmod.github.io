@@ -11,7 +11,8 @@
 // " ⟦" stays on the line of its block's words and of the first block inside; "⟧" on the line of the block before
 // it. Short forms (section 466): words and menu items always in their symbols
 // (Block wording, in words mode too: section 480), units right after their value
-// (1s, 90°), "repeat 10" as "10×", "then" before a mouth left out, long typed texts cut with "…", identical blocks
+// (1s, 90°), "repeat 10" as "10×", "then" / "do" before a mouth, "when" of a hat and "color" beside its swatch left
+// out, "and" as "&", "character" as "char", "number" as "#" (section 484), long typed texts cut with "…", identical blocks
 // one after another shown once with "×n" underlined in their colour.
 // Pictures stay pictures (their hidden word is kept for search only). Double-click, a click on the right edge,
 // Ctrl+click or Alt+C unpack it again. Hovering a block's summary underlines it, lights its brackets
@@ -26,7 +27,7 @@ const VALUE = '#ffffff'; // typed values and pictures: the ink of the black back
 const DIM = '#9a9a9a'; // "?" and the edge of a colour swatch: 7:1 on black
 const LINE_HEIGHT = 18; // block units
 const MAX_TEXT = 20; // characters of a typed text or menu item shown before "…"
-const UNIT = /^(s|ms|°)(\s|$)/; // a unit label written right after its value
+const UNIT = /^(s|ms|°|px|min|h)(\s|$)/; // a unit label written right after its value
 const PICTURE_SIZE = 16; // a picture's height, like the block text
 const HANDLE_WIDTH = 12; // the right edge strip that resizes (drag) or expands (click), block units
 const DOUBLE_CLICK_MS = 300;
@@ -262,7 +263,8 @@ export default function patchCollapse (ScratchBlocks) {
             return {rest: text};
         }
         const value = field.getValue();
-        const fixed = isFixedMenu(block.type, field.menuGenerator_);
+        // a menu without a name is the symbol menu of a modular block ("and / or / xor"): fixed too
+        const fixed = !field.name || isFixedMenu(block.type, field.menuGenerator_);
         // words mode changed the item: start from the text it was made from
         const source = fixed && field.pmSourceOptions_ &&
             field.pmSourceOptions_().find(option => String(option[1]) === String(value));
@@ -353,10 +355,19 @@ export default function patchCollapse (ScratchBlocks) {
         });
         return out;
     };
+    // a word cut from a label, and the label with it when nothing is left
+    const cutWord = (part, at, word) => {
+        const piece = part[at];
+        if (!piece.label || !piece.text || !word.test(piece.text)) return;
+        const text = piece.text.replace(word, '').trim();
+        if (text) part[at] = {...piece, text};
+        else part.splice(at, 1);
+    };
     // short forms of a block's own words (English only, like the Block wording rules)
     const shorten = node => {
         if (!english()) return;
         const {block, parts, mouths} = node;
+        if (isOwnText(block.type)) return;
         // "repeat 10 ⟦" → "10×⟦": clear only because of the mouth after it
         if (block.type === 'control_repeat') {
             const first = parts[0];
@@ -368,11 +379,24 @@ export default function patchCollapse (ScratchBlocks) {
                 node.joinMouth = true;
             }
         }
-        // "then" right before a mouth: the mouth says it
+        // "when" at the start of a hat: the shape says it
+        const start = parts[0][0];
+        if (start && start.label && start.text && !block.previousConnection && !block.outputConnection) {
+            cutWord(parts[0], 0, /^when\b\s*/);
+        }
+        // "color" beside a colour swatch: "set pen color to ■" → "set pen to ■", "random ■ color" → "random ■"
+        for (const part of parts) {
+            for (let i = part.length - 1; i >= 0; i--) {
+                if (part[i].swatch === undefined || part[i].owner !== block) continue;
+                if (part[i + 1] && part[i + 1].owner === block) cutWord(part, i + 1, /^color\b\s*/);
+                if (i && part[i - 1].owner === block) cutWord(part, i - 1, /\bcolor\b\s*(?=(to)?$)/);
+            }
+        }
+        // "then" / "do" right before a mouth: the mouth says it
         for (let i = 0; i < mouths.length; i++) {
             const part = parts[i];
             const last = part[part.length - 1];
-            if (last && last.label && last.text === 'then' && last.owner === block) part.pop();
+            if (last && last.label && /^(then|do)$/.test(last.text) && last.owner === block) part.pop();
         }
     };
     const tree = (block, owner) => {

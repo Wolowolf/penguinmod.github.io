@@ -15,6 +15,7 @@
 // (_random_), replaced in every menu; "fixed" a value replaced only in menus with a fixed list, so a sprite,
 // costume or variable named "width" keeps its name. The words stay the text of the block (search, other
 // languages, words mode). "menus" limits the option to these block types.
+// "compact" ({label, option}) holds shorter forms only compacted blocks show (section 484), used after "symbols".
 
 const sub = (text, re, to) => (re.test(text) ? text.replace(re, to) : undefined);
 
@@ -39,6 +40,8 @@ const PLACES = [
 ];
 const KEYS = {'up arrow': '↑', 'down arrow': '↓', 'right arrow': '→', 'left arrow': '←'};
 const ROTATION_STYLES = {'left-right': '↔', 'up-down': '↕', 'all around': '↻', 'don\'t rotate': '⊘'};
+const ampersand = text => sub(text, /\band\b/g, '&');
+const char = text => sub(text, /\bcharacter(s?)\b/g, 'char$1');
 const spacebar = text => (text === 'space' ? 'spacebar' : undefined);
 const exactly = text => sub(text, /^(===|exactly equals)/, 'exactly =');
 const bitsSide = text => sub(text, /^rotate bits (right|left)$/, (m, side) => `rotate bits ${side === 'right' ? '→' : '←'}`);
@@ -111,7 +114,8 @@ export const CONCEPTS = [
         },
         symbols: {
             option: (text, ctx) => (text === 'number' && /^looks_(costume|backdrop)numbername$/.test(ctx.type) ? '#' : undefined)
-        }
+        },
+        compact: {label: text => sub(text, /\bnumber\b(?! of\b)/g, '#')} // "number of" (a count) stays words
     },
     {
         id: 'keys', word: 'spacebar / up arrow …', symbol: 'spacebar / ↑ ↓ → ←', // "spacebar" in both modes
@@ -160,7 +164,19 @@ export const CONCEPTS = [
     },
     {
         id: 'and', word: 'and', symbol: '&',
-        words: {label: text => sub(text, / & /g, ' and '), option: text => sub(text, / & /g, ' and '), heading: text => sub(text, / & /g, ' and ')}
+        words: {label: text => sub(text, / & /g, ' and '), option: text => sub(text, / & /g, ' and '), heading: text => sub(text, / & /g, ' and ')},
+        compact: {label: ampersand, option: ampersand}
+    },
+    {id: 'character', word: 'character', symbol: 'char', compact: {label: char, option: char}},
+    {id: 'angle', word: 'angle', symbol: '∠', compact: {label: text => sub(text, /\bangle\b/g, '∠')}},
+    {id: 'squared', word: 'squared magnitude', symbol: 'magnitude²', compact: {label: text => sub(text, /\bsquared (\w+)/g, '$1²')}},
+    {
+        id: 'units', word: 'pixels / percent / minutes / hours', symbol: 'px % min h', // "days" stays a word
+        compact: {
+            label: (text, ctx) => (ctx.afterValue ? text.replace(/^pixels?\b/, 'px').replace(/^percent\b/, '%')
+                .replace(/^minutes?\b/, 'min')
+                .replace(/^hours?\b/, 'h') : undefined)
+        }
     },
     {
         id: 'orElse', word: 'or else / if empty', symbol: '|| ??',
@@ -268,18 +284,20 @@ export const applyRules = (list, text, ctx) => {
     }
     return text;
 };
-const symbolRules = kind => CONCEPTS.filter(c => c.symbols && c.symbols[kind]).map(c => c.symbols[kind]);
-const SYMBOL_LABEL_RULES = symbolRules('label');
-const SYMBOL_OPTION_RULES = symbolRules('option');
+// the symbols of the setting, then the shorter forms of compacted blocks
+const compactRules = kind => ['symbols', 'compact'].flatMap(form =>
+    CONCEPTS.filter(c => c[form] && c[form][kind]).map(c => c[form][kind]));
+const COMPACT_LABEL_RULES = compactRules('label');
+const COMPACT_OPTION_RULES = compactRules('option');
 const LABEL_ICONS = CONCEPTS.filter(c => c.icon && c.icon.label).map(c => c.icon);
 const OPTION_ICONS = CONCEPTS.filter(c => c.icon && c.icon.option).map(c => c.icon);
-// a block text in symbols: [{text} | {word, name (of the picture)}]
+// a block text of a compacted block: [{text} | {word, name (of the picture)}]
 export const symbolLabel = (text, ctx) => {
-    const changed = applyRules(SYMBOL_LABEL_RULES, text, ctx);
+    const changed = applyRules(COMPACT_LABEL_RULES, text, ctx);
     return splitIcons(LABEL_ICONS, changed, ctx) || [{text: changed}];
 };
-// a menu item in symbols: {rest (its text), name (of the picture, if any), after}
+// a menu item of a compacted block: {rest (its text), name (of the picture, if any), after}
 export const symbolOption = (text, value, fixed, type) => {
-    if (fixed) text = applyRules(SYMBOL_OPTION_RULES, text, {type});
+    if (fixed) text = applyRules(COMPACT_OPTION_RULES, text, {type});
     return findOptionIcon(OPTION_ICONS, text, value, fixed, type) || {rest: text};
 };
