@@ -1,80 +1,12 @@
 /* eslint-disable max-len */
 import React from 'react';
 import {FormattedMessage} from 'react-intl';
-import {APP_NAME} from '../../brand';
 
-import penIconURL from './pen/pen.png';
-import penInsetIconURL from './pen/pen-small.svg';
-
-import videoSensingIconURL from './videoSensing/video-sensing.png';
-import videoSensingInsetIconURL from './videoSensing/video-sensing-small.svg';
-
-
-// turbowarp & gallery icons
-import turbowarpIcon from './penguinmod/extensions/turbowarp_icon.svg';
-
-
-import filesExtensionIcon from './penguinmod/extensions/files.svg';
-import jgTweenExtensionIcon from './penguinmod/extensions/tween.svg';
-import jgTailgatingExtensionIcon from './penguinmod/extensions/tailgating.png';
-import jgPrismExtensionIcon from './penguinmod/extensions/prism.png';
-
-import jwProtoExtensionIcon from './penguinmod/extensions/proto.svg';
-
-
-// thank yo godslayerakp for makin pmCamera :good:
-import pmCameraExtensionIcon from './penguinmod/extensions/pmcamera_thumbnail.png';
-import pmTilemapExtensionIcon from './penguinmod/extensions/tilemap.svg';
-import pmRaysExtensionIcon from './penguinmod/extensions/rays.svg';
-import pmInputMapExtensionIcon from './penguinmod/extensions/input-map.svg';
-import pmAnimationExtensionIcon from './penguinmod/extensions/animation.svg';
-import pmSpriteTreeExtensionIcon from './penguinmod/extensions/sprite-tree.svg';
-import pmPathfindingExtensionIcon from './penguinmod/extensions/pathfinding.svg';
-
-// cl waw
-// import cloudlinkThumb from './penguinmod/extensions/cloudlinkThumb.png';
-
-// thx jeremey
-
-import clippingblending from './penguinmod/extensions/clippingblending.svg';
-
-
-// LilyMakesThings 🙏
-
-// more icons so they arent just red when the extension color is not red
-
-// import jgTweeningExtensionIcon from './penguinmod/extensions/tween.png';
-
-// 3D MAN WTF
-
-// virtal realty
-
-
-// sharkpool
-import sharkpoolMBPIcon from './penguinmod/extensions/myBlocksPlus.svg';
-import sharkpoolPEIcon from './penguinmod/extensions/particleEngine.svg';
-import spTurboSkinsIcon from './penguinmod/extensions/turboSkins.svg';
-import spSoundWaveIcon from './penguinmod/extensions/soundWaves.svg';
-import spTempVarsIcon from './penguinmod/extensions/sp_tempVars.svg';
-
-// events
-
-
-// category expansions
-import pmMotionExpansionExtensionIcon from './penguinmod/extensions/motion_expanded.png';
-import pmEventsExpansionExtensionIcon from './penguinmod/extensions/events_expanded.png';
-import pmControlsExpansionExtensionIcon from './penguinmod/extensions/controls_expanded.png';
-import pmSensingExpansionExtensionIcon from './penguinmod/extensions/sensing_expanded.png';
-import pmOperatorsExpansionExtensionIcon from './penguinmod/extensions/operators_expanded.png';
-
-/*
-    Deprecated Thumbnails, uncomment if useful again
-
-*/
-
-// default icon if one is not made yet...
-
-const menuItems = [
+// Every extension of the library, one entry each (which ones exist: the VM's extension-manager.js). The picture of
+// an extension is images/<extensionId>.svg, .png or .avif (credits: images/README.md). Titles, categories, difficulty
+// and internet use shown in the library: ../extension-texts.js, -categories.js, -difficulty.js, -network.js.
+// Not listed: 'steamworks' (section 270: until the packager can export for Steam).
+const extensions = [
     {
         name: (
             <FormattedMessage
@@ -84,35 +16,22 @@ const menuItems = [
             />
         ),
         extensionId: 'pen',
-        iconURL: penIconURL,
-        insetIconURL: penInsetIconURL,
-        tags: ['scratch'],
         description: (
             <FormattedMessage
                 defaultMessage="Draw with your sprites."
                 description="Description for the 'Pen' extension"
                 id="gui.extension.pen.description"
             />
-        ),
-        featured: true
+        )
     },
-    // Desktop fork (extension merges): Video Sensing, Camera Sensing+ and Face Sensing as one extension (ID videoSensing),
-    // loaded by Face Sensing's gallery address
     {
         name: 'Camera Sensing',
-        extensionId: 'https://extensions.turbowarp.org/lab/face-sensing.js',
-        iconURL: videoSensingIconURL,
-        insetIconURL: videoSensingInsetIconURL,
-        customInsetColor: '#74BDDC',
-        tags: ['scratch'],
-        description: 'Sense motion and faces with the camera, and use its frames as images.',
-        featured: true
+        extensionId: 'videoSensing',
+        description: 'Sense motion and faces with the camera, and use its frames as images.'
     },
     {
         name: 'Stage Camera',
         extensionId: 'pmCamera',
-        iconURL: pmCameraExtensionIcon,
-        tags: ['penguinmod'],
         description: (
             <FormattedMessage
                 defaultMessage="Allows the camera to move around anywhere on the stage."
@@ -120,179 +39,117 @@ const menuItems = [
                 id="pm.extension.camera.description"
             />
         ),
-        credits: 'DT-is-not-available',
-        featured: true
+        credits: 'DT-is-not-available'
     },
     {
         name: 'Files',
-        extensionId: 'https://sharkpools-extensions.vercel.app/extension-code/Files-Expanded.js',
+        extensionId: 'filesExpanded',
         extDeveloper: 'SharkPool',
-        iconURL: filesExtensionIcon,
-        tags: ['turbowarp'],
-        description: 'Blocks for reading, editing, & creating files & folders.',
-        featured: true
+        description: 'Blocks for reading, editing, & creating files & folders.'
     },
     {
         name: 'Zip',
-        extensionId: 'https://extensions.turbowarp.org/CST1229/zip.js',
-        iconURL: 'https://extensions.turbowarp.org/images/CST1229/zip.svg',
-        insetIconURL: turbowarpIcon,
-        tags: ['turbowarp'],
+        extensionId: 'cst1229zip',
         description: 'Create and edit .zip format files, including .sb3 files.',
-        twDeveloper: 'CST1229',
-        featured: true
+        extDeveloper: 'CST1229'
     },
     {
         name: 'Sound Waves',
-        extensionId: 'https://extensions.penguinmod.com/extensions/SharkPool/Sound-Waves.js',
-        iconURL: spSoundWaveIcon,
-        tags: ['penguinmod'],
+        extensionId: 'SPsoundWaves',
         description: 'Make sounds with oscillators!',
-        extDeveloper: 'SharkPool',
-        featured: true
+        extDeveloper: 'SharkPool'
     },
     {
         name: 'Motion Expansion',
         extensionId: 'pmMotionExpansion',
-        iconURL: pmMotionExpansionExtensionIcon,
-        tags: ['penguinmod'],
         description: 'More small motion blocks for movement or collision.',
-        featured: true,
         credits: 'NexusKitten'
     },
     {
         name: 'Events Expansion',
         extensionId: 'pmEventsExpansion',
-        iconURL: pmEventsExpansionExtensionIcon,
-        tags: ['penguinmod'],
         description: 'More events for sending & receiving information, notifing specific sprites or better control when things should happen.',
-        featured: true,
         credits: 'LilyMakesThings'
     },
     {
         name: 'Controls Expansion',
         extensionId: 'pmControlsExpansion',
-        iconURL: pmControlsExpansionExtensionIcon,
-        tags: ['penguinmod'],
         description: 'More control blocks for animations, complex systems or cleaner one-time use blocks.',
-        featured: true,
         credits: 'CubesterYT, CST1229, SharkPool'
     },
     {
         name: 'Sensing Expansion',
         extensionId: 'pmSensingExpansion',
-        iconURL: pmSensingExpansionExtensionIcon,
-        tags: ['penguinmod'],
         description: "More sensing blocks for specific use cases or interacting with the user's device.",
-        credits: 'SharkPool-SP',
-        featured: true
+        credits: 'SharkPool-SP'
     },
     {
         name: 'Operators Expansion',
         extensionId: 'pmOperatorsExpansion',
-        iconURL: pmOperatorsExpansionExtensionIcon,
-        tags: ['penguinmod'],
-        description: 'More operators like nand, nor, character code to character, reading multiple lined text line by line, etc.',
-        featured: true
+        description: 'More operators like nand, nor, character code to character, reading multiple lined text line by line, etc.'
     },
     {
         name: 'My Blocks+',
-        extensionId: 'https://sharkpools-extensions.vercel.app/extension-code/My-Blocks-Plus.js',
-        iconURL: sharkpoolMBPIcon,
-        tags: ['penguinmod'],
+        extensionId: 'SPmbpCST',
         description: 'Create private or global custom blocks with custom inputs, colors, and more!',
-        extDeveloper: 'SharkPool, CST1229, 0znzw',
-        featured: true
+        extDeveloper: 'SharkPool, CST1229, 0znzw'
     },
     {
         name: 'Particle Engine',
-        extensionId: 'https://sharkpools-extensions.vercel.app/extension-code/Particle-Engine.js',
-        iconURL: sharkpoolPEIcon,
-        tags: ['penguinmod'],
+        extensionId: 'SPpartEngine',
         description: 'Create powerful Particle Engines without Clones',
-        extDeveloper: 'SharkPool',
-        featured: true
+        extDeveloper: 'SharkPool'
     },
     {
         name: 'Tweening',
         extensionId: 'jgTween',
         credits: 'Arrow, GarboMuffin',
-        description: 'Smoothly animating values using different easing functions and directions.',
-        iconURL: jgTweenExtensionIcon,
-        tags: ['penguinmod'],
-        featured: true
+        description: 'Smoothly animating values using different easing functions and directions.'
     },
     {
         name: 'Tailgating',
         extensionId: 'jgTailgating',
-        description: 'Have sprites & clones follow behind other sprites & clones by an offset, like RPG party members.',
-        iconURL: jgTailgatingExtensionIcon,
-        tags: ['penguinmod'],
-        featured: true
+        description: 'Have sprites & clones follow behind other sprites & clones by an offset, like RPG party members.'
     },
     {
         name: 'Tilemaps',
         extensionId: 'pmTilemap',
-        iconURL: pmTilemapExtensionIcon,
-        tags: ['penguinmod'],
-        description: 'Big tile worlds drawn by the graphics card.',
-        featured: true
+        description: 'Big tile worlds drawn by the graphics card.'
     },
     {
         name: 'Rays',
         extensionId: 'pmRays',
-        iconURL: pmRaysExtensionIcon,
-        tags: ['penguinmod'],
-        description: 'Find what a line hits.',
-        featured: true
+        description: 'Find what a line hits.'
     },
     {
         name: 'Input Map',
         extensionId: 'pmInputMap',
-        iconURL: pmInputMapExtensionIcon,
-        tags: ['penguinmod'],
-        description: 'Name actions and bind keys, buttons and touch.',
-        featured: true
+        description: 'Name actions and bind keys, buttons and touch.'
     },
     {
         name: 'Animation',
         extensionId: 'pmAnimation',
-        iconURL: pmAnimationExtensionIcon,
-        tags: ['penguinmod'],
-        description: 'Play costume animations like game engines.',
-        featured: true
+        description: 'Play costume animations like game engines.'
     },
     {
         name: 'Sprite Tree',
         extensionId: 'pmSpriteTree',
-        iconURL: pmSpriteTreeExtensionIcon,
-        tags: ['penguinmod'],
-        description: 'Child sprites follow their parent.',
-        featured: true
+        description: 'Child sprites follow their parent.'
     },
     {
         name: 'Pathfinding',
         extensionId: 'pmPathfinding',
-        iconURL: pmPathfindingExtensionIcon,
-        tags: ['penguinmod'],
-        description: 'Find the shortest way around walls.',
-        featured: true
+        description: 'Find the shortest way around walls.'
     },
     {
         name: 'Clones+',
-        extensionId: 'https://extensions.turbowarp.org/Lily/ClonesPlus.js',
-        tags: ['turbowarp'],
-        iconURL: 'https://extensions.turbowarp.org/images/Lily/ClonesPlus.svg',
-        insetIconURL: turbowarpIcon,
+        extensionId: 'lmsclonesplus',
         description: "Expansion of Scratch's clone features.",
-        featured: true,
-        twDeveloper: 'LilyMakesThings'
+        extDeveloper: 'LilyMakesThings'
     },
     {
         name: 'Turbo Skins',
-        extensionId: 'https://sharkpools-extensions.vercel.app/extension-code/Turbo-Skins.js',
-        tags: ['penguinmod'],
-        iconURL: spTurboSkinsIcon,
+        extensionId: 'SPturboSkins',
         description: 'Display sprites with various images or costumes and control their hitboxes',
         extraLabels: [
             {
@@ -300,42 +157,29 @@ const menuItems = [
                 value: "\"Skins\" by LilyMakesThings"
             }
         ],
-        featured: true,
         credits: 'SharkPool'
     },
     {
         name: 'SharkPool\'s Temporary Variables',
-        extensionId: 'https://sharkpools-extensions.vercel.app/extension-code/Temporary-Variables.js',
-        iconURL: spTempVarsIcon,
-        tags: ['penguinmod'],
-        description: 'Create temporary runtime, threaded, sprite & scoped variables.',
-        featured: true
+        extensionId: 'SPtempVars',
+        description: 'Create temporary runtime, threaded, sprite & scoped variables.'
     },
     {
         name: '3D Math',
-        extensionId: 'https://extensions.penguinmod.com/extensions/ObviousAlexC/3DMath.js',
-        iconURL: 'https://extensions.penguinmod.com/images/ObviousAlexC/3DMath.svg',
-        tags: ['penguinmod', '3d'],
+        extensionId: 'obviousAlexCMath3d',
         description: 'A handful of utilities for making your own sprite-based 3D engine.',
-        extDeveloper: 'pinksheep2917',
-        featured: true
+        extDeveloper: 'pinksheep2917'
     },
     {
         name: 'Random Utilities',
-        extensionId: 'https://extensions.penguinmod.com/extensions/Gen1x/random_utils.js',
-        iconURL: 'https://extensions.penguinmod.com/images/Gen1x/randomutils.avif',
-        tags: ['penguinmod'],
+        extensionId: 'randomutils',
         description: 'Many blocks related to generating random values, including seed-based number generation, random strings, colors and Perlin noise.',
-        extDeveloper: 'G1nX',
-        featured: true
+        extDeveloper: 'G1nX'
     },
     {
         name: 'Prism',
         extensionId: 'jgPrism',
-        tags: ['penguinmod'],
-        iconURL: jgPrismExtensionIcon,
-        description: 'Stage screenshots, data URLs of costumes and images, and array buffer conversion.',
-        featured: true
+        description: 'Stage screenshots, data URLs of costumes and images, and array buffer conversion.'
     },
     {
         name: (
@@ -346,8 +190,6 @@ const menuItems = [
             />
         ),
         extensionId: 'jwProto',
-        iconURL: jwProtoExtensionIcon,
-        tags: ['penguinmod'],
         description: (
             <FormattedMessage
                 // change this back if you update the extension to have more things
@@ -355,25 +197,17 @@ const menuItems = [
                 description="Description of Proto extension"
                 id="jwProto.jwProtoExtension.description"
             />
-        ),
-        featured: true
+        )
     },
     {
         name: 'Clipping and Blending',
-        extensionId: 'https://extensions.turbowarp.org/Xeltalliv/clippingblending.js',
-        iconURL: clippingblending,
-        tags: ['turbowarp'],
-        insetIconURL: turbowarpIcon,
+        extensionId: 'xeltallivclipblend',
         description: 'Clipping outside of a specified rectangular area and additive color blending.',
-        featured: true,
-        twDeveloper: 'Vadik1'
+        extDeveloper: 'Vadik1'
     },
     {
         name: 'Mouse Cursor',
-        extensionId: 'https://extensions.turbowarp.org/cursor.js',
-        tags: ['turbowarp'],
-        insetIconURL: turbowarpIcon,
-        iconURL: 'https://extensions.turbowarp.org/images/cursor.png',
+        extensionId: 'MouseCursor',
         description: (
             <FormattedMessage
                 defaultMessage="A extension to change what the mouse cursor looks like on the stage, or lock it in the stage."
@@ -381,10 +215,343 @@ const menuItems = [
                 id="gui.extension.MouseCursor.description"
             />
         ),
-        featured: true,
-        internetConnectionRequired: false,
-        twDeveloper: 'GarboMuffin'
+        extDeveloper: 'GarboMuffin'
+    },
+    {
+        name: 'Iris Text',
+        extensionId: 'g1nxIrisText',
+        description: 'A heavily-expanded text engine loosely based on Animated Text! Adds support for rich text, per-character control, and more!',
+        extDeveloper: 'Gen1xLol'
+    },
+    {
+        name: 'Boxed Physics',
+        extensionId: 'P7BoxPhys',
+        description: 'Implements the Box2D physics engine into PenguinMod, adding joints, springs, etc. This is different from TurboWarp\'s implementation.',
+        extDeveloper: 'pooiod7'
+    },
+    {
+        name: 'Lighting',
+        extensionId: 'g1nxLighting',
+        description: 'A fast, powerful and easy-to-use lighting engine powered by WebGL!',
+        extDeveloper: 'Gen1xLol'
+    },
+    {
+        name: 'Beat Sync',
+        extensionId: 'beatSync',
+        description: 'An extension designed to let you sync anything in your project to a musical beat, with incredible precision.',
+        extDeveloper: 'Gen1xLol'
+    },
+    {
+        name: 'Extra Timers',
+        extensionId: 'steve0greatnesstimers',
+        description: 'Allows for the creation and management of additional timer blocks.',
+        extDeveloper: 'Steve0Greatness'
+    },
+    {
+        name: 'Dictation',
+        extensionId: 'pooiod7Dictation',
+        description: 'Convert your voice into text. (not supported in all browsers)',
+        extDeveloper: 'pooiod7'
+    },
+    {
+        name: 'Text To Speech',
+        extensionId: 'pmTextToSpeech',
+        description: 'Offline voices made on this computer: Pocket TTS and Supertonic 3 in blocks, plus Loudkit for speech sounds, with voice cloning, speed and pitch.',
+        extDeveloper: 'Wolowolf'
+    },
+    {
+        name: 'WebRTC',
+        extensionId: 'webrtc',
+        description: 'A barebones WebRTC implementation.',
+        extDeveloper: 'MikeDev101'
+    },
+    {
+        name: 'Number Utilities',
+        extensionId: 'numberUtilities',
+        description: 'Adds blocks for number formatting and manipulation.',
+        extDeveloper: 'cicerorph'
+    },
+    {
+        name: 'Big Decimal',
+        extensionId: 'qxsckbignumber',
+        description: 'High precision operations. (Support decimals)',
+        extDeveloper: 'qxsck'
+    },
+    {
+        name: 'Notifications',
+        extensionId: 'toastnotifs',
+        description: 'Customizable toast pop-ups inside the game, and notifications of the operating system.',
+        extDeveloper: 'cicerorph'
+    },
+    {
+        name: 'Translation Keys',
+        extensionId: 'embintranslation',
+        description: 'Use translation keys in your projects for multi-language support',
+        extDeveloper: 'embinmc'
+    },
+    {
+        name: 'Device Motion',
+        extensionId: 'gaimeriDeviceMotionExtension',
+        description: 'Use Device Motion API to get rotation or movement of the device. Works best on mobile devices.',
+        extDeveloper: 'gaimerI'
+    },
+    {
+        name: 'Google Sign-in',
+        extensionId: 'googleAuth',
+        description: 'Let players log in with Google through your own Google client. Gets name, picture, ID and (if you ask) email; shows your privacy policy first.',
+        extDeveloper: 'ikelene'
+    },
+    {
+        name: 'Cryptography',
+        extensionId: 'gaimeriCryptoExtension',
+        description: 'Hash, encrypt and verify values using various algorithms. Actual security not guaranteed',
+        extDeveloper: 'gaimerI'
+    },
+    {
+        name: 'MIDI Controller',
+        extensionId: 'midi',
+        description: 'Use a MIDI keyboard to interact with projects!',
+        extDeveloper: 'FloppyDisk-OSC'
+    },
+    {
+        name: 'Runtime Options',
+        extensionId: 'runtimeoptions',
+        description: 'Get and modify turbo mode, framerate, interpolation, clone limit, stage size, and more.',
+        extDeveloper: 'GarboMuffin'
+    },
+    {
+        name: 'Local Storage',
+        extensionId: 'localstorage',
+        description: 'Store data persistently. Like cookies, but better.',
+        extDeveloper: 'infernostars, GarboMuffin'
+    },
+    {
+        name: 'Bitwise',
+        extensionId: 'Bitwise',
+        description: 'Blocks that operate on the binary representation of numbers in computers.',
+        extDeveloper: 'TrueFantom'
+    },
+    {
+        name: 'Video',
+        extensionId: 'lmsVideo',
+        description: 'Play videos from URLs.',
+        extDeveloper: 'LilyMakesThings, SharkPool, Fath11'
+    },
+    {
+        name: 'Clipboard',
+        extensionId: 'clipboard',
+        description: 'Read and write from the system clipboard.',
+        extDeveloper: 'tomyo-code, AdamMady, NamelessCat'
+    },
+    {
+        name: 'Pen Plus V7',
+        extensionId: 'penP',
+        description: 'Advanced rendering capabilities.',
+        extDeveloper: 'ObviousAlexC, Pen-Group'
+    },
+    {
+        name: 'Simple 3D',
+        extensionId: 'xeltallivSimple3D',
+        description: 'Make GPU accelerated 3D projects easily.',
+        extDeveloper: 'Vadik1'
+    },
+    {
+        name: 'Sensing Plus',
+        extensionId: 'obviousalexsensing',
+        description: 'An extension to the sensing category.',
+        extDeveloper: 'ObviousAlexC'
+    },
+    {
+        name: 'Looks Plus',
+        extensionId: 'lmsLooksPlus',
+        description: 'Expands upon the looks category, allowing you to show/hide, get costume data and edit SVG skins on sprites.',
+        extDeveloper: 'LilyMakesThings'
+    },
+    {
+        name: 'Mobile Keyboard',
+        extensionId: 'mobilekeyboard0419',
+        description: 'Show the keyboard on mobile devices and get the users input without showing any input modal.',
+        extDeveloper: 'veggiecan0419'
+    },
+    {
+        name: 'Window Controls',
+        extensionId: 'cubesterWindowControls',
+        description: 'Move, resize, rename the window, enter fullscreen, get screen size, and more.',
+        extDeveloper: 'CubesterYT'
+    },
+    {
+        name: 'Device Info',
+        extensionId: 'navigatorinfo',
+        description: 'Details about the user\'s device and preferences, its battery, and keeping the screen awake.',
+        extDeveloper: 'GarboMuffin, D-ScratchNinja'
+    },
+    {
+        name: 'Color Picker',
+        extensionId: 'shovelColorPicker',
+        description: 'Access your system\'s color picker.',
+        extDeveloper: 'TheShovel'
+    },
+    {
+        name: 'Encoding',
+        extensionId: 'Encoding',
+        description: 'Encode and decode text as base 64, URLs, HTML-safe text or numbers for cloud variables, compress text or byte lists, and convert numbers between bases.',
+        extDeveloper: '-SIPC-, GarboMuffin, clay-rip, TheShovel, TrueFantom'
+    },
+    {
+        name: 'Sound Expanded',
+        extensionId: 'lmsSoundExpanded',
+        description: 'Adds more sound-related blocks.',
+        extDeveloper: 'LilyMakesThings'
+    },
+    {
+        name: 'CloudLink V4',
+        extensionId: 'cloudlink',
+        description: 'A powerful WebSocket extension for Scratch.',
+        extDeveloper: 'MikeDEV'
+    },
+    {
+        name: 'Network',
+        extensionId: 'truefantomnetwork',
+        description: 'Various blocks for interacting with the network.',
+        extDeveloper: 'TrueFantom, RedMan13'
+    },
+    {
+        name: 'ShovelUtils',
+        extensionId: 'ShovelUtils',
+        description: 'A bunch of miscellaneous blocks.',
+        extDeveloper: 'TheShovel, Mio'
+    },
+    {
+        name: 'Font Manager',
+        extensionId: 'SPASfontManager',
+        description: 'Add, delete, and manage fonts.',
+        extDeveloper: 'SharkPool, Mio'
+    },
+    {
+        name: 'Canvas Effects',
+        extensionId: 'theshovelcanvaseffects',
+        description: 'Apply visual effects to the entire stage.',
+        extDeveloper: 'TheShovel, SharkPool'
+    },
+    {
+        name: 'Graphics 2D',
+        extensionId: 'nonameawagraph',
+        description: 'Blocks to compute lengths, angles, and areas in two dimensions.',
+        extDeveloper: 'NOname-awa'
+    },
+    {
+        name: 'WebSocket',
+        extensionId: 'gsaWebsocket',
+        description: 'Manually connect to WebSocket servers.',
+        extDeveloper: 'RedMan13'
+    },
+    {
+        name: 'Sharktilities',
+        extensionId: 'SharkPoolSharktilities',
+        description: 'Various utility blocks for various operations',
+        extDeveloper: 'SharkPool'
+    },
+    {
+        name: 'Hyper Sense',
+        extensionId: 'HyperSense2SP',
+        description: 'New Sensing Blocks',
+        extDeveloper: 'SharkPool'
+    },
+    {
+        name: 'Popup Phoenix',
+        extensionId: 'SPpopups',
+        description: 'Create and design custom Popups! A remaster of \'Better Input\'',
+        extDeveloper: 'SharkPool'
+    },
+    {
+        name: 'Recording',
+        extensionId: 'SPrecording2',
+        description: 'Blocks for Recording your Microphone while your Project runs',
+        extDeveloper: 'SharkPool'
+    },
+    {
+        name: 'Variables and Lists',
+        extensionId: 'DICandSPmonitorsPlus',
+        description: 'Variable and List blocks by name, and new Variable Monitors',
+        extDeveloper: 'SharkPool, DogeIsCut, qxsck, LilyMakesThings'
+    },
+    {
+        name: 'Gamepad Expanded',
+        extensionId: 'Gamepad',
+        description: 'Expansion of Garbomuffin\'s Gamepad Extension',
+        extDeveloper: 'DNin01, Meehdrescher'
+    },
+    {
+        name: 'Geolocation',
+        extensionId: 'SPgeolocation',
+        description: 'Get users\' Location and calculate Real-World Distances',
+        extDeveloper: 'SharkPool'
+    },
+    {
+        name: 'Color Master',
+        extensionId: 'SPcolorMaster',
+        description: 'Color Utility and Conversion Blocks',
+        extDeveloper: 'SharkPool'
+    },
+    {
+        name: 'QR Codes',
+        extensionId: 'SPqrCodes',
+        description: 'Create and Read QR Codes on the Client',
+        extDeveloper: 'SharkPool'
+    },
+    {
+        name: 'Layer Control',
+        extensionId: 'SPlayering',
+        description: 'Relayer Pen, Video Camera, Backdrops, Sprites and more',
+        extDeveloper: 'SharkPool'
+    },
+    {
+        name: 'Time Calculation',
+        extensionId: 'SPtimeCalc',
+        description: 'Blocks for calculating Time differences',
+        extDeveloper: 'SharkPool'
+    },
+    {
+        name: 'Extra Controls',
+        extensionId: 'SPadvControl',
+        description: 'New Advanced Control Blocks',
+        extDeveloper: 'SharkPool'
+    },
+    {
+        name: 'GIF Manager',
+        extensionId: 'SPgifManager',
+        description: 'Create GIF Files',
+        extDeveloper: 'SharkPool'
+    },
+    {
+        name: 'Scenes',
+        extensionId: 'SPscenes',
+        description: 'Create Scenes (savestates), like Unity, in your Project',
+        extDeveloper: 'SharkPool'
+    },
+    {
+        name: 'Pen Papers',
+        extensionId: 'SPpenPapers',
+        description: 'Create Multiple Pen Layers! Inspired by ObviousAlex',
+        extDeveloper: 'SharkPool'
+    },
+    {
+        name: 'MIDI Tools',
+        extensionId: 'ObscurasMIDITools',
+        description: 'Utilities For Making Midi Notes Into Functions',
+        extDeveloper: 'ObscuraPH'
     }
 ];
 
-export default menuItems;
+const files = require.context('./images', false, /\.(svg|png|avif)$/);
+const pictures = {};
+for (const file of files.keys()) {
+    const picture = files(file);
+    pictures[file.replace(/^\.\/|\.\w+$/g, '')] = picture.default || picture;
+}
+
+export default extensions.map(extension => ({
+    ...extension,
+    iconURL: pictures[extension.extensionId],
+    featured: true
+}));

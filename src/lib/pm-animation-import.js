@@ -56,7 +56,7 @@ export const addCostumesAndAnimations = async (vm, targetId, costumes, animation
     const wanted = animations.filter(animation => animation.frames.length);
     if (!wanted.length) return;
     if (!vm.extensionManager.isExtensionLoaded(ANIMATION_EXTENSION)) {
-        await vm.extensionManager.loadExtensionURL(ANIMATION_EXTENSION);
+        await vm.extensionManager.loadExtension(ANIMATION_EXTENSION);
     }
     const target = vm.runtime.getTargetById(targetId);
     const extension = vm.runtime[`ext_${ANIMATION_EXTENSION}`];

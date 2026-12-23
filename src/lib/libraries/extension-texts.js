@@ -1,22 +1,20 @@
-import {extensionKeyOf} from './extension-categories.js';
-
 // Rewritten title and description of every extension of the library: a plain name, a few-word summary
 // (shown in the normal text color) and the details, everything the blocks can do (shown in light grey),
 // written from the blocks themselves. The library shows these unless the "Show original titles" button in
-// its side bar is used. Keys as in extension-categories.js.
+// its side bar is used. Keys: extension IDs.
 const textsByKey = {
     // Block Expansions
     'pmMotionExpansion': ['More Motion', 'Extra movement blocks.', 'Move steps toward or a percentage of the way to a point, home position, touching a point or rectangle, rotation style, sprite and costume width and height.'],
-    'Lily/LooksPlus.js': ['More Looks', 'Read other sprites\' looks.', 'Effects and costume count of other sprites.'],
+    'lmsLooksPlus': ['More Looks', 'Read other sprites\' looks.', 'Effects and costume count of other sprites.'],
     'pmEventsExpansion': ['More Events', 'New hats and broadcasts.', 'Broadcasts with data, to one sprite, or waiting for an answer; hats for conditions, changed values, every N frames, clicks, dragging, clones, costume switches and fullscreen; sprite clicked check; force-run a hat.'],
     'pmControlsExpansion': ['More Control', 'Else-if and script restarts.', 'If / else if / else, run blocks as a separate script (with data), restart the script from the top.'],
-    'Extra-Controls.js': ['Advanced Control', 'Powerful loops, threads and functions.', 'Wait until a value changes, loops with counts, time limits and conditions, loop index and timer, run blocks at once or in new threads, branches by ID, act as other sprites or clones, functions, force hats on or off.'],
+    'SPadvControl': ['Advanced Control', 'Powerful loops, threads and functions.', 'Wait until a value changes, loops with counts, time limits and conditions, loop index and timer, run blocks at once or in new threads, branches by ID, act as other sprites or clones, functions, force hats on or off.'],
     'pmSensingExpansion': ['More Sensing', 'Extra mouse and device info.', 'Mouse buttons, color at a point, loudness, layer count, sprite name, milliseconds, vibration, packaged and changed checks, text checks, operating system.'],
-    'obviousAlexC/SensingPlus.js': ['Touch & Device Sensing', 'Multi-touch and motion sensors.', 'Several touch fingers (position, speed, touching), gyroscope and accelerometer.'],
-    'Hyper-Sense-V2.js': ['Advanced Sensing', 'Detailed input, touching and ask boxes.', 'Scroll distance and speed on both axes, real mouse position and speed, pointing at or touching clones by variable, sprites touching or near another, colors under a sprite, ask boxes for passwords, numbers, colors or dropdowns, displayed stage size.'],
+    'obviousalexsensing': ['Touch & Device Sensing', 'Multi-touch and motion sensors.', 'Several touch fingers (position, speed, touching), gyroscope and accelerometer.'],
+    'HyperSense2SP': ['Advanced Sensing', 'Detailed input, touching and ask boxes.', 'Scroll distance and speed on both axes, real mouse position and speed, pointing at or touching clones by variable, sprites touching or near another, colors under a sprite, ask boxes for passwords, numbers, colors or dropdowns, displayed stage size.'],
     'pmOperatorsExpansion': ['More Operators', 'Extra math, logic and text operators.', 'Integer, prime, even, multiple and range checks, solve equations, ratios, π, e, ∞, truncate, atan2, negative, sign, map range, trigonometry in radians, safe number and fraction checks, approximate equals, shuffle text, text before or after, exact equals and contains, split, repeat, reverse and trim text, letter cases (find, check and convert), text replacers, sound speed and pitch.'],
     // Sprites / Clones
-    'Lily/ClonesPlus.js': ['More Clones', 'Tell clones apart by variable.', 'Create clones with a variable set, then find, count, stop or delete clones by variable, read and set variables of clones or the main sprite, touching clones or the main sprite.'],
+    'lmsclonesplus': ['More Clones', 'Tell clones apart by variable.', 'Create clones with a variable set, then find, count, stop or delete clones by variable, read and set variables of clones or the main sprite, touching clones or the main sprite.'],
     'pmSpriteTree': ['Sprite Tree', 'Child sprites follow their parent.', 'A child sprite follows its parent\'s position, direction and size at once and has its own local position, direction and size; clones keep their parent; parents are saved with the project.'],
     'jgTailgating': ['Follow Behind', 'Sprites trailing another sprite.', 'Record a sprite\'s past positions so other sprites or clones follow it at a distance, like RPG party members.'],
     'pmTilemap': ['Tilemaps', 'Big tile worlds drawn by the graphics card.', 'Maps of tiles cut from a costume, any size, drawn in chunks; set, fill, turn or load tiles from text, lists or Tiled maps; animated tiles; position, size, camera, parallax, layer and effects; tiles at a point; touching a map or a tile; saved with the project.'],
@@ -24,100 +22,100 @@ const textsByKey = {
     'pmInputMap': ['Input Map', 'Name actions and bind keys, buttons and touch.', 'Name actions like jump or fire and bind keys, key combinations, mouse buttons, gamepad buttons and sticks, or a finger on a sprite to them; ask whether an action is pressed, just pressed or just released and for how long, or start scripts when it is. Rebind in the game with the last input pressed, save and load the whole map, and simulate key presses and mouse clicks.'],
     'pmRays': ['Rays', 'Find what a line hits.', 'Cast a ray from a point in a direction and get the first sprite hitbox or tile it hits: distance, hit point, surface direction, sprite, tile map, tile, column and row. At anything, any sprite, one sprite and its clones, or tile maps only.'],
     // Costumes / Effects
-    'GIF-Manager.js': ['GIF Export', 'Make GIFs.', 'Build GIFs from images with size, colors, dithering and frame delays, and export them.'],
-    'Turbo-Skins.js': ['Skins', 'Any image as a sprite\'s look.', 'Show an image, costume or another sprite on any sprite as a skin with its own rotation center and hitbox.'],
-    'TheShovel/CanvasEffects.js': ['Stage Effects', 'Effects on the whole stage.', 'Blur, contrast, saturation, color shift, brightness, invert, sepia, transparency, scale, skew, offset, rotation, borders, rounded corners; render size and pixelated scaling.'],
-    'Gen1x/lighting.js': ['Lighting', 'Lights and shadows over the stage.', 'Point, spot and area lights with ambient light, shadows and bloom; sprites left out or touching lights; pixelation, contrast, color temperature; follow the camera.'],
-    'Xeltalliv/clippingblending.js': ['Clipping & Blending', 'Crop sprites and blend colors.', 'Hide a sprite outside a rectangle; draw it with additive, subtract, multiply, invert, mask or erase blending.'],
+    'SPgifManager': ['GIF Export', 'Make GIFs.', 'Build GIFs from images with size, colors, dithering and frame delays, and export them.'],
+    'SPturboSkins': ['Skins', 'Any image as a sprite\'s look.', 'Show an image, costume or another sprite on any sprite as a skin with its own rotation center and hitbox.'],
+    'theshovelcanvaseffects': ['Stage Effects', 'Effects on the whole stage.', 'Blur, contrast, saturation, color shift, brightness, invert, sepia, transparency, scale, skew, offset, rotation, borders, rounded corners; render size and pixelated scaling.'],
+    'g1nxLighting': ['Lighting', 'Lights and shadows over the stage.', 'Point, spot and area lights with ambient light, shadows and bloom; sprites left out or touching lights; pixelation, contrast, color temperature; follow the camera.'],
+    'xeltallivclipblend': ['Clipping & Blending', 'Crop sprites and blend colors.', 'Hide a sprite outside a rectangle; draw it with additive, subtract, multiply, invert, mask or erase blending.'],
     // Animation / Particles
     'pmAnimation': ['Animation', 'Play costume animations like game engines.', 'Named animations made of costumes, with frames per second, frame lengths and loop, once or ping-pong; play, play and wait, stop, go to a frame, set the speed or play backwards; a hat when an animation is finished. Sprite sheets and GIFs become animations in the costume editor.'],
     'jgTween': ['Tweening', 'Smooth eased animations.', 'Change variables, position or other properties over time with easing styles; eased values between two numbers.'],
-    'Particle-Engine.js': ['Particles', 'Particle effects without clones.', 'Emitters on any sprite: texture or shape, amount, lifetime, speed, gravity, spin, size, stretch, color and fade over time, waves, blend modes, trails; save and load settings.'],
+    'SPpartEngine': ['Particles', 'Particle effects without clones.', 'Emitters on any sprite: texture or shape, amount, lifetime, speed, gravity, spin, size, stretch, color and fade over time, waves, blend modes, trails; save and load settings.'],
     // Pen / Drawing / Colors
     'pen': ['Pen', 'Draw on the stage.', 'Lines and stamps with color and size; squares, triangles, polygons, images (resized, cropped, rotated) and text with font, size, color and outline; pen in front or behind.'],
-    'obviousAlexC/penPlus.js': ['Pen Plus', 'Fast advanced drawing.', 'Draws on the graphics card: dots, lines, textured squares and triangles, an image library with pixel editing, custom shaders, cubemaps, drawing from lists, render textures, depth.'],
-    'Layer-Control.js': ['Layer Control', 'Reorder pen, video and sprites.', 'Put the pen, camera video, backdrop or any sprite on any layer, swap layers, list layers and their owners.'],
-    'Pen-Papers.js': ['Pen Layers', 'Several pen layers.', 'Create, switch, show or hide layers, save one as an image, touching checks.'],
-    'Color-Master.js': ['Color Tools', 'Mix, convert and compare colors.', 'Mix, invert, adjust, compare and randomize hex colors; convert between hex, RGB, HSV and decimal.'],
-    'TheShovel/ColorPicker.js': ['Color Picker', 'The system color picker.', 'Open it at a position, read the chosen color as hex or RGB, hat when it changes.'],
+    'penP': ['Pen Plus', 'Fast advanced drawing.', 'Draws on the graphics card: dots, lines, textured squares and triangles, an image library with pixel editing, custom shaders, cubemaps, drawing from lists, render textures, depth.'],
+    'SPlayering': ['Layer Control', 'Reorder pen, video and sprites.', 'Put the pen, camera video, backdrop or any sprite on any layer, swap layers, list layers and their owners.'],
+    'SPpenPapers': ['Pen Layers', 'Several pen layers.', 'Create, switch, show or hide layers, save one as an image, touching checks.'],
+    'SPcolorMaster': ['Color Tools', 'Mix, convert and compare colors.', 'Mix, invert, adjust, compare and randomize hex colors; convert between hex, RGB, HSV and decimal.'],
+    'shovelColorPicker': ['Color Picker', 'The system color picker.', 'Open it at a position, read the chosen color as hex or RGB, hat when it changes.'],
     // Camera / Screen
     'pmCamera': ['Camera', 'Move, turn and zoom over a world.', 'Move, turn and zoom one camera over the world; sprites go anywhere. Make a sprite fixed to the screen for menus and scores, or the backdrop part of the world.'],
-    'CubesterYT/WindowControls.js': ['Window Controls', 'Control the app window.', 'Move, resize, rename, close or make it fullscreen; screen size, focus and screen-edge checks.'],
+    'cubesterWindowControls': ['Window Controls', 'Control the app window.', 'Move, resize, rename, close or make it fullscreen; screen size, focus and screen-edge checks.'],
     // Physics / Collisions
-    'pooiod/Box2D.js': ['Physics Objects & Joints', 'Physics with joints and springs.', 'Box2D with named circles, boxes, polygons or costume shapes, and sprites that follow them: forces, velocity, collision layers, impacts, springs, sliders, pins and other joints, gravity, wind, slow motion.'],
+    'P7BoxPhys': ['Physics Objects & Joints', 'Physics with joints and springs.', 'Box2D with named circles, boxes, polygons or costume shapes, and sprites that follow them: forces, velocity, collision layers, impacts, springs, sliders, pins and other joints, gravity, wind, slow motion.'],
     // 3D / AR
-    'Xeltalliv/simple3D.js': ['3D Graphics', 'Real 3D rendering.', 'On the graphics card: meshes with colors, textures (costume, text, URL, video), instances and bones, OBJ and OFF models, perspective and transforms, render to textures, fog, blending, culling.'],
-    'ObviousAlexC/3DMath.js': ['3D Math', 'Vector and quaternion math.', '2D and 3D vectors and quaternions and their math, projecting a 3D point to the screen from a given position and rotation.'],
+    'xeltallivSimple3D': ['3D Graphics', 'Real 3D rendering.', 'On the graphics card: meshes with colors, textures (costume, text, URL, video), instances and bones, OBJ and OFF models, perspective and transforms, render to textures, fog, blending, culling.'],
+    'obviousAlexCMath3d': ['3D Math', 'Vector and quaternion math.', '2D and 3D vectors and quaternions and their math, projecting a 3D point to the screen from a given position and rotation.'],
     // Input / Controls
-    'Gamepad-Expanded.js': ['Gamepad', 'Game controller input.', 'Buttons, triggers and sticks (direction, strength, deadzones), press and move hats, rumble.'],
-    'cursor.js': ['Mouse Cursor', 'Change or lock the mouse cursor.', 'Use a system cursor or the current costume, or hide it; lock the pointer in the stage so mouse x and y report movement, for mouse-look games.'],
-    'veggiecan/mobilekeyboard.js': ['Mobile Keyboard', 'On-screen keyboard on phones.', 'Show it (text, number, email, web, search) without a popup; read and edit the typed text and selection. Android only.'],
-    'gaimerI17/DeviceMotion.js': ['Device Motion', 'Phone and tablet movement.', 'Acceleration, rotation rate, direction, tilt, shaking, calibration.'],
-    'electricfuzzball_pm/MIDI.js': ['MIDI Keyboard', 'Play with a MIDI keyboard.', 'Notes pressed and released with velocity and channel, drum pads, pitch bend, mod wheel, note sequences, devices.'],
+    'Gamepad': ['Gamepad', 'Game controller input.', 'Buttons, triggers and sticks (direction, strength, deadzones), press and move hats, rumble.'],
+    'MouseCursor': ['Mouse Cursor', 'Change or lock the mouse cursor.', 'Use a system cursor or the current costume, or hide it; lock the pointer in the stage so mouse x and y report movement, for mouse-look games.'],
+    'mobilekeyboard0419': ['Mobile Keyboard', 'On-screen keyboard on phones.', 'Show it (text, number, email, web, search) without a popup; read and edit the typed text and selection. Android only.'],
+    'gaimeriDeviceMotionExtension': ['Device Motion', 'Phone and tablet movement.', 'Acceleration, rotation rate, direction, tilt, shaking, calibration.'],
+    'midi': ['MIDI Keyboard', 'Play with a MIDI keyboard.', 'Notes pressed and released with velocity and channel, drum pads, pitch bend, mod wheel, note sequences, devices.'],
     // Sound / Speech
-    'Lily/SoundExpanded.js': ['More Sound', 'Looping, sound control and effects per sound.', 'Loop sounds or parts of them, play between times, pause and resume one sound, overlap, reverse, when a sound starts or stops; current time, channels, sample rate, BPM, frequencies, loudness and pitch at a time, crop and join; per-sound volume, pitch, pan, 3D pan, reverb, delay, distortion, fuzz, filters, tremolo, flanger, compressor, equalizer, bitcrush; effects of other sprites, project volume.'],
-    'SharkPool/Sound-Waves.js': ['Synth Notes', 'Generate tones.', 'Play sine, square, sawtooth or triangle notes for a time or until stopped, with volume and pitch per note; keyboard keys as notes.'],
-    'Gen1x/beat_sync.js': ['Beat Sync', 'Sync to a musical beat.', 'BPM and measures, beat and measure numbers, wait for beats, hats on beats, steps and measures.'],
-    'MIDI-Tools.js': ['MIDI Files', 'Play and read MIDI songs.', 'Load from a URL, file, list or base64; play with speed, transpose and track muting; note hats, notes at a time, BPM, note names and frequencies.'],
-    'Recording-V2.js': ['Microphone Recording', 'Record the microphone.', 'Loudness, save the recording as a sound or download it.'],
-    'PuzzlingGGG/ttsrV2.js': ['Text to Speech', 'Speak text aloud, offline.', 'Pocket TTS (6 languages) and Supertonic 3 (31 languages) voices made on this computer: speak, stop, speaking?, voice and language, speed, pitch, voice cloning; "Make a speech sound" also with Loudkit; credits added.'],
-    'pooiod/Dictation.js': ['Speech to Text', 'Type with your voice, offline.', 'Speech in 40 languages turned into text on this computer (Moonshine for English, Whisper for others): listen, live text, "When I hear" hat, language, high accuracy (Parakeet). Mic on only while listening; credits.'],
+    'lmsSoundExpanded': ['More Sound', 'Looping, sound control and effects per sound.', 'Loop sounds or parts of them, play between times, pause and resume one sound, overlap, reverse, when a sound starts or stops; current time, channels, sample rate, BPM, frequencies, loudness and pitch at a time, crop and join; per-sound volume, pitch, pan, 3D pan, reverb, delay, distortion, fuzz, filters, tremolo, flanger, compressor, equalizer, bitcrush; effects of other sprites, project volume.'],
+    'SPsoundWaves': ['Synth Notes', 'Generate tones.', 'Play sine, square, sawtooth or triangle notes for a time or until stopped, with volume and pitch per note; keyboard keys as notes.'],
+    'beatSync': ['Beat Sync', 'Sync to a musical beat.', 'BPM and measures, beat and measure numbers, wait for beats, hats on beats, steps and measures.'],
+    'ObscurasMIDITools': ['MIDI Files', 'Play and read MIDI songs.', 'Load from a URL, file, list or base64; play with speed, transpose and track muting; note hats, notes at a time, BPM, note names and frequencies.'],
+    'SPrecording2': ['Microphone Recording', 'Record the microphone.', 'Loudness, save the recording as a sound or download it.'],
+    'pmTextToSpeech': ['Text to Speech', 'Speak text aloud, offline.', 'Pocket TTS (6 languages) and Supertonic 3 (31 languages) voices made on this computer: speak, stop, speaking?, voice and language, speed, pitch, voice cloning; "Make a speech sound" also with Loudkit; credits added.'],
+    'pooiod7Dictation': ['Speech to Text', 'Type with your voice, offline.', 'Speech in 40 languages turned into text on this computer (Moonshine for English, Whisper for others): listen, live text, "When I hear" hat, language, high accuracy (Parakeet). Mic on only while listening; credits.'],
     // Video / Webcam
-    'Lily/Video.js': ['Video Player', 'Play videos on sprites.', 'Load videos from URLs onto sprites or the stage: play, pause, loop, seek, volume, speed, time, size, screenshots.'],
-    'lab/face-sensing.js': ['Camera Sensing', 'Camera motion, faces and frames.', 'Turn the camera on, flipped or off, its transparency, show it on sprites; motion and direction on sprites or the stage, motion hat; go to the nose, eyes, ears, mouth or head, face tilt and size, hats for tilting and touching parts; video frames as images at any size.'],
+    'lmsVideo': ['Video Player', 'Play videos on sprites.', 'Load videos from URLs onto sprites or the stage: play, pause, loop, seek, volume, speed, time, size, screenshots.'],
+    'videoSensing': ['Camera Sensing', 'Camera motion, faces and frames.', 'Turn the camera on, flipped or off, its transparency, show it on sprites; motion and direction on sprites or the stage, motion hat; go to the nose, eyes, ears, mouth or head, face tilt and size, hats for tilting and touching parts; video frames as images at any size.'],
     // Text Display / Popups
-    'Gen1x/iris-text.js': ['Rich Text', 'Styled, animated text on sprites.', 'Fonts, colors, gradients, shadows, borders, backgrounds and markup; typewriter effect; move, rotate, scale, color, animate and mask single characters; size limits and spacing.'],
-    'SharkPool/Font-Manager.js': ['Fonts', 'Add custom fonts.', 'From URLs or the system; remove and list them, font details, hat when fonts change.'],
-    'Popup-Phoenix.js': ['Popups', 'Custom popup windows.', 'Labels, text, number, slider and dropdown inputs and button rows; position, fonts, borders, shadows, effects; wait for and read answers.'],
-    'MubiLop/toastnotifs.js': ['Notifications', 'Pop-up and system notifications.', 'Toasts with title, image, position, custom style and sound; operating-system notifications after asking permission.'],
+    'g1nxIrisText': ['Rich Text', 'Styled, animated text on sprites.', 'Fonts, colors, gradients, shadows, borders, backgrounds and markup; typewriter effect; move, rotate, scale, color, animate and mask single characters; size limits and spacing.'],
+    'SPASfontManager': ['Fonts', 'Add custom fonts.', 'From URLs or the system; remove and list them, font details, hat when fonts change.'],
+    'SPpopups': ['Popups', 'Custom popup windows.', 'Labels, text, number, slider and dropdown inputs and button rows; position, fonts, borders, shadows, effects; wait for and read answers.'],
+    'toastnotifs': ['Notifications', 'Pop-up and system notifications.', 'Toasts with title, image, position, custom style and sound; operating-system notifications after asking permission.'],
     // Pause / Scenes / Runtime
-    'Scenes.js': ['Scenes', 'Save and switch project states.', 'Save the whole project state as named scenes and switch between them; hat on switch.'],
-    'runtime-options.js': ['Runtime Options', 'Change project settings.', 'Turbo mode, frame rate, stage size, hat when they or the window size change, suggested stage size for the window, device pixel ratio. Clone limit, limits, pen quality and interpolation are fixed in this app.'],
+    'SPscenes': ['Scenes', 'Save and switch project states.', 'Save the whole project state as named scenes and switch between them; hat on switch.'],
+    'runtimeoptions': ['Runtime Options', 'Change project settings.', 'Turbo mode, frame rate, stage size, hat when they or the window size change, suggested stage size for the window, device pixel ratio. Clone limit, limits, pen quality and interpolation are fixed in this app.'],
     // Saving / Files
-    'local-storage.js': ['Local Storage', 'Save data on this computer.', 'Values that stay after closing; separate namespaces; hat when another window changes them.'],
-    'Files-Expanded.js': ['Files', 'Open and save files.', 'Open files or folders as text, data URL, base64 or hex, download text or URLs as files, keep stored files, sizes and dates, styled file picker.'],
-    'CST1229/zip.js': ['Zip Files', 'Make and edit zip files.', 'Create, open and edit archives (also .sb3): files, folders, renaming, copying, details, comments, compression.'],
+    'localstorage': ['Local Storage', 'Save data on this computer.', 'Values that stay after closing; separate namespaces; hat when another window changes them.'],
+    'filesExpanded': ['Files', 'Open and save files.', 'Open files or folders as text, data URL, base64 or hex, download text or URLs as files, keep stored files, sizes and dates, styled file picker.'],
+    'cst1229zip': ['Zip Files', 'Make and edit zip files.', 'Create, open and edit archives (also .sb3): files, folders, renaming, copying, details, comments, compression.'],
     // Variables / Lists / Data
-    'Variables-Expanded.js': ['Variables & Lists', 'Variables, lists and their monitors.', 'Read, set, swap, create and delete variables by name; add, delete, replace, find, count, sort, join, copy and repeat list items; variables or lists as JSON; monitor visibility, position, type, slider range, buttons, display name, font and effects.'],
-    'Temporary-Variables.js': ['Temporary Variables', 'Short-lived variables.', 'Variables that exist only for a script, a sprite, the project run or a block of code.'],
+    'DICandSPmonitorsPlus': ['Variables & Lists', 'Variables, lists and their monitors.', 'Read, set, swap, create and delete variables by name; add, delete, replace, find, count, sort, join, copy and repeat list items; variables or lists as JSON; monitor visibility, position, type, slider range, buttons, display name, font and effects.'],
+    'SPtempVars': ['Temporary Variables', 'Short-lived variables.', 'Variables that exist only for a script, a sprite, the project run or a block of code.'],
     // Math / Numbers / Random
-    'Gen1x/random_utils.js': ['Random Tools', 'More kinds of randomness.', 'Seeded random numbers, random strings, colors and chances; Perlin and random noise with seeds and octaves, for terrain and clouds.'],
-    'MubiLop/numutils.js': ['Number Format', 'Pretty-print numbers.', 'By language, decimals, significant figures, exponent, short (K, M, B), currency or percent; round to a multiple, finite check.'],
-    'NOname-awa/graphics2d.js': ['Geometry', '2D shape math.', 'Distance and direction between points, perpendicular check, area and perimeter of triangles, quadrilaterals, polygons and circles.'],
-    'qxsck/big-decimal.js': ['Big Decimals', 'Precise and huge numbers.', 'Chosen precision: arithmetic, powers, remainder, comparisons, functions, bitwise operations, rounding, random numbers; whole numbers of any size at full speed.'],
-    'bitwise.js': ['Bitwise', 'Work with binary bits.', 'Shifts, rotations, and, or, xor, not.'],
+    'randomutils': ['Random Tools', 'More kinds of randomness.', 'Seeded random numbers, random strings, colors and chances; Perlin and random noise with seeds and octaves, for terrain and clouds.'],
+    'numberUtilities': ['Number Format', 'Pretty-print numbers.', 'By language, decimals, significant figures, exponent, short (K, M, B), currency or percent; round to a multiple, finite check.'],
+    'nonameawagraph': ['Geometry', '2D shape math.', 'Distance and direction between points, perpendicular check, area and perimeter of triangles, quadrilaterals, polygons and circles.'],
+    'qxsckbignumber': ['Big Decimals', 'Precise and huge numbers.', 'Chosen precision: arithmetic, powers, remainder, comparisons, functions, bitwise operations, rounding, random numbers; whole numbers of any size at full speed.'],
+    'Bitwise': ['Bitwise', 'Work with binary bits.', 'Shifts, rotations, and, or, xor, not.'],
     // Time / Timers
-    'steve0greatness/timers.js': ['Timers', 'Extra timers.', 'Start, pause, stop, restart and add time, in seconds, milliseconds or minutes; hat when one passes a time.'],
-    'Time-Calculation.js': ['Time Math', 'Date and time calculations.', 'Differences between dates in any unit, countdowns, seconds to readable time, days in a month.'],
+    'steve0greatnesstimers': ['Timers', 'Extra timers.', 'Start, pause, stop, restart and add time, in seconds, milliseconds or minutes; hat when one passes a time.'],
+    'SPtimeCalc': ['Time Math', 'Date and time calculations.', 'Differences between dates in any unit, countdowns, seconds to readable time, days in a month.'],
     // Text / Strings
-    'Embin/embintranslation.js': ['Translations', 'Projects in several languages.', 'Translation keys per language with values and placeholders, user and current language, JSON import and export.'],
+    'embintranslation': ['Translations', 'Projects in several languages.', 'Translation keys per language with values and placeholders, user and current language, JSON import and export.'],
     // Utility Collections
-    'TheShovel/ShovelUtils.js': ['Shovel Utilities', 'Import assets and edit sprites.', 'Import images, sounds or sprites from URLs; delete sprites or costumes; list all sprites; color brightness.'],
-    'Sharktilities.js': ['Sharktilities', 'Mixed sprite and text utilities.', 'What a sprite says, set another sprite\'s costume or effects, unclamped sound effects, broadcast and repeat while waiting, smoothing, SVG shapes, text, rounding, random and multi-join tools, pen layer image.'],
+    'ShovelUtils': ['Shovel Utilities', 'Import assets and edit sprites.', 'Import images, sounds or sprites from URLs; delete sprites or costumes; list all sprites; color brightness.'],
+    'SharkPoolSharktilities': ['Sharktilities', 'Mixed sprite and text utilities.', 'What a sprite says, set another sprite\'s costume or effects, unclamped sound effects, broadcast and repeat while waiting, smoothing, SVG shapes, text, rounding, random and multi-join tools, pen layer image.'],
     'jgPrism': ['Prism', 'Image data helpers.', 'Stage screenshot, data URLs of costumes and images.'],
     // Multiplayer / Web Requests
-    'cloudlink.js': ['CloudLink', 'Online multiplayer.', 'Through your own CloudLink server: connect, usernames, rooms, global, private and direct messages and variables, listeners, packet queues.'],
-    'godslayerakp/ws.js': ['WebSocket', 'Live server connections.', 'Connect to a WebSocket server, send and receive messages; hats and checks for connecting, errors and closing.'],
-    'MikeDev101/webrtc.js': ['WebRTC', 'Peer-to-peer connections.', 'Your own STUN/TURN servers, offers, answers, ICE candidates, data channels, sending and receiving.'],
-    'true-fantom/network.js': ['Network', 'Web requests and connection info.', 'Get, post, put, patch and delete with headers and forms; response text, JSON, status and headers; online and connection speed; open links.'],
+    'cloudlink': ['CloudLink', 'Online multiplayer.', 'Through your own CloudLink server: connect, usernames, rooms, global, private and direct messages and variables, listeners, packet queues.'],
+    'gsaWebsocket': ['WebSocket', 'Live server connections.', 'Connect to a WebSocket server, send and receive messages; hats and checks for connecting, errors and closing.'],
+    'webrtc': ['WebRTC', 'Peer-to-peer connections.', 'Your own STUN/TURN servers, offers, answers, ICE candidates, data channels, sending and receiving.'],
+    'truefantomnetwork': ['Network', 'Web requests and connection info.', 'Get, post, put, patch and delete with headers and forms; response text, JSON, status and headers; online and connection speed; open links.'],
     // Web Services / Accounts
-    'steamworks.js': ['Steam', 'Steam features for games.', 'User name, level, country and ID, achievements, DLC check, Steam overlay.'],
-    'Ikelene/googleAuthExtension.js': ['Google Sign-in', 'Log in with Google.', 'Through your own Google client: name, ID, picture; email if asked. Shows your privacy policy first.'],
-    'Geolocation.js': ['Geolocation', 'Where the user is.', 'Device position, altitude and speed (with permission), watch for changes, country names, real-world distances.'],
+    'steamworks': ['Steam', 'Steam features for games.', 'User name, level, country and ID, achievements, DLC check, Steam overlay.'],
+    'googleAuth': ['Google Sign-in', 'Log in with Google.', 'Through your own Google client: name, ID, picture; email if asked. Shows your privacy policy first.'],
+    'SPgeolocation': ['Geolocation', 'Where the user is.', 'Device position, altitude and speed (with permission), watch for changes, country names, real-world distances.'],
     // Browser / Device
-    'clipboard.js': ['Clipboard', 'Copy and paste events.', 'The last pasted text, empty the clipboard, copy and paste hats.'],
-    'navigator.js': ['Device Info', 'Device, screen and battery.', 'Device memory, connection type, dark mode, reduced motion and contrast preferences; keep the screen awake; battery level, charging and time left, hats when they change.'],
+    'clipboard': ['Clipboard', 'Copy and paste events.', 'The last pasted text, empty the clipboard, copy and paste hats.'],
+    'navigatorinfo': ['Device Info', 'Device, screen and battery.', 'Device memory, connection type, dark mode, reduced motion and contrast preferences; keep the screen awake; battery level, charging and time left, hats when they change.'],
     // Encoding / Security
-    'encoding.js': ['Encoding', 'Encode, compress and convert.', 'Encode and decode base64, URLs, HTML-safe text or numbers for cloud variables; compress text (lz-string) or byte lists (deflate); convert numbers between bases 2 to 36.'],
-    'QR-Codes.js': ['QR Codes', 'Make and read QR codes.', 'Create them as images with size and colors; read them from images.'],
-    'gaimerI17/crypto.js': ['Cryptography', 'Hashing, encryption and key exchange.', 'SHA and MD5 hashes, HMAC signing, AES encryption, RSA signatures, ECDH key exchange for a shared AES key, random UUIDs and values.'],
+    'Encoding': ['Encoding', 'Encode, compress and convert.', 'Encode and decode base64, URLs, HTML-safe text or numbers for cloud variables; compress text (lz-string) or byte lists (deflate); convert numbers between bases 2 to 36.'],
+    'SPqrCodes': ['QR Codes', 'Make and read QR codes.', 'Create them as images with size and colors; read them from images.'],
+    'gaimeriCryptoExtension': ['Cryptography', 'Hashing, encryption and key exchange.', 'SHA and MD5 hashes, HMAC signing, AES encryption, RSA signatures, ECDH key exchange for a shared AES key, random UUIDs and values.'],
     // Custom Blocks / Programming
-    'My-Blocks-Plus.js': ['Custom Blocks Plus', 'Better custom blocks.', 'Colors, menus, images and branches, reporters, global blocks for all sprites, settable parameters and their current value, stop the caller.'],
+    'SPmbpCST': ['Custom Blocks Plus', 'Better custom blocks.', 'Colors, menus, images and branches, reporters, global blocks for all sprites, settable parameters and their current value, stop the caller.'],
     'jwProto': ['Labels & Placeholders', 'Comment and placeholder blocks.', 'Comment labels for blocks and empty placeholder blocks.']
 };
 
 export const newTextOf = extensionId => {
-    const entry = textsByKey[extensionKeyOf(extensionId)];
+    const entry = textsByKey[extensionId];
     if (!entry) return null;
     // description: both parts as plain text (used by search); the tile shows them in two colors
     return {

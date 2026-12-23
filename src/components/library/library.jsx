@@ -167,7 +167,7 @@ class LibraryComponent extends React.Component {
         }
         // wait for spinner stuff
         this.waitForLoading(spinnerProcesses).then((packet) => {
-            // keep newer data that arrived while loading (the extension galleries' items)
+            // keep newer data that arrived while loading
             if (!this.state.data.then) delete packet.data;
             const data = { loaded: true, ...packet };
             this.setState(data);
@@ -657,10 +657,8 @@ class LibraryComponent extends React.Component {
                                 collaborator={dataItem.collaborator}
                                 extDeveloper={dataItem.extDeveloper}
                                 credits={dataItem.credits}
-                                twDeveloper={dataItem.twDeveloper}
                                 eventSubmittor={dataItem.eventSubmittor}
                                 extraLabels={dataItem.extraLabels}
-                                customInsetColor={dataItem.customInsetColor}
                                 description={dataItem.description}
                                 descriptionDetails={dataItem.descriptionDetails}
                                 descriptionSummary={dataItem.descriptionSummary}
@@ -679,8 +677,6 @@ class LibraryComponent extends React.Component {
                                 soundType={dataItem.soundType}
                                 soundLength={dataItem.soundLength}
                                 incompatibleWithScratch={dataItem.incompatibleWithScratch}
-                                extensionWarningOnImport={dataItem.extensionWarningOnImport}
-                                insetIconURL={dataItem.insetIconURL}
                                 internetConnectionRequired={dataItem.internetConnectionRequired}
                                 isPlaying={this.state.playingItem === index}
                                 key={dataItem.extensionId || (typeof dataItem.name === 'string' ? dataItem.name : dataItem.rawURL)}

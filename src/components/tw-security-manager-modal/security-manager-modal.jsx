@@ -11,7 +11,6 @@ import RecordVideo from './record-video.jsx';
 import ReadClipboard from './read-clipboard.jsx';
 import Notify from './notify.jsx';
 import Geolocate from './geolocate.jsx';
-import Unsandbox from './unsandbox.jsx';
 import Embed from './embed.jsx';
 import Download from './download.jsx';
 import DelayedMountPropertyHOC from './delayed-mount-property-hoc.jsx';
@@ -21,7 +20,7 @@ const messages = defineMessages({
     title: {
         defaultMessage: 'Extension Security',
         // eslint-disable-next-line max-len
-        description: 'Title of modal thats asks the user for permission to let the project load an extension, fetch a resource, open a window, etc.',
+        description: 'Title of modal thats asks the user for permission to let the project fetch a resource, open a window, etc.',
         id: 'tw.securityManager.title'
     }
 });
@@ -50,8 +49,6 @@ const SecurityManagerModalComponent = props => (
                 <Notify {...props.data} />
             ) : props.type === SecurityModals.Geolocate ? (
                 <Geolocate {...props.data} />
-            ) : props.type === SecurityModals.Unsandbox ? (
-                <Unsandbox {...props.data} />
             ) : props.type === SecurityModals.Embed ? (
                 <Embed {...props.data} />
             ) : props.type === SecurityModals.ScreenshotCamera ? (
@@ -68,7 +65,7 @@ const SecurityManagerModalComponent = props => (
                 >
                     <FormattedMessage
                         defaultMessage="Deny"
-                        description="Button in modal asking user for permission to load extension, access file, etc."
+                        description="Button in modal asking user for permission to fetch a resource, access file, etc."
                         id="tw.securityManager.deny"
                     />
                 </button>
@@ -79,7 +76,7 @@ const SecurityManagerModalComponent = props => (
                 >
                     <FormattedMessage
                         defaultMessage="Allow"
-                        description="Button in modal asking user for permission to load extension, access file, etc."
+                        description="Button in modal asking user for permission to fetch a resource, access file, etc."
                         id="tw.securityManager.allow"
                     />
                 </button>

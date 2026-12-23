@@ -152,7 +152,7 @@ module.exports = [
         module: {
             rules: base.module.rules.concat([
                 {
-                    test: /\.(svg|png|wav|gif|jpg|mp3|ttf|otf|woff2|ico)$/,
+                    test: /\.(svg|png|wav|gif|jpg|avif|mp3|ttf|otf|woff2|ico)$/,
                     loader: 'file-loader',
                     options: { outputPath: 'static/assets/' }
                 }
@@ -204,9 +204,7 @@ module.exports = [
                 title: 'PenguinMod & TurboWarp Credits', noSplash: true, ...htmlWebpackPluginCommon
             }),
             new CopyWebpackPlugin({ patterns: [{ from: 'static', to: '' }] }),
-            // Desktop fork: the list of shipped gallery extensions, read by the packager.
             new CopyWebpackPlugin({ patterns: [{ from: 'node_modules/scratch-blocks/media', to: 'static/blocks-media' }] }),
-            new CopyWebpackPlugin({ patterns: [{ from: 'extensions/**', to: 'static', context: 'src/examples' }] }),
             new TWGenerateServiceWorkerPlugin()
         ])
     })

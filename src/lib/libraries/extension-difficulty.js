@@ -1,22 +1,20 @@
-import {extensionKeyOf} from './extension-categories.js';
-
 // How easy each extension of the library is to use and understand, shown as a coloured number on its
 // picture: 1 a few plain blocks that work at once, 2 more blocks or one new idea, 3 needs some
 // understanding (data formats, physics, services, many blocks), 4 advanced (3D, shaders, networking,
-// JavaScript, encryption). Keys as in extension-categories.js. No entry: no badge.
+// JavaScript, encryption). Keys: extension IDs. No entry: no badge.
 const difficultyByKey = {
     // Block Expansions
     'pmMotionExpansion': 1,
-    'Lily/LooksPlus.js': 2,
+    'lmsLooksPlus': 2,
     'pmEventsExpansion': 2,
     'pmControlsExpansion': 2,
-    'Extra-Controls.js': 3,
+    'SPadvControl': 3,
     'pmSensingExpansion': 1,
-    'obviousAlexC/SensingPlus.js': 2,
-    'Hyper-Sense-V2.js': 2,
+    'obviousalexsensing': 2,
+    'HyperSense2SP': 2,
     'pmOperatorsExpansion': 2,
     // Sprites / Clones
-    'Lily/ClonesPlus.js': 2,
+    'lmsclonesplus': 2,
     'pmSpriteTree': 1,
     'jgTailgating': 2,
     'pmTilemap': 2,
@@ -24,96 +22,96 @@ const difficultyByKey = {
     'pmInputMap': 1,
     'pmPathfinding': 2,
     // Costumes / Effects
-    'GIF-Manager.js': 2,
-    'Turbo-Skins.js': 2,
-    'TheShovel/CanvasEffects.js': 1,
-    'Gen1x/lighting.js': 3,
-    'Xeltalliv/clippingblending.js': 3,
+    'SPgifManager': 2,
+    'SPturboSkins': 2,
+    'theshovelcanvaseffects': 1,
+    'g1nxLighting': 3,
+    'xeltallivclipblend': 3,
     // Animation / Particles
     'pmAnimation': 1,
     'jgTween': 2,
-    'Particle-Engine.js': 3,
+    'SPpartEngine': 3,
     // Pen / Drawing / Colors
     'pen': 1,
-    'obviousAlexC/penPlus.js': 4,
-    'Layer-Control.js': 2,
-    'Pen-Papers.js': 2,
-    'Color-Master.js': 2,
-    'TheShovel/ColorPicker.js': 1,
+    'penP': 4,
+    'SPlayering': 2,
+    'SPpenPapers': 2,
+    'SPcolorMaster': 2,
+    'shovelColorPicker': 1,
     // Camera / Screen
     'pmCamera': 2,
-    'CubesterYT/WindowControls.js': 1,
+    'cubesterWindowControls': 1,
     // Physics / Collisions
-    'pooiod/Box2D.js': 4,
+    'P7BoxPhys': 4,
     // 3D
-    'Xeltalliv/simple3D.js': 4,
-    'ObviousAlexC/3DMath.js': 4,
+    'xeltallivSimple3D': 4,
+    'obviousAlexCMath3d': 4,
     // Input / Controls
-    'Gamepad-Expanded.js': 2,
-    'cursor.js': 1,
-    'veggiecan/mobilekeyboard.js': 2,
-    'gaimerI17/DeviceMotion.js': 2,
-    'electricfuzzball_pm/MIDI.js': 3,
+    'Gamepad': 2,
+    'MouseCursor': 1,
+    'mobilekeyboard0419': 2,
+    'gaimeriDeviceMotionExtension': 2,
+    'midi': 3,
     // Sound / Speech
-    'Lily/SoundExpanded.js': 2,
-    'SharkPool/Sound-Waves.js': 2,
-    'Gen1x/beat_sync.js': 3,
-    'MIDI-Tools.js': 4,
-    'Recording-V2.js': 2,
-    'PuzzlingGGG/ttsrV2.js': 1,
-    'pooiod/Dictation.js': 1,
+    'lmsSoundExpanded': 2,
+    'SPsoundWaves': 2,
+    'beatSync': 3,
+    'ObscurasMIDITools': 4,
+    'SPrecording2': 2,
+    'pmTextToSpeech': 1,
+    'pooiod7Dictation': 1,
     // Video / Webcam
-    'Lily/Video.js': 2,
-    'lab/face-sensing.js': 2,
+    'lmsVideo': 2,
+    'videoSensing': 2,
     // Text Display / Popups
-    'Gen1x/iris-text.js': 3,
-    'SharkPool/Font-Manager.js': 2,
-    'Popup-Phoenix.js': 3,
-    'MubiLop/toastnotifs.js': 2,
+    'g1nxIrisText': 3,
+    'SPASfontManager': 2,
+    'SPpopups': 3,
+    'toastnotifs': 2,
     // Pause / Scenes / Runtime
-    'Scenes.js': 3,
-    'runtime-options.js': 2,
+    'SPscenes': 3,
+    'runtimeoptions': 2,
     // Saving / Files
-    'local-storage.js': 1,
-    'Files-Expanded.js': 2,
-    'CST1229/zip.js': 3,
+    'localstorage': 1,
+    'filesExpanded': 2,
+    'cst1229zip': 3,
     // Variables / Lists / Data
-    'Variables-Expanded.js': 3,
-    'Temporary-Variables.js': 2,
+    'DICandSPmonitorsPlus': 3,
+    'SPtempVars': 2,
     // Math / Numbers / Random
-    'Gen1x/random_utils.js': 2,
-    'MubiLop/numutils.js': 1,
-    'NOname-awa/graphics2d.js': 2,
-    'qxsck/big-decimal.js': 2,
-    'bitwise.js': 3,
+    'randomutils': 2,
+    'numberUtilities': 1,
+    'nonameawagraph': 2,
+    'qxsckbignumber': 2,
+    'Bitwise': 3,
     // Time / Timers
-    'steve0greatness/timers.js': 1,
-    'Time-Calculation.js': 2,
+    'steve0greatnesstimers': 1,
+    'SPtimeCalc': 2,
     // Text / Strings
-    'Embin/embintranslation.js': 2,
+    'embintranslation': 2,
     // Utility Collections
-    'TheShovel/ShovelUtils.js': 2,
-    'Sharktilities.js': 3,
+    'ShovelUtils': 2,
+    'SharkPoolSharktilities': 3,
     'jgPrism': 2,
     // Multiplayer / Web Requests
-    'cloudlink.js': 4,
-    'godslayerakp/ws.js': 4,
-    'MikeDev101/webrtc.js': 4,
-    'true-fantom/network.js': 3,
+    'cloudlink': 4,
+    'gsaWebsocket': 4,
+    'webrtc': 4,
+    'truefantomnetwork': 3,
     // Web Services / Accounts
-    'steamworks.js': 3,
-    'Ikelene/googleAuthExtension.js': 3,
-    'Geolocation.js': 2,
+    'steamworks': 3,
+    'googleAuth': 3,
+    'SPgeolocation': 2,
     // Browser / Device
-    'clipboard.js': 1,
-    'navigator.js': 1,
+    'clipboard': 1,
+    'navigatorinfo': 1,
     // Encoding / Security
-    'encoding.js': 2,
-    'QR-Codes.js': 1,
-    'gaimerI17/crypto.js': 3,
+    'Encoding': 2,
+    'SPqrCodes': 1,
+    'gaimeriCryptoExtension': 3,
     // Custom Blocks / Programming
-    'My-Blocks-Plus.js': 3,
+    'SPmbpCST': 3,
     'jwProto': 3
 };
 
-export const difficultyOf = extensionId => difficultyByKey[extensionKeyOf(extensionId)] || null;
+export const difficultyOf = extensionId => difficultyByKey[extensionId] || null;

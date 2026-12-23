@@ -46,10 +46,10 @@ const getMSFormatted = (ms) => {
 
 /* eslint-disable react/prefer-stateless-function */
 // the author names for the bottom right corner of the picture, one per line (names are separated by commas
-// or "&"); only names: notes in brackets (e.g. "(contributor)" in the SharkPool gallery) are left out
+// or "&"); only names: notes in brackets (e.g. "(contributor)") are left out
 const getAuthorNames = props => {
     const names = [];
-    for (const value of [props.extDeveloper, props.twDeveloper, props.collaborator, props.eventSubmittor, props.credits]) {
+    for (const value of [props.extDeveloper, props.collaborator, props.eventSubmittor, props.credits]) {
         if (typeof value !== 'string') continue;
         for (const name of value.split(/[,&]/)) {
             const trimmed = name.replace(/\([^)]*\)/g, '').trim();
@@ -322,10 +322,6 @@ LibraryItemComponent.propTypes = {
         PropTypes.string,
         PropTypes.node
     ]),
-    twDeveloper: PropTypes.oneOfType([
-        PropTypes.string,
-        PropTypes.node
-    ]),
     extDeveloper: PropTypes.oneOfType([
         PropTypes.string,
         PropTypes.node
@@ -359,11 +355,9 @@ LibraryItemComponent.propTypes = {
     hidden: PropTypes.bool,
     iconURL: PropTypes.string,
     overlayURL: PropTypes.string,
-    insetIconURL: PropTypes.string,
     styleForSound: PropTypes.bool,
     soundType: PropTypes.string,
     soundLength: PropTypes.number,
-    customInsetColor: PropTypes.string,
     internetConnectionRequired: PropTypes.bool,
     isPlaying: PropTypes.bool,
     name: PropTypes.oneOfType([

@@ -1,0 +1,20 @@
+@import "../../css/colors.css";
+
+.remember,
+.warning {
+    margin: 8px 0;
+}
+
+.remember {
+    display: flex;
+    align-items: center;
+}
+.checkbox {
+    margin-right: 8px;
+}
+.warning {
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+    background-color: rgba(255, 81, 81, 0.25);
+    border: var(--pm-hairline, 1px) solid var(--stop-on-panel); /* section 223 */
+}

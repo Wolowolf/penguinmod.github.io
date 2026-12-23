@@ -46,8 +46,7 @@ export default async function({ addon }) {
         // load required extensions
         const manager = vm.extensionManager;
         for (const ext of testPins.exts) {
-          // Desktop fork: a built-in ID, or a gallery address of an extension moved into the VM
-          manager.loadExtensionURL(ext).catch(e => console.warn("Block Pins: could not load", ext, e));
+          manager.loadExtension(ext).catch(e => console.warn("Block Pins: could not load", ext, e));
         }
         return testPins.blocks;
       } else {

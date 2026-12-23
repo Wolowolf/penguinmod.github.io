@@ -160,7 +160,6 @@ class LibraryItem extends React.PureComponent {
                 intl={this.props.intl}
                 bluetoothRequired={this.props.bluetoothRequired}
                 collaborator={this.props.collaborator}
-                twDeveloper={this.props.twDeveloper}
                 credits={this.props.credits}
                 extDeveloper={this.props.extDeveloper}
                 eventSubmittor={this.props.eventSubmittor}
@@ -181,9 +180,6 @@ class LibraryItem extends React.PureComponent {
                 icons={this.props.icons}
                 id={this.props.id}
                 incompatibleWithScratch={this.props.incompatibleWithScratch}
-                extensionWarningOnImport={this.props.extensionWarningOnImport}
-                insetIconURL={this.props.insetIconURL}
-                customInsetColor={this.props.customInsetColor}
                 internetConnectionRequired={this.props.internetConnectionRequired}
                 isPlaying={this.props.isPlaying}
                 name={this.props.name}
@@ -213,10 +209,6 @@ LibraryItem.propTypes = {
     intl: intlShape,
     bluetoothRequired: PropTypes.bool,
     collaborator: PropTypes.oneOfType([
-        PropTypes.string,
-        PropTypes.node
-    ]),
-    twDeveloper: PropTypes.oneOfType([
         PropTypes.string,
         PropTypes.node
     ]),
@@ -270,8 +262,6 @@ LibraryItem.propTypes = {
     ),
     id: PropTypes.number.isRequired,
     incompatibleWithScratch: PropTypes.bool,
-    extensionWarningOnImport: PropTypes.bool,
-    insetIconURL: PropTypes.string,
     internetConnectionRequired: PropTypes.bool,
     isPlaying: PropTypes.bool,
     name: PropTypes.oneOfType([

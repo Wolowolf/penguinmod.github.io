@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { FormattedMessage } from 'react-intl';
 import { APP_NAME } from '../../lib/brand.js';
 import styles from './download.css';
-import usbStyles from './load-extension.css';
+import rememberStyles from './remember.css';
 import FancyCheckbox from '../tw-fancy-checkbox/checkbox.jsx';
 import { DEFINITELY_EXECUTABLE, isDefinitelyExecutable } from '../../lib/pm-security-manager-download-util.js';
 
@@ -78,7 +78,7 @@ const DownloadModal = props => (
         </p>
 
         {isDefinitelyExecutable(props.name) && (
-            <div className={usbStyles.unsandboxedWarning}>
+            <div className={rememberStyles.warning}>
                 <FormattedMessage
                     // eslint-disable-next-line max-len
                     defaultMessage="This is an executable file format that may contain malicious code if you run it."
@@ -91,9 +91,9 @@ const DownloadModal = props => (
             </div>
         )}
 
-        <label className={usbStyles.unsandboxedContainer}>
+        <label className={rememberStyles.remember}>
             <FancyCheckbox
-                className={usbStyles.unsandboxedCheckbox}
+                className={rememberStyles.checkbox}
                 checked={props.remember}
                 onChange={props.onChangeRemember}
             />
@@ -104,7 +104,7 @@ const DownloadModal = props => (
             />
         </label>
         {props.remember && (
-            <div className={usbStyles.unsandboxedWarning}>
+            <div className={rememberStyles.warning}>
                 <FormattedMessage
                     // eslint-disable-next-line max-len
                     defaultMessage="Downloaded files can contain viruses, malware or other malicious content. It is possible to permanently destroy your computer or personal files if you download a virus or malicious program. You will not be asked to confirm any other download with this setting enabled."

@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import usbStyles from './load-extension.css';
+import rememberStyles from './remember.css';
 import {FormattedMessage} from 'react-intl';
 import URL from './url.jsx';
 import FancyCheckbox from '../tw-fancy-checkbox/checkbox.jsx';
@@ -29,9 +29,9 @@ const FetchModal = props => (
             />
         </p>
 
-        <label className={usbStyles.unsandboxedContainer}>
+        <label className={rememberStyles.remember}>
             <FancyCheckbox
-                className={usbStyles.unsandboxedCheckbox}
+                className={rememberStyles.checkbox}
                 checked={props.remember}
                 onChange={props.onChangeRemember}
             />
@@ -42,7 +42,7 @@ const FetchModal = props => (
             />
         </label>
         {props.remember && (
-            <div className={usbStyles.unsandboxedWarning}>
+            <div className={rememberStyles.warning}>
                 <FormattedMessage
                     // eslint-disable-next-line max-len
                     defaultMessage="Enabling connecting to any future website is dangerous. These websites can share anything, including inappropriate or malicious content. This will share your IP address, general location, and possibly other data with any websites you connect to in the future. You will not be asked to confirm any of the websites that you connect to with this setting enabled."

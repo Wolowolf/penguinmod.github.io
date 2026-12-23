@@ -7,7 +7,6 @@ const SecurityModals = {
     Notify: 'Notify',
     Geolocate: 'Geolocate',
     Embed: 'Embed',
-    Unsandbox: 'Unsandbox',
     ScreenshotCamera: 'ScreenshotCamera',
     Download: 'Download'
 };

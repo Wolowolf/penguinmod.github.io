@@ -207,8 +207,7 @@ const Credits = () => (
             </i></p>
             <p>
                 We use some MIT licensed extensions from TurboWarp as they are really useful!
-                Check out the full list of TurboWarp extensions <a href="https://extensions.turbowarp.org/">here</a>,
-                and see individual contributors below:
+                See the individual contributors below:
             </p>
             <UserList users={UserData.extensionDevelopers} />
             <p><i>The list order is randomized on each refresh.</i></p>

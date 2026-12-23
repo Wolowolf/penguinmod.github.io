@@ -8,47 +8,6 @@ import SecurityModals from '../lib/tw-security-manager-constants';
 import { isDefinitelyExecutable } from '../lib/pm-security-manager-download-util.js';
 
 /**
- * Set of extension URLs that the user has manually trusted to load unsandboxed.
- */
-const extensionsTrustedByUser = new Set();
-
-const manuallyTrustExtension = url => {
-    extensionsTrustedByUser.add(url);
-};
-
-/**
- * Trusted URL origins are allowed to load extensions without a sandbox automatically.
- * @param {string} url URL as a string.
- * @returns {boolean} True if the extension can is trusted
- */
-const isTrustedExtensionOrigin = url => (
-    /* Always trust the official extension repostiories */
-    url.startsWith('https://extensions.turbowarp.org/') ||
-    url.startsWith('https://extensions.penguinmod.com/') ||
-    url.startsWith('https://penguinmod-extensions-gallery.vercel.app/') ||
-
-    /* Trust other people's galleries. These can be removed in the future, they will just show a pop-up on load if they are */
-    url.startsWith('https://sharkpools-extensions.vercel.app/') || // SharkPool
-    url.startsWith('https://sharkpool-sp.github.io/SharkPools-Extensions/') || // SharkPool (github link)
-    url.startsWith('https://pen-group.github.io/') || // Pen-Group / ObviousAlexC
-
-    /* For development */
-    url.startsWith('http://localhost:8000') ||
-    url.startsWith('http://localhost:6000') || // Launcher Home
-    url.startsWith('http://localhost:6001') || // Launcher Extensions
-    url.startsWith('http://localhost:5173') || // Local Home or Extensions
-    url.startsWith('http://localhost:5174') || // Local Home or Extensions
-
-    false // ignore this, just makes copy & paste easier
-);
-/**
- * Trusted extensions are loaded automatically and without a sandbox.
- * @param {string} url URL as a string.
- * @returns {boolean} True if the extension can is trusted
- */
-const isTrustedExtension = url => (isTrustedExtensionOrigin(url) || extensionsTrustedByUser.has(url));
-
-/**
  * Set of fetch resource origins that were manually trusted by the user.
  * @type {Set<string>}
  */
@@ -65,9 +24,6 @@ const embedOriginsTrustedByUser = new Set();
  * @returns {boolean} True if the URL is part of the builtin set of URLs to always trust fetching from.
  */
 const isAlwaysTrustedForFetching = parsed => (
-    // If we would trust loading an extension from here, we can trust loading resources too.
-    isTrustedExtension(parsed.href) ||
-
     // Any TurboWarp service such as trampoline
     parsed.origin === 'https://turbowarp.org' ||
     parsed.origin.endsWith('.turbowarp.org') ||
@@ -151,12 +107,6 @@ let rememberEmbedSitesAllAllowed = false;
 let rememberDownloadDecision = false;
 let rememberDownloadAllAllowed = false;
 
-/**
- * A list of developer defined names that are not allowed to ask for unsandboxing.
- * @type {Set<string>}
- */
-const notAllowedToAskUnsandbox = new Set();
-
 const SECURITY_MANAGER_METHODS = [
     'canFetch',
     'canOpenWindow',
@@ -166,7 +116,6 @@ const SECURITY_MANAGER_METHODS = [
     'canNotify',
     'canGeolocate',
     'canEmbed',
-    'canUnsandbox',
     'canScreenshotCamera',
     'canDownload'
 ];
@@ -404,19 +353,6 @@ class TWSecurityManagerComponent extends React.Component {
     }
 
     /**
-     * @returns {Promise<boolean>} True if unsandboxing the provided extension name is allowed.
-     */
-    async canUnsandbox(name) {
-        if (notAllowedToAskUnsandbox.has(name)) return false;
-        const { showModal } = await this.acquireModalLock();
-        const allowedUnsandbox = await showModal(SecurityModals.Unsandbox, { name: name || "" });
-        if (!allowedUnsandbox) {
-            notAllowedToAskUnsandbox.add(name);
-        }
-        return allowedUnsandbox;
-    }
-
-    /**
      * @param {string} url Frame URL
      * @returns {Promise<boolean>} True if embed is allowed.
      */
@@ -541,9 +477,4 @@ const ConnectedSecurityManagerComponent = connect(
     mapDispatchToProps
 )(TWSecurityManagerComponent);
 
-export {
-    ConnectedSecurityManagerComponent as default,
-    manuallyTrustExtension,
-    isTrustedExtension,
-    isTrustedExtensionOrigin
-};
+export default ConnectedSecurityManagerComponent;
