@@ -160,6 +160,7 @@ const mapStateToProps = (state) => {
         isShowingProject: getIsShowingProject(loadingState),
         loadingStateVisible: state.scratchGui.modals.loadingProject,
         projectId: state.scratchGui.projectState.projectId,
+        spriteOrderOpen: state.scratchGui.editorTab.spriteOrderOpen,
         soundsTabVisible:
             state.scratchGui.editorTab.activeTabIndex === SOUNDS_TAB_INDEX,
         variablesTabVisible:

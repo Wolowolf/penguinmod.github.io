@@ -2,6 +2,7 @@ export default {
     SOUND: 'SOUND',
     COSTUME: 'COSTUME',
     SPRITE: 'SPRITE',
+    SPRITE_ORDER: 'SPRITE_ORDER',
     CODE: 'CODE',
 
     BACKPACK_SOUND: 'BACKPACK_SOUND',

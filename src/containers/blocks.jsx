@@ -23,6 +23,7 @@ import LoadScratchBlocksHOC from '../lib/tw-load-scratch-blocks-hoc.jsx';
 import uid from "../lib/uid.js";
 import attachBetterComments from '../lib/better-comments.js';
 import attachCategoryDrag from '../lib/pm-category-drag.js';
+import {attachSpriteOrderMenu} from '../lib/pm-sprite-order-menu.js';
 import * as pmScriptActivity from '../lib/pm-script-activity.js';
 import {attachCollapseUpdates} from '../lib/pm-collapse.js';
 import {attachRunOrder} from '../lib/pm-run-order.js';
@@ -39,6 +40,7 @@ import {updateMetrics} from '../reducers/workspace-metrics';
 
 import {
     activateTab,
+    setSpriteOrderOpen,
     SOUNDS_TAB_INDEX
 } from '../reducers/editor-tab';
 
@@ -102,6 +104,7 @@ class Blocks extends React.Component {
         ]);
         window.ScratchBlocks = this.ScratchBlocks;
         attachCategoryDrag(this.ScratchBlocks, props.vm);
+        attachSpriteOrderMenu(this.ScratchBlocks, props.onSetSpriteOrderOpen);
         AddonHooks.blockly = this.ScratchBlocks;
         AddonHooks.blocklyCallbacks.forEach(i => i());
         AddonHooks.blocklyCallbacks.length = 0;
@@ -796,6 +799,7 @@ class Blocks extends React.Component {
             isVisible,
             onActivateColorPicker,
             onOpenSoundRecorder,
+            onSetSpriteOrderOpen,
             updateToolboxState,
             onActivateCustomProcedures,
             onRequestCloseExtensionLibrary,
@@ -880,6 +884,7 @@ Blocks.propTypes = {
     onActivateColorPicker: PropTypes.func,
     onActivateCustomProcedures: PropTypes.func,
     onOpenSoundRecorder: PropTypes.func,
+    onSetSpriteOrderOpen: PropTypes.func,
     onRequestCloseCustomProcedures: PropTypes.func,
     onRequestCloseExtensionLibrary: PropTypes.func,
     options: PropTypes.shape({
@@ -970,6 +975,7 @@ const mapDispatchToProps = dispatch => ({
         dispatch(activateTab(SOUNDS_TAB_INDEX));
         dispatch(openSoundRecorder());
     },
+    onSetSpriteOrderOpen: open => dispatch(setSpriteOrderOpen(open)),
     onRequestCloseExtensionLibrary: () => {
         dispatch(closeExtensionLibrary());
     },

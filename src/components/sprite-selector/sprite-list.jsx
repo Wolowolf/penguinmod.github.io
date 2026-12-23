@@ -6,15 +6,12 @@ import {connect} from 'react-redux';
 import DragConstants from '../../lib/drag-constants';
 
 import Box from 'scratch-paint/src/components/box/box.jsx';
-import SpriteSelectorItem from '../../containers/sprite-selector-item.jsx';
+import ThrottledSpriteSelectorItem from './throttled-sprite-item.js';
 import SortableHOC from '../../lib/sortable-hoc.jsx';
 import SortableAsset from '../asset-panel/sortable-asset.jsx';
-import ThrottledPropertyHOC from '../../lib/throttled-property-hoc.jsx';
 import {getSpriteLayers} from '../../lib/sprite-layers.js';
 
 import styles from './sprite-selector.css';
-
-const ThrottledSpriteSelectorItem = ThrottledPropertyHOC('asset', 500)(SpriteSelectorItem);
 
 const SpriteList = function (props) {
     const {

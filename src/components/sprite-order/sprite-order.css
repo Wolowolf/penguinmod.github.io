@@ -1,0 +1,63 @@
+@import "../../css/colors.css";
+@import "../../css/units.css";
+
+/* section 485: over the code area, right of the category list (4.5rem wide, blocks.css), whose right border is drawn
+   over this panel's left edge; the code area's top border stays visible above it */
+.panel {
+    position: absolute;
+    top: $hairline;
+    right: 0;
+    bottom: 0;
+    left: calc(4.5rem + $hairline);
+    /* above the block palette (20) and its scrollbar (30), below the category list (40) */
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    padding-left: $hairline;
+    font-family: var(--pm-font, "Atkinson Hyperlegible Next", sans-serif);
+    background: $ui-secondary;
+    /* section 222: this background's ink, accent and tints */
+    --text-primary: var(--text-on-panel);
+    --text-secondary: var(--text-dim-on-panel);
+    --text-disabled: var(--text-off-on-panel);
+    --ui-accent-symbol: var(--accent-on-panel);
+    --ui-tertiary: var(--hover-on-panel);
+    --ui-selected: var(--selected-on-panel);
+    --paint-text-primary: var(--text-on-panel);
+    color: var(--text-primary); /* context */
+}
+
+.note {
+    flex: 0 0 auto;
+    padding: 0.25rem;
+    font-size: 0.75rem;
+}
+
+.scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* the same gapless grid as the sprite pane */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+}
+
+.cell {
+    box-sizing: border-box;
+    min-width: 0;
+    aspect-ratio: 1 / 1;
+}
+
+.tile {
+    box-sizing: border-box;
+    height: 100%;
+}
+
+/* the dragged sprite's free place */
+.placeholder > .tile {
+    visibility: hidden;
+}

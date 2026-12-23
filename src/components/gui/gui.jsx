@@ -15,6 +15,7 @@ import Blocks from '../../containers/blocks.jsx';
 import CostumeTab from '../../containers/costume-tab.jsx';
 import TargetPane from '../../containers/target-pane.jsx';
 import SoundTab from '../../containers/sound-tab.jsx';
+import SpriteOrder from '../../containers/sprite-order.jsx';
 import VariablesTab from '../../containers/variables-tab.jsx';
 import FilesTab from '../../containers/files-tab.jsx';
 import StageWrapper from '../../containers/stage-wrapper.jsx';
@@ -147,6 +148,7 @@ const GUIComponent = props => {
         onTelemetryModalOptOut,
         showComingSoon,
         soundsTabVisible,
+        spriteOrderOpen,
         variablesTabVisible,
         filesTabVisible,
         stageSizeMode,
@@ -411,6 +413,7 @@ const GUIComponent = props => {
                                             stageSize={stageSize}
                                             vm={vm}
                                         />
+                                        {spriteOrderOpen ? <SpriteOrder vm={vm} /> : null}
                                     </Box>
                                     <Box className={styles.extensionButtonContainer}>
                                         <button
@@ -421,9 +424,9 @@ const GUIComponent = props => {
                                             ADD
                                         </button>
                                     </Box>
-                                    <Box className={styles.watermark}>
+                                    {spriteOrderOpen ? null : <Box className={styles.watermark}>
                                         <Watermark />
-                                    </Box>
+                                    </Box>}
                                 </TabPanel>
                                 <TabPanel className={tabClassNames.tabPanel}>
                                     {costumesTabVisible ? <CostumeTab
@@ -534,6 +537,7 @@ GUIComponent.propTypes = {
     renderLogin: PropTypes.func,
     showComingSoon: PropTypes.bool,
     soundsTabVisible: PropTypes.bool,
+    spriteOrderOpen: PropTypes.bool,
     variablesTabVisible: PropTypes.bool,
     filesTabVisible: PropTypes.bool,
     stageSizeMode: PropTypes.oneOf(Object.keys(STAGE_SIZE_MODES)),
