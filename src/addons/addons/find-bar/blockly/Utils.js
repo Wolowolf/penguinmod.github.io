@@ -1,6 +1,5 @@
 import BlockInstance from "./BlockInstance.js";
 import BlockFlasher from "./BlockFlasher.js";
-import { closeSpriteOrder } from "../../../../lib/pm-sprite-order-menu.js";
 
 // Make these global so that every addon uses the same arrays.
 let views = [];
@@ -79,7 +78,6 @@ export default class Utils {
     if (!block) {
       return;
     }
-    closeSpriteOrder(); // section 485: its panel covers the code area
     // section 446: open the collapsed blocks that hide it
     this.blockly?.pmRevealBlock?.(block);
 

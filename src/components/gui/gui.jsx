@@ -17,7 +17,6 @@ import TargetPane from '../../containers/target-pane.jsx';
 import SoundTab from '../../containers/sound-tab.jsx';
 import SpriteOrder from '../../containers/sprite-order.jsx';
 import VariablesTab from '../../containers/variables-tab.jsx';
-import FilesTab from '../../containers/files-tab.jsx';
 import StageWrapper from '../../containers/stage-wrapper.jsx';
 import Loader from '../loader/loader.jsx';
 import Box from 'scratch-paint/src/components/box/box.jsx';
@@ -52,6 +51,7 @@ import codeIcon from './icon--code.svg';
 import costumesIcon from './icon--costumes.svg';
 import soundsIcon from './icon--sounds.svg';
 import variablesIcon from './icon--variables.svg';
+import runOrderIcon from './icon--run-order.svg';
 
 const urlParams = new URLSearchParams(location.search);
 
@@ -131,7 +131,7 @@ const GUIComponent = props => {
         onActivateCostumesTab,
         onActivateSoundsTab,
         onActivateVariablesTab,
-        onActivateFilesTab,
+        onActivateRunOrderTab,
         onActivateTab,
         onCancelLoading,
         onClickLogo,
@@ -149,9 +149,8 @@ const GUIComponent = props => {
         onTelemetryModalOptOut,
         showComingSoon,
         soundsTabVisible,
-        spriteOrderOpen,
         variablesTabVisible,
-        filesTabVisible,
+        runOrderTabVisible,
         stageSizeMode,
         targetIsStage,
         telemetryModalVisible,
@@ -177,7 +176,7 @@ const GUIComponent = props => {
         tabSelected: classNames(tabStyles.reactTabsTabSelected, styles.isSelected)
     };
 
-    // PMDESKTOP_TABS: the Code, Costumes, Sounds and Variables tabs are always there (no "+" button,
+    // PMDESKTOP_TABS: the Code, Costumes, Sounds, Variables and Run order tabs are always there (no "+" button,
     // no right-click "delete"). An extension that adds a tab of its own (Scenes) puts it after them.
     const organizedTabs = [
         <Tab
@@ -252,6 +251,23 @@ const GUIComponent = props => {
                     defaultMessage="Variables"
                     description="Button to get to the variables panel"
                     id="pm.gui.variablesTab"
+                />
+            </span>
+        </Tab>,
+        <Tab
+            className={tabClassNames.tab}
+            key="runOrder"
+            onClick={onActivateRunOrderTab}
+        >
+            <img
+                draggable={false}
+                src={runOrderIcon}
+            />
+            <span className={styles.tabLabel}>
+                <FormattedMessage
+                    defaultMessage="Run order"
+                    description="Button to get to the panel with the order in which the sprites run their scripts"
+                    id="pm.gui.runOrderTab"
                 />
             </span>
         </Tab>
@@ -418,7 +434,6 @@ const GUIComponent = props => {
                                             stageSize={stageSize}
                                             vm={vm}
                                         />
-                                        {spriteOrderOpen ? <SpriteOrder vm={vm} /> : null}
                                     </Box>
                                     <Box className={styles.extensionButtonContainer}>
                                         <button
@@ -429,9 +444,9 @@ const GUIComponent = props => {
                                             ADD
                                         </button>
                                     </Box>
-                                    {spriteOrderOpen ? null : <Box className={styles.watermark}>
+                                    <Box className={styles.watermark}>
                                         <Watermark />
-                                    </Box>}
+                                    </Box>
                                 </TabPanel>
                                 <TabPanel className={tabClassNames.tabPanel}>
                                     {costumesTabVisible ? <CostumeTab
@@ -444,6 +459,9 @@ const GUIComponent = props => {
                                 </TabPanel>
                                 <TabPanel className={tabClassNames.tabPanel}>
                                     {variablesTabVisible ? <VariablesTab vm={vm} /> : null}
+                                </TabPanel>
+                                <TabPanel className={tabClassNames.tabPanel}>
+                                    {runOrderTabVisible ? <SpriteOrder vm={vm} /> : null}
                                 </TabPanel>
                             </Tabs>
                             {backpackVisible ? (
@@ -514,7 +532,7 @@ GUIComponent.propTypes = {
     onActivateCostumesTab: PropTypes.func,
     onActivateSoundsTab: PropTypes.func,
     onActivateVariablesTab: PropTypes.func,
-    onActivateFilesTab: PropTypes.func,
+    onActivateRunOrderTab: PropTypes.func,
     onActivateTab: PropTypes.func,
     onCancelLoading: PropTypes.func,
     onClickAccountNav: PropTypes.func,
@@ -543,9 +561,8 @@ GUIComponent.propTypes = {
     renderLogin: PropTypes.func,
     showComingSoon: PropTypes.bool,
     soundsTabVisible: PropTypes.bool,
-    spriteOrderOpen: PropTypes.bool,
     variablesTabVisible: PropTypes.bool,
-    filesTabVisible: PropTypes.bool,
+    runOrderTabVisible: PropTypes.bool,
     stageSizeMode: PropTypes.oneOf(Object.keys(STAGE_SIZE_MODES)),
     targetIsStage: PropTypes.bool,
     telemetryModalVisible: PropTypes.bool,

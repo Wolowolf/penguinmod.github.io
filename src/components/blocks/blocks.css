@@ -162,34 +162,6 @@
     max-height: 2.2em;
 }
 
-/* section 485: the "Run order" entry under Variables (lib/pm-sprite-order-menu.js): not a block category, so a control
-   in the theme's colours (Controls, Accent while its panel is open); the gap above it like the one under a row */
-.blocks :global(.pmSpriteOrderEntry) {
-    box-sizing: border-box;
-    width: 100%;
-    padding: 0.215rem 0.15rem;
-    border-top: 2.15px solid transparent;
-    background: $ui-surface;
-    background-clip: padding-box;
-    color: var(--text-on-surface);
-    font-size: 0.7rem;
-    font-weight: 600;
-    line-height: 1.1;
-    text-align: left;
-    white-space: nowrap;
-    overflow: hidden;
-    cursor: pointer;
-}
-
-.blocks :global(.pmSpriteOrderEntry:hover) {
-    background-color: var(--hover-on-surface);
-}
-
-.blocks :global(.pmSpriteOrderEntry.pmSpriteOrderOpen) {
-    background-color: $motion-primary;
-    color: var(--text-on-accent);
-}
-
 /* a cut name: one small dot under its first letter, in the box's bottom padding */
 .blocks :global(.scratchCategoryMenuItem) {
     position: relative;

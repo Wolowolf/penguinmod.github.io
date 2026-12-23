@@ -14,7 +14,7 @@ import {
     COSTUMES_TAB_INDEX,
     SOUNDS_TAB_INDEX,
     VARIABLES_TAB_INDEX,
-    FILES_TAB_INDEX,
+    RUN_ORDER_TAB_INDEX,
 } from "../reducers/editor-tab";
 
 import {
@@ -165,13 +165,12 @@ const mapStateToProps = (state) => {
         isShowingProject: getIsShowingProject(loadingState),
         loadingStateVisible: state.scratchGui.modals.loadingProject,
         projectId: state.scratchGui.projectState.projectId,
-        spriteOrderOpen: state.scratchGui.editorTab.spriteOrderOpen,
         soundsTabVisible:
             state.scratchGui.editorTab.activeTabIndex === SOUNDS_TAB_INDEX,
         variablesTabVisible:
             state.scratchGui.editorTab.activeTabIndex === VARIABLES_TAB_INDEX,
-        filesTabVisible:
-            state.scratchGui.editorTab.activeTabIndex === FILES_TAB_INDEX,
+        runOrderTabVisible:
+            state.scratchGui.editorTab.activeTabIndex === RUN_ORDER_TAB_INDEX,
         targetIsStage:
             state.scratchGui.targets.stage &&
             state.scratchGui.targets.stage.id ===
@@ -192,7 +191,7 @@ const mapDispatchToProps = (dispatch) => ({
     onActivateCostumesTab: () => dispatch(activateTab(COSTUMES_TAB_INDEX)),
     onActivateSoundsTab: () => dispatch(activateTab(SOUNDS_TAB_INDEX)),
     onActivateVariablesTab: () => dispatch(activateTab(VARIABLES_TAB_INDEX)),
-    onActivateFilesTab: () => dispatch(activateTab(FILES_TAB_INDEX)),
+    onActivateRunOrderTab: () => dispatch(activateTab(RUN_ORDER_TAB_INDEX)),
     onRequestCloseBackdropLibrary: () => dispatch(closeBackdropLibrary()),
     onRequestCloseCostumeLibrary: () => dispatch(closeCostumeLibrary()),
     onRequestCloseTelemetryModal: () => dispatch(closeTelemetryModal()),

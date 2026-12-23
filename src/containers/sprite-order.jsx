@@ -6,7 +6,6 @@ import VM from 'scratch-vm';
 
 import SpriteOrderComponent from '../components/sprite-order/sprite-order.jsx';
 import DragConstants from '../lib/drag-constants';
-import {showSpriteOrderOpen} from '../lib/pm-sprite-order-menu.js';
 
 // a sprite in a folder is called "folder//name" (folders addon); its tile shows only the name
 const withoutFolder = name => {
@@ -14,17 +13,11 @@ const withoutFolder = name => {
     return at > 0 ? name.slice(at + 2) : name;
 };
 
-// Desktop fork (section 485): the panel that shows and changes the order in which the sprites run their scripts
+// Desktop fork (section 485): the Run order tab, which shows and changes the order in which the sprites run their scripts
 class SpriteOrder extends React.Component {
     constructor (props) {
         super(props);
         bindAll(this, ['handleDrop', 'handleSelectSprite']);
-    }
-    componentDidMount () {
-        showSpriteOrderOpen(true);
-    }
-    componentWillUnmount () {
-        showSpriteOrderOpen(false);
     }
     handleDrop ({dragType, index, newIndex, payload}) {
         if (dragType !== DragConstants.SPRITE_ORDER) return;
