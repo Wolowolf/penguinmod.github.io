@@ -13,7 +13,8 @@ const AlertTypes = keyMirror({
 const AlertLevels = {
     SUCCESS: 'success',
     INFO: 'info',
-    WARN: 'warn'
+    WARN: 'warn',
+    NOTICE: 'notice'
 };
 
 const alerts = [
@@ -276,6 +277,23 @@ const alerts = [
         ),
         iconSpinner: true,
         level: AlertLevels.SUCCESS
+    },
+    {
+        // section 502: the warp timer paused a script that takes long
+        alertId: 'pmWarpPause',
+        alertType: AlertTypes.STANDARD,
+        // eslint-disable-next-line react/display-name
+        content: data => (
+            <FormattedMessage
+                defaultMessage="A script in “{sprite}” is taking very long (warp timer active)."
+                description="Note shown when the warp timer had to pause a script that takes very long"
+                id="pm.alerts.warpPause"
+                values={{sprite: data.sprite}}
+            />
+        ),
+        closeButton: true,
+        level: AlertLevels.NOTICE,
+        maxShown: 3
     }
 ];
 

@@ -33,6 +33,55 @@
     box-shadow: 0px 0px 0px 2px hsla(163, 57%, 85%, 1);
 }
 
+/* section 502: a note in the theme's colours: a panel with a bar in the status colour */
+.alert.notice {
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.375rem 0.375rem 0.625rem;
+    margin-bottom: 0.25rem;
+    border-radius: 0;
+    background: $ui-secondary;
+    border: $hairline solid $ui-edge;
+    border-left: calc(4 * $hairline) solid var(--pause-on-panel);
+    --text-primary: var(--text-on-panel);
+    --ui-tertiary: var(--hover-on-panel);
+}
+.alert.notice .alert-message {
+    color: var(--text-primary);
+    font-weight: normal;
+    padding: 0;
+    overflow-wrap: anywhere;
+}
+.alert.notice .alert-buttons {
+    flex-shrink: 0;
+    margin-left: auto;
+    gap: 0.25rem;
+}
+.alert.notice .alert-close-button {
+    margin: 0;
+    border-radius: 0;
+    background: none;
+    transition: none;
+}
+.alert.notice .alert-close-button:hover {
+    background: $ui-tertiary;
+    transform: none;
+}
+.show-script-button {
+    padding: 0 0.625rem;
+    border: $hairline solid $ui-edge;
+    border-radius: 0;
+    background: $ui-surface;
+    color: var(--text-on-surface);
+    font: inherit;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.show-script-button:hover {
+    background: var(--hover-on-surface);
+}
+
 .alert-spinner {
     self-align: center;
 }

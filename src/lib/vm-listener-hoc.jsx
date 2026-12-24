@@ -10,7 +10,7 @@ import {updateBlockDrag} from '../reducers/block-drag';
 import {updateMonitors} from '../reducers/monitors';
 import {setProjectChanged, setProjectUnchanged} from '../reducers/project-changed';
 import {setRunningState, setPausedState, setTurboState, setStartedState} from '../reducers/vm-status';
-import {showExtensionAlert} from '../reducers/alerts';
+import {closeAlertsWithId, showExtensionAlert, showStandardAlert} from '../reducers/alerts';
 import {updateMicIndicator} from '../reducers/mic-indicator';
 import {
     setFramerateState,
@@ -42,8 +42,12 @@ const vmListenerHOC = function (WrappedComponent) {
                 'handleProjectChanged',
                 'handleTargetsUpdate',
                 'handleCloudDataUpdate',
-                'handleCompileError'
+                'handleCompileError',
+                'handleWarpPause',
+                'clearWarpPauses'
             ]);
+            // section 502: top blocks of the scripts the warp timer's note was shown for since the last green flag
+            this.warpPaused = new Set();
             // We have to start listening to the vm here rather than in
             // componentDidMount because the HOC mounts the wrapped component,
             // so the HOC componentDidMount triggers after the wrapped component
@@ -73,6 +77,9 @@ const vmListenerHOC = function (WrappedComponent) {
             this.props.vm.on('FRAMERATE_CHANGED', this.props.onFramerateChanged);
             this.props.vm.on('INTERPOLATION_CHANGED', this.props.onInterpolationChanged);
             this.props.vm.on('COMPILE_ERROR', this.handleCompileError);
+            this.props.vm.runtime.on('PM_WARP_PAUSE', this.handleWarpPause);
+            this.props.vm.runtime.on('PROJECT_START', this.clearWarpPauses);
+            this.props.vm.runtime.on('RUNTIME_DISPOSED', this.clearWarpPauses);
             this.props.vm.on('RUNTIME_STARTED', this.props.onClearCompileErrors);
             this.props.vm.on('STAGE_SIZE_CHANGED', this.props.onStageSizeChanged);
             this.props.vm.on('EXTENSION_API_CREATED', implementGuiAPI);
@@ -94,6 +101,9 @@ const vmListenerHOC = function (WrappedComponent) {
         }
         componentWillUnmount () {
             this.props.vm.removeListener('PERIPHERAL_CONNECTION_LOST_ERROR', this.props.onShowExtensionAlert);
+            this.props.vm.runtime.off('PM_WARP_PAUSE', this.handleWarpPause);
+            this.props.vm.runtime.off('PROJECT_START', this.clearWarpPauses);
+            this.props.vm.runtime.off('RUNTIME_DISPOSED', this.clearWarpPauses);
             if (this.props.attachKeyboardEvents) {
                 document.removeEventListener('keydown', this.handleKeyDown);
                 document.removeEventListener('keyup', this.handleKeyUp);
@@ -118,6 +128,23 @@ const vmListenerHOC = function (WrappedComponent) {
                 error: errorMessage,
                 id: compileErrorCounter++
             });
+        }
+        // section 502: a note for each script the warp timer pauses, once per green flag
+        handleWarpPause ({id, target}) {
+            // clones share their original's scripts; none when the sprite was deleted in this frame
+            const original = target.sprite.clones[0];
+            if (!original || this.warpPaused.has(id)) return;
+            this.warpPaused.add(id);
+            // (a block clicked in the block palette is in no script)
+            this.props.onWarpPause({
+                sprite: original.getName(),
+                script: original.blocks.getBlock(id) ? {target: original.id, block: id} : null
+            });
+        }
+        clearWarpPauses () {
+            if (this.warpPaused.size === 0) return;
+            this.warpPaused.clear();
+            this.props.onClearWarpPauses();
         }
         handleProjectChanged () {
             if (this.props.shouldUpdateProjectChanged && !this.props.projectChanged) {
@@ -209,6 +236,8 @@ const vmListenerHOC = function (WrappedComponent) {
                 onStageSizeChanged,
                 onCompileError,
                 onClearCompileErrors,
+                onWarpPause,
+                onClearWarpPauses,
                 onShowExtensionAlert,
                 /* eslint-enable no-unused-vars */
                 ...props
@@ -245,6 +274,8 @@ const vmListenerHOC = function (WrappedComponent) {
         onStageSizeChanged: PropTypes.func,
         onCompileError: PropTypes.func,
         onClearCompileErrors: PropTypes.func,
+        onWarpPause: PropTypes.func.isRequired,
+        onClearWarpPauses: PropTypes.func.isRequired,
         projectChanged: PropTypes.bool,
         shouldUpdateTargets: PropTypes.bool,
         shouldUpdateProjectChanged: PropTypes.bool,
@@ -293,6 +324,8 @@ const vmListenerHOC = function (WrappedComponent) {
         onStageSizeChanged: (width, height) => dispatch(setCustomStageSize(width, height)),
         onCompileError: errors => dispatch(addCompileError(errors)),
         onClearCompileErrors: () => dispatch(clearCompileErrors()),
+        onWarpPause: data => dispatch(showStandardAlert('pmWarpPause', data)),
+        onClearWarpPauses: () => dispatch(closeAlertsWithId('pmWarpPause')),
         onShowExtensionAlert: data => {
             dispatch(showExtensionAlert(data));
         },

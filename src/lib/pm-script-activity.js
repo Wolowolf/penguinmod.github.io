@@ -318,7 +318,7 @@ const drawComment = (topId, info) => {
 };
 
 // move the code area so a script and its error comment are in the middle, or, when they are taller than the view, the
-// block the error came from and its comment (code area units, like Blockly's centerOnBlock: blocks out of view have
+// block the error came from and its comment, or without a comment the script's first block (code area units, like Blockly's centerOnBlock: blocks out of view have
 // no screen rectangle)
 const blockBox = (block, whole) => {
     const xy = block.getRelativeToSurfaceXY();
@@ -346,8 +346,8 @@ const focusScript = topId => {
     }
     let box = blockBox(top, true);
     if (commentBox) box = joinBox(box, commentBox);
-    if ((box.bottom - box.top) * scale > metrics.viewHeight && commentBlock) {
-        box = blockBox(commentBlock, false);
+    if ((box.bottom - box.top) * scale > metrics.viewHeight) {
+        box = blockBox(commentBlock || top, false);
         if (commentBox) box = joinBox(box, commentBox);
     }
     const x = (((box.left + box.right) / 2) * scale) - metrics.contentLeft - (metrics.viewWidth / 2);
@@ -464,13 +464,24 @@ const workspaceLoaded = targetId => {
     });
 };
 
-// after a load, once the code area has its scroll position back: move to the newest error not seen yet
+// after a load, once the code area has its scroll position back: move to the newest error not seen yet, or to the
+// script showScript asked for
 const workspaceReady = () => {
     const topId = pendingFocus.get(editingId);
-    const scripts = errors.get(editingId);
     if (!topId || !workspaceShown()) return;
     pendingFocus.delete(editingId);
-    if (scripts && scripts.has(topId)) focusScript(topId);
+    focusScript(topId);
+};
+
+// section 502: show a script of any sprite: at once, or when the code area shows that sprite's scripts (the caller has
+// opened the code tab)
+const showScript = (anyVm, targetId, topId) => {
+    if (targetId === editingId && workspaceShown()) {
+        focusScript(topId);
+        return;
+    }
+    pendingFocus.set(targetId, topId);
+    if (!anyVm.editingTarget || anyVm.editingTarget.id !== targetId) anyVm.setEditingTarget(targetId);
 };
 
 const registerTile = (id, elem) => {
@@ -513,6 +524,7 @@ export {
     workspaceReady,
     registerGroup,
     registerTile,
+    showScript,
     toggleMute,
     unregisterGroup,
     unregisterTile

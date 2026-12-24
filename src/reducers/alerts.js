@@ -51,6 +51,10 @@ const reducer = function (state, action) {
             };
             const alertData = alertsData.find(thisAlertData => thisAlertData.alertId === alertId);
             if (alertData) {
+                // section 502: at most this many of them at a time
+                if (alertData.maxShown && state.alertsList.filter(curAlert => (
+                    curAlert.alertId === alertId
+                )).length >= alertData.maxShown) return state;
                 const newList = state.alertsList.filter(curAlert => (
                     !alertData.clearList || alertData.clearList.indexOf(curAlert.alertId) === -1
                 ));
@@ -60,7 +64,10 @@ const reducer = function (state, action) {
 
                 newAlert.alertType = alertData.alertType || AlertTypes.STANDARD;
                 newAlert.closeButton = alertData.closeButton;
-                newAlert.content = alertData.content;
+                // section 502: a text about what the alert was shown with
+                newAlert.content = typeof alertData.content === 'function' ?
+                    alertData.content(action.data) : alertData.content;
+                newAlert.script = action.data && action.data.script;
                 newAlert.iconURL = alertData.iconURL;
                 newAlert.iconSpinner = alertData.iconSpinner;
                 newAlert.level = alertData.level;
@@ -165,12 +172,15 @@ const closeAlertWithId = function (alertId) {
  * Action creator to show an alert with the given alertId.
  *
  * @param {string} alertId - id string of the alert to show
+ * @param {?object} data - what the alert's text is about (section 502)
+ * @param {?object} data.script - {target, block}: the script its "Show script" button goes to
  * @return {object} - an object to be passed to the reducer.
  */
-const showStandardAlert = function (alertId) {
+const showStandardAlert = function (alertId, data) {
     return {
         type: SHOW_ALERT,
-        alertId
+        alertId,
+        data
     };
 };
 
@@ -212,6 +222,7 @@ export {
     reducer as default,
     initialState as alertsInitialState,
     closeAlert,
+    closeAlertsWithId,
     closeAlertWithId,
     filterInlineAlerts,
     filterPopupAlerts,

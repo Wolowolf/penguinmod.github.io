@@ -26,7 +26,8 @@ const AlertComponent = ({
     showSaveNow,
     onCloseAlert,
     onDownload,
-    onSaveNow
+    onSaveNow,
+    onShowScript
 }) => (
     <Box
         className={classNames(styles.alert, styles[level])}
@@ -86,6 +87,18 @@ const AlertComponent = ({
                     />
                 </button>
             )}
+            {onShowScript && (
+                <button
+                    className={styles.showScriptButton}
+                    onClick={onShowScript}
+                >
+                    <FormattedMessage
+                        defaultMessage="Show script"
+                        description="Button that shows the script an alert is about in the code area"
+                        id="pm.alerts.showScript"
+                    />
+                </button>
+            )}
             {closeButton && (
                 <Box
                     className={styles.alertCloseButtonContainer}
@@ -112,6 +125,7 @@ AlertComponent.propTypes = {
     onCloseAlert: PropTypes.func.isRequired,
     onDownload: PropTypes.func,
     onSaveNow: PropTypes.func,
+    onShowScript: PropTypes.func,
     showDownload: PropTypes.bool,
     showSaveNow: PropTypes.bool
 };

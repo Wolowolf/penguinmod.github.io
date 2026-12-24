@@ -28,6 +28,7 @@ const AlertsComponent = ({
                     key={index}
                     level={a.level}
                     message={a.message}
+                    script={a.script}
                     showDownload={a.showDownload}
                     showReconnect={a.showReconnect}
                     showSaveNow={a.showSaveNow}
