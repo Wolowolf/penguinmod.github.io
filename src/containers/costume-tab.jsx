@@ -36,7 +36,6 @@ import searchIcon from '../components/action-menu/icon--search.svg';
 import spriteSheetIcon from '../components/action-menu/icon--sprite-sheet.svg';
 import SpriteSheetModal from '../components/pm-sprite-sheet-modal/sprite-sheet-modal.jsx';
 
-import { getCostumeLibrary, getBackdropLibrary } from '../lib/libraries/tw-async-libraries';
 import {addRandomOfflineAsset} from '../lib/pm-asset-sources.js';
 import {addUploadedCostumes} from '../lib/pm-animation-import.js';
 
@@ -163,13 +162,10 @@ class CostumeTab extends React.Component {
         ], { type: item.asset.assetType.contentType });
         downloadBlob(`${item.name}.${item.asset.dataFormat}`, blob);
     }
-    handleNewCostume(costume, fromCostumeLibrary, targetId) {
+    handleNewCostume(costume, targetId) {
         const costumes = Array.isArray(costume) ? costume : [costume];
 
         return Promise.all(costumes.map(c => {
-            if (fromCostumeLibrary) {
-                return this.props.vm.addCostumeFromLibrary(c.md5, c);
-            }
             // If targetId is falsy, VM should default it to editingTarget.id
             // However, targetId should be provided to prevent #5876,
             // if making new costume takes a while
@@ -184,41 +180,9 @@ class CostumeTab extends React.Component {
     }
     async handleSurpriseCostume() {
         return addRandomOfflineAsset(this.props.vm, 'costume');
-        const costumeLibraryContent = await getCostumeLibrary();
-        const item = costumeLibraryContent[Math.floor(Math.random() * costumeLibraryContent.length)];
-        const vmCostume = {
-            name: item.name,
-            md5: item.md5ext,
-            rotationCenterX: item.rotationCenterX,
-            rotationCenterY: item.rotationCenterY,
-            bitmapResolution: item.bitmapResolution,
-            skinId: null
-        };
-        if (item.fromPenguinModLibrary) {
-            vmCostume.fromPenguinModLibrary = true;
-            vmCostume.libraryId = item.libraryFilePage;
-            vmCostume.dataFormat = item.dataFormat;
-        };
-        this.handleNewCostume(vmCostume, true /* fromCostumeLibrary */);
     }
     async handleSurpriseBackdrop() {
         return addRandomOfflineAsset(this.props.vm, 'backdrop');
-        const backdropLibraryContent = await getBackdropLibrary();
-        const item = backdropLibraryContent[Math.floor(Math.random() * backdropLibraryContent.length)];
-        const vmCostume = {
-            name: item.name,
-            md5: item.md5ext,
-            rotationCenterX: item.rotationCenterX,
-            rotationCenterY: item.rotationCenterY,
-            bitmapResolution: item.bitmapResolution,
-            skinId: null
-        };
-        if (item.fromPenguinModLibrary) {
-            vmCostume.fromPenguinModLibrary = true;
-            vmCostume.libraryId = item.libraryFilePage;
-            vmCostume.dataFormat = item.dataFormat;
-        };
-        this.handleNewCostume(vmCostume);
     }
     handleCostumeUpload(e) {
         const vm = this.props.vm;

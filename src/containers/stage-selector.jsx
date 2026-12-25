@@ -19,7 +19,6 @@ import {getEventXY} from '../lib/touch-utils';
 
 import StageSelectorComponent, {nextFitMode} from '../components/stage-selector/stage-selector.jsx';
 
-import {getBackdropLibrary} from '../lib/libraries/tw-async-libraries';
 import {addRandomOfflineAsset} from '../lib/pm-asset-sources.js';
 import {handleFileUpload, costumeUpload} from '../lib/file-uploader.js';
 import {addUploadedCostumes} from '../lib/pm-animation-import.js';
@@ -44,7 +43,6 @@ class StageSelector extends React.Component {
             'handleNewBackdrop',
             'handleSurpriseBackdrop',
             'handleEmptyBackdrop',
-            'addBackdropFromLibraryItem',
             'handleFileUploadClick',
             'handleBackdropUpload',
             'handleMouseEnter',
@@ -103,37 +101,18 @@ class StageSelector extends React.Component {
             this.handleMouseEnter();
         }
     }
-    addBackdropFromLibraryItem (item, shouldActivateTab = true) {
-        const vmBackdrop = {
-            name: item.name,
-            md5: item.md5ext,
-            rotationCenterX: item.rotationCenterX,
-            rotationCenterY: item.rotationCenterY,
-            bitmapResolution: item.bitmapResolution,
-            skinId: null
-        };
-        this.handleNewBackdrop(vmBackdrop, shouldActivateTab);
-    }
     handleClick () {
         this.props.onSelect(this.props.id);
     }
-    handleNewBackdrop (backdrops_, shouldActivateTab = true) {
+    handleNewBackdrop (backdrops_) {
         const backdrops = Array.isArray(backdrops_) ? backdrops_ : [backdrops_];
         return Promise.all(backdrops.map(backdrop =>
             this.props.vm.addBackdrop(backdrop.md5, backdrop)
-        )).then(() => {
-            if (shouldActivateTab) {
-                return this.props.onActivateTab(COSTUMES_TAB_INDEX);
-            }
-        });
+        )).then(() => this.props.onActivateTab(COSTUMES_TAB_INDEX));
     }
     async handleSurpriseBackdrop (e) {
         e.stopPropagation(); // Prevent click from falling through to selecting stage.
         return addRandomOfflineAsset(this.props.vm, 'backdrop');
-        const backdropLibraryContent = await getBackdropLibrary();
-        // @todo should this not add a backdrop you already have?
-        const item = backdropLibraryContent[Math.floor(Math.random() * backdropLibraryContent.length)];
-        this.addBackdropFromLibraryItem(item, false);
     }
     handleEmptyBackdrop (e) {
         e.stopPropagation(); // Prevent click from falling through to stage selector, select it manually below

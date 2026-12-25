@@ -17,7 +17,6 @@ import SoundEditor from './sound-editor.jsx';
 import SoundLibrary from './sound-library.jsx';
 import SoundEditorNotSupported from '../components/tw-sound-editor-not-supported/sound-editor-not-supported.jsx';
 
-import { getSoundLibrary } from '../lib/libraries/tw-async-libraries';
 import {addRandomOfflineAsset} from '../lib/pm-asset-sources.js';
 import { handleFileUpload, soundUpload } from '../lib/file-uploader.js';
 import errorBoundaryHOC from '../lib/error-boundary-hoc.jsx';
@@ -114,22 +113,6 @@ class SoundTab extends React.Component {
 
     async handleSurpriseSound() {
         return addRandomOfflineAsset(this.props.vm, 'sound').then(() => this.handleNewSound());
-        const soundLibraryContent = await getSoundLibrary();
-        const soundItem = soundLibraryContent[Math.floor(Math.random() * soundLibraryContent.length)];
-        const vmSound = {
-            format: soundItem.dataFormat,
-            md5: soundItem.md5ext,
-            rate: soundItem.rate,
-            sampleCount: soundItem.sampleCount,
-            name: soundItem.name
-        };
-        if (soundItem.fromPenguinModLibrary) {
-            vmSound.fromPenguinModLibrary = true;
-            vmSound.libraryId = soundItem.libraryFilePage;
-        }
-        this.props.vm.addSound(vmSound).then(() => {
-            this.handleNewSound();
-        });
     }
 
     handleFileUploadClick() {

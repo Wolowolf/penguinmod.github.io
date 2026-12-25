@@ -6,13 +6,11 @@ We apply some patches on top of the original source files. These patches are mai
 
 entry.js exports a function that begins running addons.
 
-pull.js is a magical script that automatically pulls code from GitHub, parses it with regex, applies some more automated patches, and copies everything to the proper folders.
-
 Directory structure:
 
- - addons - the addons (managed by pull.js)
- - addons-l10n - addon translations used at runtime (managed by pull.js)
- - addons-l10n-settings - addon translations used by the settings page (managed by pull.js)
- - libraries - libraries used by addons (managed by pull.js)
- - generated - additional generated files (managed by pull.js)
+ - addons - the addons
+ - addons-l10n - addon translations used at runtime
+ - addons-l10n-settings - addon translations used by the settings page
+ - libraries - libraries used by addons
+ - generated - additional generated files
  - settings - the settings page and its translations

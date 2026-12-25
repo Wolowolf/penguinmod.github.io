@@ -29,7 +29,6 @@ const messages = defineMessages({
     }
 });
 
-const PM_LIBRARY_API = "https://library.penguinmod.com/";
 
 const ALL_TAG = {tag: 'all', intlLabel: messages.allTag};
 const tagListPrefix = [];
@@ -668,10 +667,8 @@ class LibraryComponent extends React.Component {
                                 hidden={dataItem.hidden}
                                 isNew={dataItem.tags && dataItem.tags.includes("new")}
                                 href={dataItem.href}
-                                iconMd5={dataItem.costumes ? dataItem.costumes[0].md5ext : dataItem.md5ext}
-                                iconRawURL={this.props.actor === "CostumeLibrary" ? `${PM_LIBRARY_API}files/${dataItem.libraryFilePage}` : dataItem.rawURL}
+                                iconRawURL={dataItem.rawURL}
                                 overlayURL={dataItem.overlayURL}
-                                icons={dataItem.costumes}
                                 id={index}
                                 styleForSound={this.props.actor === "SoundLibrary"}
                                 soundType={dataItem.soundType}

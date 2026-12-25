@@ -692,7 +692,7 @@ class Blocks extends React.Component {
     }
 
     /*
-     * Pass along information about proposed name and variable options (scope and isCloud)
+     * Pass along information about proposed name and variable options (scope)
      * and additional potentially conflicting variable names from the VM
      * to the variable validation prompt callback used in scratch-blocks.
      */

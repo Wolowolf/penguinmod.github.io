@@ -19,18 +19,8 @@ class LibraryItem extends React.PureComponent {
             'handleMouseLeave',
             'handlePlay',
             'handleStop',
-            'processFavoriteClick',
-            'rotateIcon',
-            'startRotatingIcons',
-            'stopRotatingIcons'
+            'processFavoriteClick'
         ]);
-        this.state = {
-            iconIndex: 0,
-            isRotatingIcon: false
-        };
-    }
-    componentWillUnmount () {
-        clearInterval(this.intervalId);
     }
     handleBlur (id) {
         this.handleMouseLeave(id);
@@ -75,23 +65,12 @@ class LibraryItem extends React.PureComponent {
         // only show hover effects on the item if not showing a play button
         if (!this.props.showPlayButton) {
             this.props.onMouseEnter(this.props.id);
-            if (this.props.icons && this.props.icons.length) {
-                this.stopRotatingIcons();
-                this.setState({
-                    isRotatingIcon: true
-                }, this.startRotatingIcons);
-            }
         }
     }
     handleMouseLeave () {
         // only show hover effects on the item if not showing a play button
         if (!this.props.showPlayButton) {
             this.props.onMouseLeave(this.props.id);
-            if (this.props.icons && this.props.icons.length) {
-                this.setState({
-                    isRotatingIcon: false
-                }, this.stopRotatingIcons);
-            }
         }
     }
     handlePlay () {
@@ -125,36 +104,7 @@ class LibraryItem extends React.PureComponent {
         this.props.onFavoriteUpdated();
     }
 
-    startRotatingIcons () {
-        this.rotateIcon();
-        this.intervalId = setInterval(this.rotateIcon, 300);
-    }
-    stopRotatingIcons () {
-        if (this.intervalId) {
-            this.intervalId = clearInterval(this.intervalId);
-        }
-    }
-    rotateIcon () {
-        const nextIconIndex = (this.state.iconIndex + 1) % this.props.icons.length;
-        this.setState({iconIndex: nextIconIndex});
-    }
-    curIconMd5 () {
-        const iconMd5Prop = this.props.iconMd5;
-        if (this.props.icons &&
-            this.state.isRotatingIcon &&
-            this.state.iconIndex < this.props.icons.length) {
-            const icon = this.props.icons[this.state.iconIndex] || {};
-            return icon.md5ext || // 3.0 library format
-                icon.baseLayerMD5 || // 2.0 library format, TODO GH-5084
-                iconMd5Prop;
-        }
-        return iconMd5Prop;
-    }
     render () {
-        const iconMd5 = this.curIconMd5();
-        const iconURL = iconMd5 ?
-            `https://cdn.assets.scratch.mit.edu/internalapi/asset/${iconMd5}/get/` :
-            this.props.iconRawURL;
         return (
             <LibraryItemComponent
                 intl={this.props.intl}
@@ -172,12 +122,11 @@ class LibraryItem extends React.PureComponent {
                 extensionId={this.props.extensionId}
                 featured={this.props.featured}
                 hidden={this.props.hidden}
-                iconURL={iconURL}
+                iconURL={this.props.iconRawURL}
                 overlayURL={this.props.overlayURL}
                 styleForSound={this.props.styleForSound}
                 soundType={this.props.soundType}
                 soundLength={this.props.soundLength}
-                icons={this.props.icons}
                 id={this.props.id}
                 incompatibleWithScratch={this.props.incompatibleWithScratch}
                 internetConnectionRequired={this.props.internetConnectionRequired}
@@ -248,18 +197,11 @@ LibraryItem.propTypes = {
     featured: PropTypes.bool,
     isNew: PropTypes.bool,
     hidden: PropTypes.bool,
-    iconMd5: PropTypes.string,
     iconRawURL: PropTypes.string,
     overlayURL: PropTypes.string,
     styleForSound: PropTypes.bool,
     soundType: PropTypes.string,
     soundLength: PropTypes.number,
-    icons: PropTypes.arrayOf(
-        PropTypes.shape({
-            baseLayerMD5: PropTypes.string, // 2.0 library format, TODO GH-5084
-            md5ext: PropTypes.string // 3.0 library format
-        })
-    ),
     id: PropTypes.number.isRequired,
     incompatibleWithScratch: PropTypes.bool,
     internetConnectionRequired: PropTypes.bool,
