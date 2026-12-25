@@ -48,8 +48,6 @@
     "editor-theme3/@settings-select-text-colorOnWhite": "Colorat pe fundal alb",
     "editor-theme3/@settings-select-text-white": "Alb",
     "editor-colored-context-menus/@name": "Meniuri de context colorate",
-    "variable-manager/@description": "Adaugă o filă lângă „sunete” în editor pentru pentru a actualiza ușor variabile și liste.",
-    "variable-manager/@name": "Administrator de Variabile",
     "editor-sounds/@name": "Efecte sonore în editor",
     "block-switching/@name": "Schimbarea blocurilor",
     "block-switching/@settings-name-control": "Blocuri Control",

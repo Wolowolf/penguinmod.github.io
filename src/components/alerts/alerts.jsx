@@ -31,7 +31,6 @@ const AlertsComponent = ({
                     script={a.script}
                     showDownload={a.showDownload}
                     showReconnect={a.showReconnect}
-                    showSaveNow={a.showSaveNow}
                     onCloseAlert={onCloseAlert}
                 />
             ))}

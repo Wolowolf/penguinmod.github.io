@@ -23,10 +23,8 @@ const AlertComponent = ({
     iconURL,
     level,
     showDownload,
-    showSaveNow,
     onCloseAlert,
     onDownload,
-    onSaveNow,
     onShowScript
 }) => (
     <Box
@@ -63,18 +61,6 @@ const AlertComponent = ({
             ) : content}
         </div>
         <div className={styles.alertButtons}>
-            {showSaveNow && (
-                <button
-                    className={styles.alertConnectionButton}
-                    onClick={onSaveNow}
-                >
-                    <FormattedMessage
-                        defaultMessage="Try Again"
-                        description="Button to try saving again"
-                        id="gui.alerts.tryAgain"
-                    />
-                </button>
-            )}
             {showDownload && (
                 <button
                     className={styles.alertConnectionButton}
@@ -124,10 +110,8 @@ AlertComponent.propTypes = {
     level: PropTypes.string,
     onCloseAlert: PropTypes.func.isRequired,
     onDownload: PropTypes.func,
-    onSaveNow: PropTypes.func,
     onShowScript: PropTypes.func,
-    showDownload: PropTypes.bool,
-    showSaveNow: PropTypes.bool
+    showDownload: PropTypes.bool
 };
 
 AlertComponent.defaultProps = {

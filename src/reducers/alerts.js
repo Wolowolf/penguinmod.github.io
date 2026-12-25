@@ -72,7 +72,6 @@ const reducer = function (state, action) {
                 newAlert.iconSpinner = alertData.iconSpinner;
                 newAlert.level = alertData.level;
                 newAlert.showDownload = alertData.showDownload;
-                newAlert.showSaveNow = alertData.showSaveNow;
 
                 newList.push(newAlert);
                 return Object.assign({}, state, {

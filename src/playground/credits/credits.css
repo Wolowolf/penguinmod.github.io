@@ -6,8 +6,6 @@
 
 body {
     font-family: var(--pm-font, "Atkinson Hyperlegible Next", sans-serif);
-    margin: 0;
-    padding: 0;
     background: $ui-primary;
     /* section 222: this background's ink, accent and tints */
     --text-primary: var(--text-on-background);
@@ -24,91 +22,29 @@ a {
     color: $ui-accent-symbol;
 }
 
-.main section {
-    max-width: 900px;
-    margin: auto;
-    margin-bottom: 30px;
+.main {
+    max-width: 50rem;
+    margin: 0 auto;
+    padding: 0.5rem;
+    line-height: 1.4;
 }
-
-.header-container {
-    color: var(--text-primary);
-    background-color: $motion-primary;
-    padding: 20px 0;
-    text-align: center;
-    margin-bottom: 30px;
-    /* section 222: this background's ink, accent and tints */
-    --text-primary: var(--text-on-accent);
-    --text-secondary: var(--text-dim-on-accent);
-    --text-disabled: var(--text-off-on-accent);
-    --ui-accent-symbol: var(--accent-on-accent);
-    --ui-tertiary: var(--hover-on-accent);
-    --ui-selected: var(--selected-on-accent);
-    --paint-text-primary: var(--text-on-accent);
+.main h1 {
+    font-size: 1.5rem;
+    margin: 0;
 }
-.header-text {
-
+.main h2 {
+    font-size: 1.15rem;
+    margin: 0.75rem 0 0;
+    padding-top: 0.5rem;
+    border-top: var(--pm-hairline, 1px) solid $ui-edge;
 }
-
-.users {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
+.main h3 {
+    font-size: 1rem;
+    margin: 0.5rem 0 0;
 }
-.user-image {
-    margin-right: 12px;
+.main p {
+    margin: 0.25rem 0;
 }
-.user {
-    display: flex;
-    align-items: center;
-    width: 300px;
-    padding: 4px;
-    border-radius: 4px;
-    font-size: 1.25rem;
-    color: inherit !important;
-    text-decoration: none;
-    transition: background .2s;
-}
-.user:link:hover {
-    background: $ui-tertiary;
-}
-.user-info {
-    width: 100%;
-    
+.names {
     overflow-wrap: anywhere;
-}
-
-@keyframes gradient {
-    0% {
-        background-position: 0% 0%;
-    }
-
-    100% {
-        background-position: 100% 100%;
-    }
-}
-.users-golden .user {
-    width: 296px;
-    margin: 2px;
-
-    color: #a237db !important;
-    background-color: #ffc400;
-    background: linear-gradient(
-        145deg,
-        rgba(255, 196, 0, 1) 0%,
-        rgba(255, 196, 0, 1) 45%,
-        rgba(255, 255, 255, 1) 50%,
-        rgba(255, 196, 0, 1) 54%,
-        rgba(255, 196, 0, 1) 100%
-    );
-    background-size: 300% 300%;
-    animation: gradient 3s ease infinite;
-
-    transition-property: none !important;
-    transition-duration: 0 !important;
-}
-.users-golden .user:link:hover {
-    background: #ffae00;
-    
-    transition-property: none !important;
-    transition-duration: 0 !important;
 }

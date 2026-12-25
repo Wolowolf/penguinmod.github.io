@@ -282,11 +282,11 @@ export default async function ({ addon }) {
   });
   addon.self.addEventListener("reenabled", updateButton);
   window.addEventListener("beforeunload", () => bringBack());
-  // Full screen and player mode are ways of showing the stage in the editor's window: the stage comes back.
+  // Full screen is a way of showing the stage in the editor's window: the stage comes back.
   addon.tab.redux.initialize();
   addon.tab.redux.addEventListener("statechanged", ({ detail }) => {
     const type = detail.action.type;
-    if (feed && (type === "scratch-gui/mode/SET_FULL_SCREEN" || type === "scratch-gui/mode/SET_PLAYER")) {
+    if (feed && type === "scratch-gui/mode/SET_FULL_SCREEN") {
       bringBack();
     }
   });
@@ -296,7 +296,6 @@ export default async function ({ addon }) {
     const buttons = await addon.tab.waitForElement("[class*='stage-header_embed-buttons']", {
       markAsSeen: true,
       reduxEvents: [
-        "scratch-gui/mode/SET_PLAYER",
         "scratch-gui/mode/SET_FULL_SCREEN",
         "fontsLoaded/SET_FONTS_LOADED",
         "scratch-gui/locales/SELECT_LOCALE",

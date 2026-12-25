@@ -49,8 +49,3 @@
     --paint-text-primary: var(--text-on-background);
     color: var(--text-primary); /* context */
 }
-
-/* tw: do not show color in embeds */
-.stage-wrapper.embedded {
-    background-color: transparent;
-}

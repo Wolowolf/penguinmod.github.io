@@ -10,19 +10,15 @@ const MenuBarHOC = function (WrappedComponent) {
             super(props);
 
             bindAll(this, [
-                'confirmReadyToReplaceProject',
-                'shouldSaveBeforeTransition'
+                'confirmReadyToReplaceProject'
             ]);
         }
         confirmReadyToReplaceProject (message) {
             let readyToReplaceProject = true;
-            if (this.props.projectChanged && !this.props.canCreateNew) {
+            if (this.props.projectChanged) {
                 readyToReplaceProject = this.props.confirmWithMessage(message);
             }
             return readyToReplaceProject;
-        }
-        shouldSaveBeforeTransition () {
-            return (this.props.canSave && this.props.projectChanged);
         }
         render () {
             const {
@@ -34,7 +30,6 @@ const MenuBarHOC = function (WrappedComponent) {
             return (<SB3Downloader>{(_className, _downloadProject, extended) => (
                 <WrappedComponent
                     confirmReadyToReplaceProject={this.confirmReadyToReplaceProject}
-                    shouldSaveBeforeTransition={this.shouldSaveBeforeTransition}
                     handleSaveProject={extended.smartSave}
                     {...props}
                 />
@@ -43,8 +38,6 @@ const MenuBarHOC = function (WrappedComponent) {
     }
 
     MenuBarContainer.propTypes = {
-        canCreateNew: PropTypes.bool,
-        canSave: PropTypes.bool,
         confirmWithMessage: PropTypes.func,
         projectChanged: PropTypes.bool
     };

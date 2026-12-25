@@ -394,7 +394,7 @@ const extensions = [
     {
         name: 'Encoding',
         extensionId: 'Encoding',
-        description: 'Encode and decode text as base 64, URLs, HTML-safe text or numbers for cloud variables, compress text or byte lists, and convert numbers between bases.',
+        description: 'Encode and decode text as base 64, URLs, HTML-safe text or numbers, compress text or byte lists, and convert numbers between bases.',
         extDeveloper: '-SIPC-, GarboMuffin, clay-rip, TheShovel, TrueFantom'
     },
     {

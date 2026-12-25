@@ -24,11 +24,6 @@
     color: var(--text-primary); /* context */
 }
 
-/* tw: do not show color in header when embedded */
-.embedded {
-    background-color: transparent;
-}
-
 .stage-menu-wrapper {
     display: flex;
     margin: auto;

@@ -21,7 +21,7 @@ export function addAfterStopButton(addon, element, order, condition) {
     while (true) {
       await addon.tab.waitForElement('[class*="controls_controls-container"]', {
         markAsSeen: true,
-        reduxEvents: ["scratch-gui/mode/SET_PLAYER", "fontsLoaded/SET_FONTS_LOADED", "scratch-gui/locales/SELECT_LOCALE"],
+        reduxEvents: ["fontsLoaded/SET_FONTS_LOADED", "scratch-gui/locales/SELECT_LOCALE"],
       });
       for (const e of entries) place(addon, e);
     }

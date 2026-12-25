@@ -5,7 +5,7 @@ import {defineMessages, injectIntl, intlShape} from 'react-intl';
 
 import {
     getIsAnyCreatingNewState,
-    getIsShowingWithoutId
+    getIsShowingProject
 } from '../reducers/project-state';
 import {setProjectTitle} from '../reducers/project-title';
 
@@ -31,7 +31,7 @@ const TitledHOC = function (WrappedComponent) {
                 this.handleReceivedProjectTitle(this.props.projectTitle);
             }
             // if project is a new default project, and has loaded,
-            if (this.props.isShowingWithoutId && prevProps.isAnyCreatingNewState) {
+            if (this.props.isShowingProject && prevProps.isAnyCreatingNewState) {
                 // reset title to default
                 const defaultProjectTitle = this.handleReceivedProjectTitle();
                 this.props.onUpdateProjectTitle(defaultProjectTitle, true);
@@ -59,7 +59,7 @@ const TitledHOC = function (WrappedComponent) {
                 /* eslint-disable no-unused-vars */
                 intl,
                 isAnyCreatingNewState,
-                isShowingWithoutId,
+                isShowingProject,
                 onChangedProjectTitle,
                 // for children, we replace onUpdateProjectTitle with our own
                 onUpdateProjectTitle,
@@ -81,7 +81,7 @@ const TitledHOC = function (WrappedComponent) {
     TitledComponent.propTypes = {
         intl: intlShape,
         isAnyCreatingNewState: PropTypes.bool,
-        isShowingWithoutId: PropTypes.bool,
+        isShowingProject: PropTypes.bool,
         onChangedProjectTitle: PropTypes.func,
         onUpdateProjectTitle: PropTypes.func,
         projectTitle: PropTypes.string,
@@ -96,7 +96,7 @@ const TitledHOC = function (WrappedComponent) {
         const loadingState = state.scratchGui.projectState.loadingState;
         return {
             isAnyCreatingNewState: getIsAnyCreatingNewState(loadingState),
-            isShowingWithoutId: getIsShowingWithoutId(loadingState),
+            isShowingProject: getIsShowingProject(loadingState),
             reduxProjectTitle: state.scratchGui.projectTitle
         };
     };

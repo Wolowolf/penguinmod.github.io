@@ -31,7 +31,6 @@ const addons = [
     'editor-theme3',
     'pm-app-font',
     'editor-colored-context-menus',
-    'variable-manager',
     'search-sprites',
     'editor-sounds',
     'folders',

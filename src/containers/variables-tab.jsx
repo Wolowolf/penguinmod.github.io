@@ -174,18 +174,6 @@ class VariablesTab extends React.Component {
         let newName = this.state.editingVariableEditName;
         if (!newName.trim()) return;
         
-        const CLOUD_SYMBOL = "☁";
-        const CLOUD_PREFIX = CLOUD_SYMBOL + " ";
-        if (variable.isCloud) {
-            if (newName.startsWith(CLOUD_SYMBOL)) {
-                if (!newName.startsWith(CLOUD_PREFIX)) {
-                    // There isn't a space between the cloud symbol and the name, so add one.
-                    newName = newName.substring(0, 1) + " " + newName.substring(1);
-                }
-            } else {
-                newName = CLOUD_PREFIX + newName;
-            }
-        }
         let nameAlreadyUsed = false;
         if (target.isStage) {
             // Global variables must not conflict with any global variables or local variables in any sprite.

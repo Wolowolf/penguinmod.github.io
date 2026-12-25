@@ -106,7 +106,7 @@ const textsByKey = {
     'clipboard': ['Clipboard', 'Copy and paste events.', 'The last pasted text, empty the clipboard, copy and paste hats.'],
     'navigatorinfo': ['Device Info', 'Device, screen and battery.', 'Device memory, connection type, dark mode, reduced motion and contrast preferences; keep the screen awake; battery level, charging and time left, hats when they change.'],
     // Encoding / Security
-    'Encoding': ['Encoding', 'Encode, compress and convert.', 'Encode and decode base64, URLs, HTML-safe text or numbers for cloud variables; compress text (lz-string) or byte lists (deflate); convert numbers between bases 2 to 36.'],
+    'Encoding': ['Encoding', 'Encode, compress and convert.', 'Encode and decode base64, URLs, HTML-safe text or numbers; compress text (lz-string) or byte lists (deflate); convert numbers between bases 2 to 36.'],
     'SPqrCodes': ['QR Codes', 'Make and read QR codes.', 'Create them as images with size and colors; read them from images.'],
     'gaimeriCryptoExtension': ['Cryptography', 'Hashing, encryption and key exchange.', 'SHA and MD5 hashes, HMAC signing, AES encryption, RSA signatures, ECDH key exchange for a shared AES key, random UUIDs and values.'],
     // Custom Blocks / Programming

@@ -25,36 +25,19 @@ export default async function ({ addon, console, msg }) {
   };
 
   const addCounter = () => {
-    let shouldReApply = false;
-    ReduxStore.subscribe(() => {
-      if (!counterElement || shouldReApply) {
-        // init counter
-        const topBar = document.querySelector("div[class^='menu-bar_main-menu']");
-        if (!topBar) return;
+    const unsubscribe = ReduxStore.subscribe(() => {
+      const topBar = document.querySelector("div[class^='menu-bar_main-menu']");
+      if (!topBar) return;
+      unsubscribe();
 
-        if (shouldReApply) {
-          queueMicrotask(() => {
-            topBar.appendChild(counterElement);
-          });
-          return;
-        }
-
-        counterElement = topBar.appendChild(document.createElement("span"));
-        counterElement.className = "sa-block-count";
-        addon.tab.displayNoneWhileDisabled(counterElement);
-        counterElement.style.order = 1;
-        counterElement.style.padding = "9px";
-        counterElement.innerText = "";
-        updateText();
-        addLiveBlockCount();
-      } else {
-        // hide display if not in editor
-        const state = ReduxStore.getState().scratchGui;
-        if (state.mode.isPlayerOnly) {
-          // GUI will remove the counter automatically, add it back.
-          shouldReApply = true;
-        }
-      }
+      counterElement = topBar.appendChild(document.createElement("span"));
+      counterElement.className = "sa-block-count";
+      addon.tab.displayNoneWhileDisabled(counterElement);
+      counterElement.style.order = 1;
+      counterElement.style.padding = "9px";
+      counterElement.innerText = "";
+      updateText();
+      addLiveBlockCount();
     });
   }
 

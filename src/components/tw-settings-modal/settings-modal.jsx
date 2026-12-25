@@ -247,13 +247,11 @@ const SettingsModalComponent = props => (
                 value={props.disableDirectionClamping}
                 onChange={props.onDisableDirectionClamping}
             />
-            {!props.isEmbedded && (
-                <StageSizeSetting
-                    width={props.stageWidth}
-                    height={props.stageHeight}
-                    onChange={props.onStageSizeChange}
-                />
-            )}
+            <StageSizeSetting
+                width={props.stageWidth}
+                height={props.stageHeight}
+                onChange={props.onStageSizeChange}
+            />
         </Box>
     </Modal>
 );
@@ -261,7 +259,6 @@ const SettingsModalComponent = props => (
 SettingsModalComponent.propTypes = {
     intl: intlShape,
     onClose: PropTypes.func,
-    isEmbedded: PropTypes.bool,
     framerate: PropTypes.number,
     onFramerateChange: PropTypes.func,
     onFollowScreenChange: PropTypes.func,

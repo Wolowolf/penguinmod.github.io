@@ -3,7 +3,6 @@ import React from 'react';
 import bindAll from 'lodash.bindall';
 import PromptComponent from '../components/prompt/prompt.jsx';
 import VM from 'scratch-vm';
-import {SCRATCH_MAX_CLOUD_VARIABLES} from '../lib/tw-cloud-limits.js';
 
 class Prompt extends React.Component {
     constructor (props) {
@@ -14,18 +13,11 @@ class Prompt extends React.Component {
             'handleCancel',
             'handleCustomButton',
             'handleChange',
-            'handleKeyPress',
-            'handleCloudVariableOptionChange'
+            'handleKeyPress'
         ]);
         this.state = {
-            isAddingCloudVariableScratchSafe: (
-                props.vm &&
-                props.vm.runtime.getNumberOfCloudVariables() < SCRATCH_MAX_CLOUD_VARIABLES
-            ) || false,
             inputValue: '',
-            globalSelected: true,
-            cloudSelected: false,
-            canAddCloudVariable: (props.vm && props.vm.runtime.canAddCloudVariable()) || false
+            globalSelected: true
         };
     }
     handleKeyPress (event) {
@@ -37,8 +29,7 @@ class Prompt extends React.Component {
     handleOk () {
         if (this.props.isCustom) this.props.onOk();
         else this.props.onOk(this.state.inputValue, {
-            scope: this.state.globalSelected ? 'global' : 'local',
-            isCloud: this.state.cloudSelected
+            scope: this.state.globalSelected ? 'global' : 'local'
         });
     }
     handleCancel () {
@@ -52,15 +43,6 @@ class Prompt extends React.Component {
     }
     handleScopeOptionSelection (e) {
         this.setState({globalSelected: (e.target.value === 'global')});
-    }
-    handleCloudVariableOptionChange (e) {
-        if (!this.props.showCloudOption) return;
-
-        const checked = e.target.checked;
-        this.setState({cloudSelected: checked});
-        if (checked) {
-            this.setState({globalSelected: true});
-        }
     }
     render () {
         if (this.props.isCustom) return (
@@ -82,20 +64,15 @@ class Prompt extends React.Component {
         )
         else return (
             <PromptComponent
-                isAddingCloudVariableScratchSafe={this.state.isAddingCloudVariableScratchSafe}
-                canAddCloudVariable={this.state.canAddCloudVariable}
-                cloudSelected={this.state.cloudSelected}
                 defaultValue={this.props.defaultValue}
                 globalSelected={this.state.globalSelected}
                 isStage={this.props.isStage}
                 showListMessage={this.props.showListMessage}
                 label={this.props.label}
-                showCloudOption={this.props.showCloudOption}
                 showVariableOptions={this.props.showVariableOptions}
                 title={this.props.title}
                 onCancel={this.handleCancel}
                 onChange={this.handleChange}
-                onCloudVarOptionChange={this.handleCloudVariableOptionChange}
                 onFocus={this.handleFocus}
                 onKeyPress={this.handleKeyPress}
                 onOk={this.handleOk}
@@ -117,7 +94,6 @@ Prompt.propTypes = {
     isStage: PropTypes.bool,
     showListMessage: PropTypes.bool,
     label: PropTypes.string,
-    showCloudOption: PropTypes.bool,
     showVariableOptions: PropTypes.bool,
     vm: PropTypes.instanceOf(VM),
     componentRef: PropTypes.oneOfType([

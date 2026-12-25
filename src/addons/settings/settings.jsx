@@ -25,8 +25,7 @@ import settingsTranslationsEnglish from './en.json';
 import settingsTranslationsOther from './translations.json';
 import upstreamMeta from '../generated/upstream-meta.json';
 import { detectLocale } from '../../lib/detect-locale';
-import { getInitialDarkMode } from '../../lib/tw-theme-hoc.jsx';
-import { themeColorsCSS, applyThemeColors } from '../../lib/pm-theme-colors.js';
+import theme from '../../lib/pm-page-theme.js';
 import SettingsStore from '../settings-store-singleton';
 import Channels from '../channels';
 import styles from './settings.css';
@@ -54,28 +53,6 @@ if (locale !== 'en') {
 // Desktop fork: addons.html?app lists the always-on addons (manifest appSetting) as App Settings; the plain page lists the rest
 const isAppPage = new URLSearchParams(location.search).has('app');
 document.title = `${isAppPage ? settingsTranslations.appTitle : settingsTranslations.title} - PenguinMod`;
-
-const theme = getInitialDarkMode() ? 'dark' : 'light';
-document.body.setAttribute('theme', theme);
-
-// Desktop fork (section 217): this page uses the "Theme colors" addon's colours too
-const themeColorsStylesheet = document.createElement('style');
-document.head.appendChild(themeColorsStylesheet);
-const applyPageThemeColors = () => {
-    applyThemeColors(themeColorsStylesheet,
-        themeColorsCSS(id => SettingsStore.getAddonSetting('theme-colors', id)));
-};
-applyPageThemeColors();
-SettingsStore.addEventListener('setting-changed', applyPageThemeColors);
-// Section 342: thin lines are whole screen pixels at every display scale and zoom, as in the editor
-// (there set by scratch-blocks, which this page does not load)
-const setHairline = () => {
-    const ratio = window.devicePixelRatio || 1;
-    document.documentElement.style.setProperty('--pm-hairline', `${Math.max(1, Math.round(ratio)) / ratio}px`);
-    window.matchMedia(`(resolution: ${ratio}dppx)`).addEventListener('change', setHairline, {once: true});
-};
-setHairline();
-SettingsStore.addEventListener('addon-changed', applyPageThemeColors);
 
 let _throttleTimeout;
 const postThrottledSettingsChange = store => {

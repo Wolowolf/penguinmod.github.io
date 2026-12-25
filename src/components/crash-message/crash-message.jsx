@@ -36,18 +36,6 @@ const CrashMessage = props => (
                     {props.errorMessage}
                 </p>
             )}
-            {props.eventId && (
-                <p>
-                    <FormattedMessage
-                        defaultMessage="Your error was logged with id {errorId}"
-                        description="Message to inform the user that page has crashed."
-                        id="gui.crashMessage.errorNumber"
-                        values={{
-                            errorId: props.eventId
-                        }}
-                    />
-                </p>
-            )}
             <button
                 className={styles.reloadButton}
                 onClick={props.onReload}
@@ -73,7 +61,6 @@ const CrashMessage = props => (
 );
 
 CrashMessage.propTypes = {
-    eventId: PropTypes.string,
     errorMessage: PropTypes.string,
     onReload: PropTypes.func.isRequired
 };

@@ -151,9 +151,7 @@ class Redux extends EventTargetShim {
 const getEditorMode = () => {
     // eslint-disable-next-line no-use-before-define
     const mode = tabReduxInstance.state.scratchGui.mode;
-    if (mode.isEmbedded) return 'embed';
     if (mode.isFullScreen) return 'fullscreen';
-    if (mode.isPlayerOnly) return 'projectpage';
     return 'editor';
 };
 
@@ -167,25 +165,6 @@ const getTranslations = async () => {
     }
 };
 const addonMessagesPromise = getTranslations();
-
-const untilInEditor = () => {
-    if (
-        !tabReduxInstance.state.scratchGui.mode.isPlayerOnly ||
-        tabReduxInstance.state.scratchGui.mode.isEmbedded
-    ) {
-        return;
-    }
-    return new Promise(resolve => {
-        const handler = () => {
-            if (!tabReduxInstance.state.scratchGui.mode.isPlayerOnly) {
-                resolve();
-                tabReduxInstance.removeEventListener('statechanged', handler);
-            }
-        };
-        tabReduxInstance.initialize();
-        tabReduxInstance.addEventListener('statechanged', handler);
-    });
-};
 
 const getDisplayNoneWhileDisabledClass = id => `addons-display-none-${id}`;
 
@@ -215,9 +194,7 @@ class Tab extends EventTargetShim {
             },
             getPaper: async () => {
                 const modeSelector = await this.waitForElement("[class*='paint-editor_mode-selector']", {
-                    reduxCondition: state => (
-                        state.scratchGui.editorTab.activeTabIndex === 1 && !state.scratchGui.mode.isPlayerOnly
-                    )
+                    reduxCondition: state => state.scratchGui.editorTab.activeTabIndex === 1
                 });
                 const reactInternalKey = Object.keys(modeSelector)
                     .find(key => key.startsWith('__reactInternalInstance$'));
@@ -777,10 +754,6 @@ class AddonRunner {
     }
 
     async run () {
-        if (this.manifest.editorOnly) {
-            await untilInEditor();
-        }
-
         const mod = await addonEntries[this.id]();
         this.resources = mod.resources;
 

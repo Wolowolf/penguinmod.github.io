@@ -58,7 +58,7 @@ export default async function ({ addon, msg, console }) {
       _undoRedoPreserveStateCallback = beginPreservingState(workspace, this.varId);
       deleteVariableWithoutDeletingBlocks(workspace, this.varId);
     } else {
-      workspace.createVariable(this.varName, this.varType, this.varId, this.isLocal, this.isCloud);
+      workspace.createVariable(this.varName, this.varType, this.varId, this.isLocal);
       finishUndoRedoState();
     }
   };
@@ -67,7 +67,7 @@ export default async function ({ addon, msg, console }) {
   const customUndoVarCreate = function (forward) {
     const workspace = this.getEventWorkspace_();
     if (forward) {
-      workspace.createVariable(this.varName, this.varType, this.varId, this.isLocal, this.isCloud);
+      workspace.createVariable(this.varName, this.varType, this.varId, this.isLocal);
       finishUndoRedoState();
     } else {
       _undoRedoPreserveStateCallback = beginPreservingState(workspace, this.varId);
@@ -124,21 +124,12 @@ export default async function ({ addon, msg, console }) {
     };
   };
 
-  const convertVariable = (oldBlocklyVariable, newLocal, newCloud) => {
-    const CLOUD_PREFIX = "☁ ";
-
+  const convertVariable = (oldBlocklyVariable, newLocal) => {
     const name = oldBlocklyVariable.name;
     const id = oldBlocklyVariable.getId();
     const type = oldBlocklyVariable.type;
     const isLocal = oldBlocklyVariable.isLocal;
-    const isCloud = oldBlocklyVariable.isCloud;
-    if (isLocal === newLocal && isCloud === newCloud) {
-      return;
-    }
-
-    // Cloud variables must always be global
-    if (newCloud && newLocal) {
-      alert(msg("cant-convert-cloud"));
+    if (isLocal === newLocal) {
       return;
     }
 
@@ -183,22 +174,13 @@ export default async function ({ addon, msg, console }) {
       }
     }
 
-    let newName = name;
-    if (isCloud !== newCloud) {
-      if (newCloud) {
-        newName = CLOUD_PREFIX + name;
-      } else if (name.startsWith(CLOUD_PREFIX)) {
-        newName = name.replace(CLOUD_PREFIX, "");
-      }
-    }
-
     const workspace = oldBlocklyVariable.workspace;
     const finishPreservingState = beginPreservingState(workspace, id);
 
     ScratchBlocks.Events.setGroup(true);
     try {
       deleteVariableWithoutDeletingBlocks(workspace, oldBlocklyVariable);
-      workspace.createVariable(newName, type, id, newLocal, newCloud);
+      workspace.createVariable(name, type, id, newLocal);
     } finally {
       ScratchBlocks.Events.setGroup(false);
     }
@@ -218,21 +200,6 @@ export default async function ({ addon, msg, console }) {
     }
 
     finishPreservingState();
-  };
-
-  const canUserUseCloudVariables = () => {
-    const blocksWrapper = document.querySelector('[class^="gui_blocks-wrapper_"]');
-    let internalNode = blocksWrapper[addon.tab.traps.getInternalKey(blocksWrapper)];
-    while (true) {
-      if (!internalNode) {
-        return false;
-      }
-      const canUseCloud = internalNode.stateNode?.props?.canUseCloud;
-      if (typeof canUseCloud === "boolean") {
-        return canUseCloud;
-      }
-      internalNode = internalNode.child;
-    }
   };
 
   const addMoreOptionsToPrompt = (variable) => {
@@ -256,27 +223,21 @@ export default async function ({ addon, msg, console }) {
     const createLabeledInput = (text, value) => {
       const outer = document.createElement("label");
       const input = document.createElement("input");
-      if (value === "checkbox") {
-        input.type = "checkbox";
-      } else {
-        input.name = "variableScopeOption";
-        input.type = "radio";
-        input.value = value;
-      }
+      input.name = "variableScopeOption";
+      input.type = "radio";
+      input.value = value;
       outer.appendChild(input);
       const label = document.createElement("span");
       label.textContent = text;
       outer.appendChild(label);
       return {
         outer,
-        label,
         input,
       };
     };
-    const promptDisabledClass = addon.tab.scratchClass("prompt_disabled-label");
 
     const noLocalsInStageSection = document.createElement("div");
-    noLocalsInStageSection.className = addon.tab.scratchClass("prompt_info-message", "prompt_cloud-option", {
+    noLocalsInStageSection.className = addon.tab.scratchClass("prompt_info-message", "prompt_scope-option", {
       others: "sa-swap-local-global-stage",
     });
     noLocalsInStageSection.appendChild(
@@ -286,7 +247,7 @@ export default async function ({ addon, msg, console }) {
     );
 
     const scopeSection = document.createElement("div");
-    scopeSection.className = addon.tab.scratchClass("prompt_options-row", "prompt_cloud-option");
+    scopeSection.className = addon.tab.scratchClass("prompt_options-row", "prompt_scope-option");
     const forAllSprites = createLabeledInput(
       addon.tab.scratchMessage("gui.gui.variableScopeOptionAllSprites"),
       "global"
@@ -300,38 +261,10 @@ export default async function ({ addon, msg, console }) {
     scopeSection.appendChild(forAllSprites.outer);
     scopeSection.appendChild(forThisSpriteOnly.outer);
 
-    const cloudSection = document.createElement("div");
-    cloudSection.className = addon.tab.scratchClass("prompt_cloud-option");
-    const cloudCheckbox = createLabeledInput(addon.tab.scratchMessage("gui.gui.cloudVariableOption"), "checkbox");
-    cloudCheckbox.input.checked = variable.isCloud;
-    if (!vm.runtime.canAddCloudVariable() && !variable.isCloud) {
-      cloudCheckbox.input.disabled = true;
-      cloudSection.classList.add(promptDisabledClass);
-    }
-    cloudSection.appendChild(cloudCheckbox.outer);
-    const updateDisabledInputs = () => {
-      const thisSpriteOnlyDisabled = cloudCheckbox.input.checked;
-      forThisSpriteOnly.input.disabled = thisSpriteOnlyDisabled;
-      forThisSpriteOnly.label.classList.toggle(promptDisabledClass, thisSpriteOnlyDisabled);
-      if (thisSpriteOnlyDisabled) {
-        forAllSprites.input.click();
-      }
-    };
-    cloudCheckbox.input.addEventListener("change", updateDisabledInputs);
-    updateDisabledInputs();
-
-    let isAnythingConfigurable = false;
     if (isStageSelected()) {
       root.appendChild(noLocalsInStageSection);
     } else {
-      isAnythingConfigurable = true;
       root.appendChild(scopeSection);
-    }
-    if (variable.type === "" && canUserUseCloudVariables()) {
-      isAnythingConfigurable = true;
-      root.appendChild(cloudSection);
-    }
-    if (isAnythingConfigurable) {
       root.prepend(
         Object.assign(document.createElement("div"), {
           textContent: msg("edit"),
@@ -343,7 +276,6 @@ export default async function ({ addon, msg, console }) {
 
     return {
       isLocal: () => forThisSpriteOnly.input.checked,
-      isCloud: () => cloudCheckbox.input.checked,
     };
   };
 
@@ -355,7 +287,7 @@ export default async function ({ addon, msg, console }) {
         opt_callback(...args);
       }
       if (prompt) {
-        convertVariable(variable, prompt.isLocal(), prompt.isCloud());
+        convertVariable(variable, prompt.isLocal());
       }
     });
     const prompt = addMoreOptionsToPrompt(variable);
@@ -378,7 +310,7 @@ export default async function ({ addon, msg, console }) {
             enabled: true,
             separator: true,
             text: msg(`to-${variable.isLocal ? "global" : "local"}`),
-            callback: () => convertVariable(variable, !variable.isLocal, variable.isCloud),
+            callback: () => convertVariable(variable, !variable.isLocal),
           });
         }
       }

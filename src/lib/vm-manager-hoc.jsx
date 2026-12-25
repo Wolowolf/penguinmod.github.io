@@ -10,7 +10,7 @@ import installCredits from "./pm-credits.js"; // PMDESKTOP_STAGE_PATCH (section 
 import { setProjectUnchanged } from "../reducers/project-changed";
 import {
     LoadingStates,
-    getIsLoadingWithId,
+    getIsLoadingDefault,
     onLoadedProject,
     projectError,
 } from "../reducers/project-state";
@@ -40,7 +40,7 @@ const vmManagerHOC = function (WrappedComponent) {
                 this.props.vm.initialized = true;
                 this.props.vm.setLocale(this.props.locale, this.props.messages);
             }
-            if (!this.props.isPlayerOnly && !this.props.isStarted) {
+            if (!this.props.isStarted) {
                 this.props.vm.start();
             }
         }
@@ -48,14 +48,13 @@ const vmManagerHOC = function (WrappedComponent) {
             // if project is in loading state, AND fonts are loaded,
             // and they weren't both that way until now... load project!
             if (
-                this.props.isLoadingWithId &&
+                this.props.isLoadingDefault &&
                 this.props.fontsLoaded &&
-                (!prevProps.isLoadingWithId || !prevProps.fontsLoaded)
+                (!prevProps.isLoadingDefault || !prevProps.fontsLoaded)
             ) {
                 this.loadProject();
             }
-            // Start the VM if entering editor mode with an unstarted vm
-            if (!this.props.isPlayerOnly && !this.props.isStarted) {
+            if (!this.props.isStarted) {
                 this.props.vm.start();
             }
         }
@@ -69,10 +68,7 @@ const vmManagerHOC = function (WrappedComponent) {
                 .loadProject(this.props.projectData)
                 .then(() => {
                     if (isReplaced()) return;
-                    this.props.onLoadedProject(
-                        this.props.loadingState,
-                        this.props.canSave,
-                    );
+                    this.props.onLoadedProject(this.props.loadingState);
                     // Wrap in a setTimeout because skin loading in
                     // the renderer can be async.
                     setTimeout(() => this.props.onSetProjectUnchanged());
@@ -107,13 +103,13 @@ const vmManagerHOC = function (WrappedComponent) {
                 onSetProjectUnchanged,
                 projectData,
                 /* eslint-enable no-unused-vars */
-                isLoadingWithId: isLoadingWithIdProp,
+                isLoadingDefault: isLoadingDefaultProp,
                 vm,
                 ...componentProps
             } = this.props;
             return (
                 <WrappedComponent
-                    isLoading={isLoadingWithIdProp}
+                    isLoading={isLoadingDefaultProp}
                     vm={vm}
                     {...componentProps}
                 />
@@ -122,11 +118,8 @@ const vmManagerHOC = function (WrappedComponent) {
     }
 
     VMManager.propTypes = {
-        canSave: PropTypes.bool,
-        cloudHost: PropTypes.string,
         fontsLoaded: PropTypes.bool,
-        isLoadingWithId: PropTypes.bool,
-        isPlayerOnly: PropTypes.bool,
+        isLoadingDefault: PropTypes.bool,
         isStarted: PropTypes.bool,
         loadingState: PropTypes.oneOf(LoadingStates),
         loadNumber: PropTypes.number,
@@ -136,8 +129,6 @@ const vmManagerHOC = function (WrappedComponent) {
         onLoadedProject: PropTypes.func,
         onSetProjectUnchanged: PropTypes.func,
         projectData: PropTypes.oneOfType([PropTypes.object, PropTypes.string]),
-        projectId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-        username: PropTypes.string,
         vm: PropTypes.instanceOf(VM).isRequired,
     };
 
@@ -145,22 +136,19 @@ const vmManagerHOC = function (WrappedComponent) {
         const loadingState = state.scratchGui.projectState.loadingState;
         return {
             fontsLoaded: state.scratchGui.fontsLoaded,
-            isLoadingWithId: getIsLoadingWithId(loadingState),
+            isLoadingDefault: getIsLoadingDefault(loadingState),
             locale: state.locales.locale,
             messages: state.locales.messages,
             projectData: state.scratchGui.projectState.projectData,
-            projectId: state.scratchGui.projectState.projectId,
             loadingState: loadingState,
             loadNumber: state.scratchGui.projectState.loadNumber,
-            isPlayerOnly: state.scratchGui.mode.isPlayerOnly,
             isStarted: state.scratchGui.vmStatus.started,
         };
     };
 
     const mapDispatchToProps = (dispatch) => ({
         onError: (error) => dispatch(projectError(error)),
-        onLoadedProject: (loadingState, canSave) =>
-            dispatch(onLoadedProject(loadingState, canSave, true)),
+        onLoadedProject: (loadingState) => dispatch(onLoadedProject(loadingState, true)),
         onSetProjectUnchanged: () => dispatch(setProjectUnchanged()),
     });
 

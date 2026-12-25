@@ -1,7 +1,6 @@
 import {applyMiddleware, compose, combineReducers} from 'redux';
 import alertsReducer, {alertsInitialState} from './alerts';
 import assetDragReducer, {assetDragInitialState} from './asset-drag';
-import cardsReducer, {cardsInitialState} from './cards';
 import colorPickerReducer, {colorPickerInitialState} from './color-picker';
 import customProceduresReducer, {customProceduresInitialState} from './custom-procedures';
 import blockDragReducer, {blockDragInitialState} from './block-drag';
@@ -20,7 +19,6 @@ import fontsLoadedReducer, {fontsLoadedInitialState} from './fonts-loaded';
 import restoreDeletionReducer, {restoreDeletionInitialState} from './restore-deletion';
 import stageSizeReducer, {stageSizeInitialState} from './stage-size';
 import targetReducer, {targetsInitialState} from './targets';
-import timeoutReducer, {timeoutInitialState} from './timeout';
 import toolboxReducer, {toolboxInitialState} from './toolbox';
 import twReducer, {twInitialState} from './tw';
 import customStageSizeReducer, {customStageSizeInitialState} from './custom-stage-size';
@@ -30,8 +28,6 @@ import workspaceMetricsReducer, {workspaceMetricsInitialState} from './workspace
 import addonUtilReducer, {addonUtilInitialState} from './addon-util';
 import throttle from 'redux-throttle';
 
-import decks from '../lib/libraries/decks/index.jsx';
-
 const guiMiddleware = compose(applyMiddleware(throttle(300, {leading: true, trailing: true})));
 
 const guiInitialState = {
@@ -39,7 +35,6 @@ const guiInitialState = {
     alerts: alertsInitialState,
     assetDrag: assetDragInitialState,
     blockDrag: blockDragInitialState,
-    cards: cardsInitialState,
     colorPicker: colorPickerInitialState,
     customStageSize: customStageSizeInitialState,
     customProcedures: customProceduresInitialState,
@@ -58,7 +53,6 @@ const guiInitialState = {
     fontsLoaded: fontsLoadedInitialState,
     restoreDeletion: restoreDeletionInitialState,
     targets: targetsInitialState,
-    timeout: timeoutInitialState,
     toolbox: toolboxInitialState,
     tw: twInitialState,
     vm: vmInitialState,
@@ -66,84 +60,11 @@ const guiInitialState = {
     workspaceMetrics: workspaceMetricsInitialState,
 };
 
-const initPlayer = function (currentState) {
-    return Object.assign(
-        {},
-        currentState,
-        {mode: {
-            isEmbedded: false,
-            isFullScreen: currentState.mode.isFullScreen,
-            isPlayerOnly: true,
-            // When initializing in player mode, make sure to reset
-            // hasEverEnteredEditorMode
-            hasEverEnteredEditor: false
-        }}
-    );
-};
-const initFullScreen = function (currentState) {
-    return Object.assign(
-        {},
-        currentState,
-        {mode: {
-            isEmbedded: false,
-            isFullScreen: true,
-            isPlayerOnly: currentState.mode.isPlayerOnly,
-            hasEverEnteredEditor: currentState.mode.hasEverEnteredEditor
-        }}
-    );
-};
-
-const initEmbedded = function (currentState) {
-    return Object.assign(
-        {},
-        currentState,
-        {mode: {
-            isEmbedded: true,
-            // tw: embed does not need isFullScreen anymore
-            isFullScreen: false,
-            isPlayerOnly: true,
-            hasEverEnteredEditor: false
-        }}
-    );
-};
-
-const initTutorialCard = function (currentState, deckId) {
-    return Object.assign(
-        {},
-        currentState,
-        {
-            cards: {
-                visible: true,
-                content: decks,
-                activeDeckId: deckId,
-                expanded: true,
-                step: 0,
-                x: 0,
-                y: 0,
-                dragging: false
-            }
-        }
-    );
-};
-
-const initTelemetryModal = function (currentState) {
-    return Object.assign(
-        {},
-        currentState,
-        {
-            modals: {
-                telemetryModal: true // this key must match `MODAL_TELEMETRY` in modals.js
-            }
-        }
-    );
-};
-
 const guiReducer = combineReducers({
     addonUtil: addonUtilReducer,
     alerts: alertsReducer,
     assetDrag: assetDragReducer,
     blockDrag: blockDragReducer,
-    cards: cardsReducer,
     colorPicker: colorPickerReducer,
     customStageSize: customStageSizeReducer,
     customProcedures: customProceduresReducer,
@@ -162,7 +83,6 @@ const guiReducer = combineReducers({
     fontsLoaded: fontsLoadedReducer,
     restoreDeletion: restoreDeletionReducer,
     targets: targetReducer,
-    timeout: timeoutReducer,
     toolbox: toolboxReducer,
     tw: twReducer,
     vm: vmReducer,
@@ -173,10 +93,5 @@ const guiReducer = combineReducers({
 export {
     guiReducer as default,
     guiInitialState,
-    guiMiddleware,
-    initEmbedded,
-    initFullScreen,
-    initPlayer,
-    initTelemetryModal,
-    initTutorialCard
+    guiMiddleware
 };

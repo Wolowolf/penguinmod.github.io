@@ -19,10 +19,6 @@
     --paint-text-primary: var(--text-on-background);
     color: var(--text-primary); /* context */
 }
-.body-wrapper-playground {
-    height: 100%;
-}
-
 .body-wrapper * {
     box-sizing: border-box;
 }
@@ -355,26 +351,6 @@
 */
 :global(.ReactModal__Body--open) {
     overflow: hidden;
-}
-
-/* tw: tw: when window is fullscreen, put a solid white background behind the stage */
-.fullscreen-background {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    /* if the user-specified background color can't be understood by the browser, default to white */
-    background-color: $ui-primary;
-    /* section 222: this background's ink, accent and tints */
-    --text-primary: var(--text-on-background);
-    --text-secondary: var(--text-dim-on-background);
-    --text-disabled: var(--text-off-on-background);
-    --ui-accent-symbol: var(--accent-on-background);
-    --ui-tertiary: var(--hover-on-background);
-    --ui-selected: var(--selected-on-background);
-    --paint-text-primary: var(--text-on-background);
-    color: var(--text-primary); /* context */
 }
 
 /* desktop patch: lets the stage resize handle be positioned against the stage column */

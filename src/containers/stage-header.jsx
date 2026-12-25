@@ -5,7 +5,6 @@ import VM from 'scratch-vm';
 import {STAGE_SIZE_MODES} from '../lib/layout-constants';
 import {setStageSize} from '../reducers/stage-size';
 import {setFullScreen} from '../reducers/mode';
-import {openSettingsModal} from '../reducers/modals';
 
 import {connect} from 'react-redux';
 
@@ -48,32 +47,24 @@ StageHeader.propTypes = {
     // tw: update when dimensions or isWindowFullScreen changes
     isWindowFullScreen: PropTypes.bool,
     dimensions: PropTypes.arrayOf(PropTypes.number),
-    isPlayerOnly: PropTypes.bool,
     onSetStageUnFull: PropTypes.func.isRequired,
-    onOpenSettings: PropTypes.func.isRequired,
-    // tw: replace showBranding
-    isEmbedded: PropTypes.bool,
     stageSizeMode: PropTypes.oneOf(Object.keys(STAGE_SIZE_MODES)),
     vm: PropTypes.instanceOf(VM).isRequired
 };
 
 const mapStateToProps = state => ({
     stageSizeMode: state.scratchGui.stageSize.stageSize,
-    // tw: replace showBranding
-    isEmbedded: state.scratchGui.mode.isEmbedded,
     isFullScreen: state.scratchGui.mode.isFullScreen,
     // tw: update when dimensions or isWindowFullScreen changes
     isWindowFullScreen: state.scratchGui.tw.isWindowFullScreen,
-    dimensions: state.scratchGui.tw.dimensions,
-    isPlayerOnly: state.scratchGui.mode.isPlayerOnly
+    dimensions: state.scratchGui.tw.dimensions
 });
 
 const mapDispatchToProps = dispatch => ({
     onSetStageLarge: () => dispatch(setStageSize(STAGE_SIZE_MODES.large)),
     onSetStageSmall: () => dispatch(setStageSize(STAGE_SIZE_MODES.small)),
     onSetStageFull: () => dispatch(setFullScreen(true)),
-    onSetStageUnFull: () => dispatch(setFullScreen(false)),
-    onOpenSettings: () => dispatch(openSettingsModal())
+    onSetStageUnFull: () => dispatch(setFullScreen(false))
 });
 
 export default connect(

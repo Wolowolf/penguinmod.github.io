@@ -388,10 +388,10 @@ const mapDispatchToProps = dispatch => ({
     onErrorCreatingRestorePoint: () => showAlertWithTimeout(dispatch, 'twRestorePointError'),
     onStartLoadingRestorePoint: loadingState => {
         dispatch(openLoadingProject());
-        dispatch(requestProjectUpload(loadingState));
+        dispatch(requestProjectUpload());
     },
     onFinishLoadingRestorePoint: (success, loadingState) => {
-        dispatch(onLoadedProject(loadingState, false, success));
+        dispatch(onLoadedProject(loadingState, success));
         dispatch(closeLoadingProject());
         dispatch(setFileHandle(null));
     },

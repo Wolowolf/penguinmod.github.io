@@ -5,12 +5,9 @@ const MODAL_BACKDROP_LIBRARY = 'backdropLibrary';
 const MODAL_COSTUME_LIBRARY = 'costumeLibrary';
 const MODAL_EXTENSION_LIBRARY = 'extensionLibrary';
 const MODAL_LOADING_PROJECT = 'loadingProject';
-const MODAL_TELEMETRY = 'telemetryModal';
 const MODAL_SOUND_LIBRARY = 'soundLibrary';
 const MODAL_SPRITE_LIBRARY = 'spriteLibrary';
 const MODAL_SOUND_RECORDER = 'soundRecorder';
-const MODAL_TIPS_LIBRARY = 'tipsLibrary';
-const MODAL_USERNAME = 'usernameModal';
 const MODAL_SETTINGS = 'settingsModal';
 const MODAL_RESTORE_POINTS = 'restorePointModal';
 const MODAL_FONTS = 'fontsModal';
@@ -21,12 +18,9 @@ const initialState = {
     [MODAL_COSTUME_LIBRARY]: false,
     [MODAL_EXTENSION_LIBRARY]: false,
     [MODAL_LOADING_PROJECT]: false,
-    [MODAL_TELEMETRY]: false,
     [MODAL_SOUND_LIBRARY]: false,
     [MODAL_SPRITE_LIBRARY]: false,
     [MODAL_SOUND_RECORDER]: false,
-    [MODAL_TIPS_LIBRARY]: false,
-    [MODAL_USERNAME]: false,
     [MODAL_SETTINGS]: false,
     [MODAL_RESTORE_POINTS]: false,
     [MODAL_FONTS]: false,
@@ -77,9 +71,6 @@ const openExtensionLibrary = function () {
 const openLoadingProject = function () {
     return openModal(MODAL_LOADING_PROJECT);
 };
-const openTelemetryModal = function () {
-    return openModal(MODAL_TELEMETRY);
-};
 const openSoundLibrary = function () {
     return openModal(MODAL_SOUND_LIBRARY);
 };
@@ -88,12 +79,6 @@ const openSpriteLibrary = function () {
 };
 const openSoundRecorder = function () {
     return openModal(MODAL_SOUND_RECORDER);
-};
-const openTipsLibrary = function () {
-    return openModal(MODAL_TIPS_LIBRARY);
-};
-const openUsernameModal = function () {
-    return openModal(MODAL_USERNAME);
 };
 const openSettingsModal = function () {
     return openModal(MODAL_SETTINGS);
@@ -119,9 +104,6 @@ const closeExtensionLibrary = function () {
 const closeLoadingProject = function () {
     return closeModal(MODAL_LOADING_PROJECT);
 };
-const closeTelemetryModal = function () {
-    return closeModal(MODAL_TELEMETRY);
-};
 const closeSpriteLibrary = function () {
     return closeModal(MODAL_SPRITE_LIBRARY);
 };
@@ -130,12 +112,6 @@ const closeSoundLibrary = function () {
 };
 const closeSoundRecorder = function () {
     return closeModal(MODAL_SOUND_RECORDER);
-};
-const closeTipsLibrary = function () {
-    return closeModal(MODAL_TIPS_LIBRARY);
-};
-const closeUsernameModal = function () {
-    return closeModal(MODAL_USERNAME);
 };
 const closeSettingsModal = function () {
     return closeModal(MODAL_SETTINGS);
@@ -159,9 +135,6 @@ export {
     openSoundLibrary,
     openSpriteLibrary,
     openSoundRecorder,
-    openTelemetryModal,
-    openTipsLibrary,
-    openUsernameModal,
     openSettingsModal,
     openRestorePointModal,
     openFontsModal,
@@ -173,9 +146,6 @@ export {
     closeSpriteLibrary,
     closeSoundLibrary,
     closeSoundRecorder,
-    closeTelemetryModal,
-    closeTipsLibrary,
-    closeUsernameModal,
     closeSettingsModal,
     closeRestorePointModal,
     closeFontsModal,

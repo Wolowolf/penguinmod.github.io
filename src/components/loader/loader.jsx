@@ -10,7 +10,6 @@ import middleBlock from './middle-block.svg';
 import bottomBlock from './bottom-block.svg';
 
 import * as progressMonitor from './tw-progress-monitor';
-import isScratchDesktop from '../../lib/isScratchDesktop';
 
 // tw:
 // we make some rather large changes here:
@@ -82,9 +81,7 @@ class LoaderComponent extends React.Component {
         ]);
     }
     componentDidMount () {
-        if (!isScratchDesktop()) {
-            progressMonitor.setProgressHandler(this.handleProgressChange);
-        }
+        progressMonitor.setProgressHandler(this.handleProgressChange);
         this.updateMessage();
         // section 488: the cancel button is only for a load that takes long, so it never flashes by
         this.longTimeout = setTimeout(() => this.setState({isLong: true}), 5000);
@@ -168,14 +165,12 @@ class LoaderComponent extends React.Component {
                             ref={this.messageRef}
                         />
                     </div>
-                    {!isScratchDesktop() && (
-                        <div className={styles.twProgressOuter}>
-                            <div
-                                className={styles.twProgressInner}
-                                ref={this.barInnerRef}
-                            />
-                        </div>
-                    )}
+                    <div className={styles.twProgressOuter}>
+                        <div
+                            className={styles.twProgressInner}
+                            ref={this.barInnerRef}
+                        />
+                    </div>
                     {this.props.onCancel && this.state.isLong && (
                         <button
                             className={styles.cancelButton}

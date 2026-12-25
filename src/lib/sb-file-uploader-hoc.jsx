@@ -14,10 +14,8 @@ import startOver from './pm-start-over';
 import {
     LoadingStates,
     getIsLoadingUpload,
-    getIsShowingWithoutId,
     onLoadedProject,
-    requestProjectUpload,
-    getIsShowingProject
+    requestProjectUpload
 } from '../reducers/project-state';
 import {setProjectTitle} from '../reducers/project-title';
 import {
@@ -128,10 +126,7 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         handleChange (e) {
             const {
                 intl,
-                isShowingWithoutId,
-                loadingState,
-                projectChanged,
-                userOwnsProject
+                projectChanged
             } = this.props;
             const thisFileInput = e.target;
             if (thisFileInput.files) { // Don't attempt to load if no file was selected
@@ -151,12 +146,10 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                     return;
                 }
 
-                // If user owns the project, or user has changed the project,
-                // we must confirm with the user that they really intend to
-                // replace it. (If they don't own the project and haven't
-                // changed it, no need to confirm.)
+                // If the project has unsaved changes, we must confirm with the user that they really intend to
+                // replace it.
                 let uploadAllowed = true;
-                if (userOwnsProject || (projectChanged && isShowingWithoutId)) {
+                if (projectChanged) {
                     uploadAllowed = confirm( // eslint-disable-line no-alert
                         intl.formatMessage(sharedMessages.replaceProjectWarning)
                     );
@@ -167,7 +160,7 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                     this.fileHandle = thisFileInput.handle;
 
                     // cues step 4
-                    this.props.requestProjectUpload(loadingState);
+                    this.props.requestProjectUpload();
                 } else {
                     // skips ahead to step 7
                     this.removeFileObjects();
@@ -288,13 +281,10 @@ const SBFileUploaderHOC = function (WrappedComponent) {
     }
 
     SBFileUploaderComponent.propTypes = {
-        canSave: PropTypes.bool,
         cancelFileUpload: PropTypes.func,
         closeFileMenu: PropTypes.func,
         intl: intlShape.isRequired,
         isLoadingUpload: PropTypes.bool,
-        isShowingProject: PropTypes.bool,
-        isShowingWithoutId: PropTypes.bool,
         loadingState: PropTypes.oneOf(LoadingStates),
         loadNumber: PropTypes.number,
         onLoadingFinished: PropTypes.func,
@@ -304,35 +294,29 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         onStartOver: PropTypes.func,
         projectChanged: PropTypes.bool,
         requestProjectUpload: PropTypes.func,
-        userOwnsProject: PropTypes.bool,
         vm: PropTypes.shape({
             loadProject: PropTypes.func,
             stop: PropTypes.func
         }),
         onSetFileHandle: PropTypes.func
     };
-    const mapStateToProps = (state, ownProps) => {
+    const mapStateToProps = state => {
         const loadingState = state.scratchGui.projectState.loadingState;
-        const user = state.session && state.session.session && state.session.session.user;
         return {
             isLoadingUpload: getIsLoadingUpload(loadingState),
-            isShowingProject: getIsShowingProject(loadingState),
-            isShowingWithoutId: getIsShowingWithoutId(loadingState),
             loadingState: loadingState,
             loadNumber: state.scratchGui.projectState.loadNumber,
             projectChanged: state.scratchGui.projectChanged,
-            userOwnsProject: ownProps.authorUsername && user &&
-                (ownProps.authorUsername === user.username),
             vm: state.scratchGui.vm
         };
     };
-    const mapDispatchToProps = (dispatch, ownProps) => ({
-        cancelFileUpload: loadingState => dispatch(onLoadedProject(loadingState, false, false)),
+    const mapDispatchToProps = dispatch => ({
+        cancelFileUpload: loadingState => dispatch(onLoadedProject(loadingState, false)),
         closeFileMenu: () => dispatch(closeFileMenu()),
         // transition project state from loading to regular, and close
         // loading screen and file menu
         onLoadingFinished: (loadingState, success) => {
-            dispatch(onLoadedProject(loadingState, ownProps.canSave, success));
+            dispatch(onLoadedProject(loadingState, success));
             dispatch(closeLoadingProject());
             dispatch(closeFileMenu());
         },
@@ -344,7 +328,7 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         // step 4: transition the project state so we're ready to handle the new
         // project data. When this is done, the project state transition will be
         // noticed by componentDidUpdate()
-        requestProjectUpload: loadingState => dispatch(requestProjectUpload(loadingState)),
+        requestProjectUpload: () => dispatch(requestProjectUpload()),
         onSetFileHandle: fileHandle => dispatch(setFileHandle(fileHandle))
     });
     // Allow incoming props to override redux-provided props. Used to mock in tests.

@@ -34,7 +34,7 @@ export default async function ({ addon, console }) {
   while (true) {
     let button = await addon.tab.waitForElement("[class^='green-flag_green-flag']", {
       markAsSeen: true,
-      reduxEvents: ["scratch-gui/mode/SET_PLAYER", "fontsLoaded/SET_FONTS_LOADED", "scratch-gui/locales/SELECT_LOCALE"],
+      reduxEvents: ["fontsLoaded/SET_FONTS_LOADED", "scratch-gui/locales/SELECT_LOCALE"],
     });
     addon.tab.appendToSharedSpace({ space: "afterStopButton", element: icon, order: 0 });
     button.addEventListener("click", clickMuteButton);

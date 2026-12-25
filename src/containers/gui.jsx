@@ -7,7 +7,7 @@ import VM from "scratch-vm";
 import { injectIntl, intlShape } from "react-intl";
 
 import ErrorBoundaryHOC from "../lib/error-boundary-hoc.jsx";
-import { getIsError, getIsShowingProject } from "../reducers/project-state";
+import { getIsAnyCreatingNewState, getIsError } from "../reducers/project-state";
 import {
     activateTab,
     BLOCKS_TAB_INDEX,
@@ -20,7 +20,6 @@ import {
 import {
     closeCostumeLibrary,
     closeBackdropLibrary,
-    closeTelemetryModal,
     openExtensionLibrary,
 } from "../reducers/modals";
 
@@ -29,38 +28,16 @@ import LocalizationHOC from "../lib/localization-hoc.jsx";
 import SBFileUploaderHOC from "../lib/sb-file-uploader-hoc.jsx";
 import ProjectFetcherHOC from "../lib/project-fetcher-hoc.jsx";
 import TitledHOC from "../lib/titled-hoc.jsx";
-import ProjectSaverHOC from "../lib/project-saver-hoc.jsx";
-import QueryParserHOC from "../lib/query-parser-hoc.jsx";
-import storage from "../lib/storage";
+import UnsavedChangesHOC from "../lib/pm-unsaved-changes-hoc.jsx";
 import vmListenerHOC from "../lib/vm-listener-hoc.jsx";
 import vmManagerHOC from "../lib/vm-manager-hoc.jsx";
-import cloudManagerHOC from "../lib/cloud-manager-hoc.jsx";
 import TWFullScreenResizerHOC from "../lib/tw-fullscreen-resizer-hoc.jsx";
 
 import startOver from "../lib/pm-start-over";
 
 import GUIComponent from "../components/gui/gui.jsx";
-import { setIsScratchDesktop } from "../lib/isScratchDesktop.js";
 
 class GUI extends React.Component {
-    componentDidMount() {
-        setIsScratchDesktop(this.props.isScratchDesktop);
-        this.props.onStorageInit(storage);
-        this.props.onVmInit(this.props.vm);
-    }
-    componentDidUpdate(prevProps) {
-        if (
-            this.props.projectId !== prevProps.projectId &&
-            this.props.projectId !== null
-        ) {
-            this.props.onUpdateProjectId(this.props.projectId);
-        }
-        if (this.props.isShowingProject && !prevProps.isShowingProject) {
-            // this only notifies container when a project changes from not yet loaded to loaded
-            // At this time the project view in www doesn't need to know when a project is unloaded
-            this.props.onProjectLoaded();
-        }
-    }
     render() {
         if (this.props.isError) {
             console.log("the below error was caught by the gui");
@@ -68,24 +45,13 @@ class GUI extends React.Component {
         }
         const {
             /* eslint-disable no-unused-vars */
-            assetHost,
-            cloudHost,
             error,
             isError,
-            isScratchDesktop,
-            isShowingProject,
-            onProjectLoaded,
-            onStorageInit,
-            onUpdateProjectId,
-            onVmInit,
-            projectHost,
-            projectId,
             /* eslint-enable no-unused-vars */
             children,
             fetchingProject,
             isLoading,
             loadingStateVisible,
-            isPlayground,
             onStartOver,
             ...componentProps
         } = this.props;
@@ -95,7 +61,6 @@ class GUI extends React.Component {
                     loading={
                         fetchingProject || isLoading || loadingStateVisible
                     }
-                    isPlayground={isPlayground}
                     onCancelLoading={() => onStartOver(this.props.vm)}
                     {...componentProps}
                 >
@@ -107,40 +72,16 @@ class GUI extends React.Component {
 }
 
 GUI.propTypes = {
-    assetHost: PropTypes.string,
     children: PropTypes.node,
-    cloudHost: PropTypes.string,
     error: PropTypes.oneOfType([PropTypes.object, PropTypes.string]),
     fetchingProject: PropTypes.bool,
     intl: intlShape,
     isError: PropTypes.bool,
-    isEmbedded: PropTypes.bool,
     isFullScreen: PropTypes.bool,
     isLoading: PropTypes.bool,
-    isScratchDesktop: PropTypes.bool,
-    isShowingProject: PropTypes.bool,
-    isPlayground: PropTypes.bool,
     loadingStateVisible: PropTypes.bool,
-    onProjectLoaded: PropTypes.func,
-    onSeeCommunity: PropTypes.func,
     onStartOver: PropTypes.func,
-    onStorageInit: PropTypes.func,
-    onUpdateProjectId: PropTypes.func,
-    onVmInit: PropTypes.func,
-    projectHost: PropTypes.string,
-    projectId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    telemetryModalVisible: PropTypes.bool,
     vm: PropTypes.instanceOf(VM).isRequired,
-};
-
-GUI.defaultProps = {
-    isScratchDesktop: false,
-    isPlayground: false,
-    onStorageInit: (storageInstance) =>
-        storageInstance.addOfficialScratchWebStores(),
-    onProjectLoaded: () => {},
-    onUpdateProjectId: () => {},
-    onVmInit: (/* vm */) => {},
 };
 
 const mapStateToProps = (state) => {
@@ -151,20 +92,15 @@ const mapStateToProps = (state) => {
         backdropLibraryVisible: state.scratchGui.modals.backdropLibrary,
         blocksTabVisible:
             state.scratchGui.editorTab.activeTabIndex === BLOCKS_TAB_INDEX,
-        cardsVisible: state.scratchGui.cards.visible,
+        customStageSize: state.scratchGui.customStageSize,
         costumeLibraryVisible: state.scratchGui.modals.costumeLibrary,
         costumesTabVisible:
             state.scratchGui.editorTab.activeTabIndex === COSTUMES_TAB_INDEX,
         error: state.scratchGui.projectState.error,
+        isCreating: getIsAnyCreatingNewState(loadingState),
         isError: getIsError(loadingState),
-        isEmbedded: state.scratchGui.mode.isEmbedded,
-        isFullScreen:
-            state.scratchGui.mode.isFullScreen ||
-            state.scratchGui.mode.isEmbedded,
-        isPlayerOnly: state.scratchGui.mode.isPlayerOnly,
-        isShowingProject: getIsShowingProject(loadingState),
+        isFullScreen: state.scratchGui.mode.isFullScreen,
         loadingStateVisible: state.scratchGui.modals.loadingProject,
-        projectId: state.scratchGui.projectState.projectId,
         soundsTabVisible:
             state.scratchGui.editorTab.activeTabIndex === SOUNDS_TAB_INDEX,
         variablesTabVisible:
@@ -175,9 +111,6 @@ const mapStateToProps = (state) => {
             state.scratchGui.targets.stage &&
             state.scratchGui.targets.stage.id ===
                 state.scratchGui.targets.editingTarget,
-        telemetryModalVisible: state.scratchGui.modals.telemetryModal,
-        tipsLibraryVisible: state.scratchGui.modals.tipsLibrary,
-        usernameModalVisible: state.scratchGui.modals.usernameModal,
         settingsModalVisible: state.scratchGui.modals.settingsModal,
         fontsModalVisible: state.scratchGui.modals.fontsModal,
         profilerModalVisible: state.scratchGui.modals.profilerModal,
@@ -194,7 +127,6 @@ const mapDispatchToProps = (dispatch) => ({
     onActivateRunOrderTab: () => dispatch(activateTab(RUN_ORDER_TAB_INDEX)),
     onRequestCloseBackdropLibrary: () => dispatch(closeBackdropLibrary()),
     onRequestCloseCostumeLibrary: () => dispatch(closeCostumeLibrary()),
-    onRequestCloseTelemetryModal: () => dispatch(closeTelemetryModal()),
     onStartOver: (vm) => startOver(dispatch, vm),
 });
 
@@ -209,14 +141,12 @@ const WrappedGui = compose(
     LocalizationHOC,
     ErrorBoundaryHOC("Top Level App"),
     FontLoaderHOC,
-    // QueryParserHOC, // tw: HOC is unused
     ProjectFetcherHOC,
     TitledHOC,
-    ProjectSaverHOC,
+    UnsavedChangesHOC,
     vmListenerHOC,
     vmManagerHOC,
     SBFileUploaderHOC,
-    cloudManagerHOC,
     TWFullScreenResizerHOC,
 )(ConnectedGUI);
 

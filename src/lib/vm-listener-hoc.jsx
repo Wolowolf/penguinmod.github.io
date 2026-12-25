@@ -19,7 +19,6 @@ import {
     addCompileError,
     clearCompileErrors,
     setRuntimeOptionsState,
-    setHasCloudVariables
 } from '../reducers/tw';
 import {setCustomStageSize} from '../reducers/custom-stage-size';
 import implementGuiAPI from './tw-extension-gui-api';
@@ -41,7 +40,6 @@ const vmListenerHOC = function (WrappedComponent) {
                 'handleBlur',
                 'handleProjectChanged',
                 'handleTargetsUpdate',
-                'handleCloudDataUpdate',
                 'handleCompileError',
                 'handleWarpPause',
                 'clearWarpPauses'
@@ -71,7 +69,6 @@ const vmListenerHOC = function (WrappedComponent) {
             this.props.vm.on('MIC_LISTENING', this.props.onMicListeningUpdate);
             this.props.vm.on('MIC_LISTENING', this.props.onMicListeningUpdate);
             // tw: add handlers for our events
-            this.props.vm.on('HAS_CLOUD_DATA_UPDATE', this.handleCloudDataUpdate);
             this.props.vm.on('COMPILER_OPTIONS_CHANGED', this.props.onCompilerOptionsChanged);
             this.props.vm.on('RUNTIME_OPTIONS_CHANGED', this.props.onRuntimeOptionsChanged);
             this.props.vm.on('FRAMERATE_CHANGED', this.props.onFramerateChanged);
@@ -108,11 +105,6 @@ const vmListenerHOC = function (WrappedComponent) {
                 document.removeEventListener('keydown', this.handleKeyDown);
                 document.removeEventListener('keyup', this.handleKeyUp);
                 window.removeEventListener('blur', this.handleBlur);
-            }
-        }
-        handleCloudDataUpdate (hasCloudVariables) {
-            if (this.props.hasCloudVariables !== hasCloudVariables) {
-                this.props.onHasCloudVariablesChanged(hasCloudVariables);
             }
         }
         // tw: handling for compile errors
@@ -227,8 +219,6 @@ const vmListenerHOC = function (WrappedComponent) {
                 onRuntimeStopped,
                 onTurboModeOff,
                 onTurboModeOn,
-                hasCloudVariables,
-                onHasCloudVariablesChanged,
                 onFramerateChanged,
                 onInterpolationChanged,
                 onCompilerOptionsChanged,
@@ -265,8 +255,6 @@ const vmListenerHOC = function (WrappedComponent) {
         onTargetsUpdate: PropTypes.func.isRequired,
         onTurboModeOff: PropTypes.func.isRequired,
         onTurboModeOn: PropTypes.func.isRequired,
-        hasCloudVariables: PropTypes.bool,
-        onHasCloudVariablesChanged: PropTypes.func.isRequired,
         onFramerateChanged: PropTypes.func.isRequired,
         onInterpolationChanged: PropTypes.func.isRequired,
         onCompilerOptionsChanged: PropTypes.func.isRequired,
@@ -286,14 +274,13 @@ const vmListenerHOC = function (WrappedComponent) {
         onGreenFlag: () => ({})
     };
     const mapStateToProps = state => ({
-        hasCloudVariables: state.scratchGui.tw.hasCloudVariables,
         projectChanged: state.scratchGui.projectChanged,
-        // Do not emit target or project updates in fullscreen or player only mode
+        // Do not emit target or project updates in fullscreen mode
         // or when recording sounds (it leads to garbled recordings on low-power machines)
-        shouldUpdateTargets: !state.scratchGui.mode.isFullScreen && !state.scratchGui.mode.isPlayerOnly &&
+        shouldUpdateTargets: !state.scratchGui.mode.isFullScreen &&
             !state.scratchGui.modals.soundRecorder,
-        // Do not update the projectChanged state in fullscreen or player only mode
-        shouldUpdateProjectChanged: !state.scratchGui.mode.isFullScreen && !state.scratchGui.mode.isPlayerOnly,
+        // Do not update the projectChanged state in fullscreen mode
+        shouldUpdateProjectChanged: !state.scratchGui.mode.isFullScreen,
         vm: state.scratchGui.vm,
     });
     const mapDispatchToProps = dispatch => ({
@@ -316,7 +303,6 @@ const vmListenerHOC = function (WrappedComponent) {
         onRuntimeUnpaused: () => dispatch(setPausedState(false)),
         onTurboModeOn: () => dispatch(setTurboState(true)),
         onTurboModeOff: () => dispatch(setTurboState(false)),
-        onHasCloudVariablesChanged: hasCloudVariables => dispatch(setHasCloudVariables(hasCloudVariables)),
         onFramerateChanged: framerate => dispatch(setFramerateState(framerate)),
         onInterpolationChanged: enabled => dispatch(setInterpolationState(enabled)),
         onCompilerOptionsChanged: options => dispatch(setCompilerOptionsState(options)),

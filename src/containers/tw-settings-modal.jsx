@@ -104,7 +104,6 @@ UsernameModal.propTypes = {
             emitProjectChanged: PropTypes.func
         })
     }),
-    isEmbedded: PropTypes.bool,
     framerate: PropTypes.number,
     interpolation: PropTypes.bool,
     disableOffscreenRendering: PropTypes.bool,
@@ -118,7 +117,6 @@ UsernameModal.propTypes = {
 
 const mapStateToProps = state => ({
     vm: state.scratchGui.vm,
-    isEmbedded: state.scratchGui.mode.isEmbedded,
     framerate: state.scratchGui.tw.framerate,
     interpolation: state.scratchGui.tw.interpolation,
     disableOffscreenRendering: state.scratchGui.tw.runtimeOptions.disableOffscreenRendering,

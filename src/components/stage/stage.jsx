@@ -21,7 +21,6 @@ const StageComponent = props => {
         dragRef,
         isColorPicking,
         isFullScreen,
-        isPlayerOnly,
         isStarted,
         colorInfo,
         micIndicator,
@@ -35,13 +34,11 @@ const StageComponent = props => {
         ...boxProps
     } = props;
 
-    // Player-only mode keeps its normal size; the editor uses the fixed-size box
-    const boxWidth = isPlayerOnly ? null : stageBoxWidth;
-    const stageDimensions = getStageDimensions(stageSize, customStageSize, isFullScreen, boxWidth);
-    // In the editor the column hugs the stage, but never gets narrower than the sprite panel can shrink
-    const minWidth = boxWidth ?
+    const stageDimensions = getStageDimensions(stageSize, customStageSize, isFullScreen, stageBoxWidth);
+    // The column hugs the stage, but never gets narrower than the sprite panel can shrink
+    const minWidth = stageBoxWidth ?
         Math.max(Math.ceil(stageDimensions.width), MIN_STAGE_COLUMN_WIDTH) :
-        getMinWidth(stageSize, boxWidth);
+        getMinWidth(stageSize, stageBoxWidth);
     const transformStyle = stageDimensions.width < minWidth && !isFullScreen ? {
         transform: `translateX(${(minWidth - stageDimensions.width) / 2}px)`
     } : {};
@@ -53,7 +50,7 @@ const StageComponent = props => {
                     styles.stageWrapper,
                     {[styles.withColorPicker]: !isFullScreen && isColorPicking})}
                 onDoubleClick={onDoubleClick}
-                style={isPlayerOnly ? null : {
+                style={{
                     minWidth: `${minWidth}px`
                 }}
             >
@@ -164,7 +161,6 @@ StageComponent.propTypes = {
     dragRef: PropTypes.func,
     isColorPicking: PropTypes.bool,
     isFullScreen: PropTypes.bool.isRequired,
-    isPlayerOnly: PropTypes.bool,
     isStarted: PropTypes.bool,
     micIndicator: PropTypes.bool,
     onDeactivateColorPicker: PropTypes.func,

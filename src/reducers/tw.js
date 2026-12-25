@@ -2,28 +2,16 @@ const SET_FRAMERATE = 'tw/SET_FRAMERATE';
 const SET_INTERPOLATION = 'tw/SET_INTERPOLATION';
 const SET_COMPILER_OPTIONS = 'tw/SET_COMPILER_OPTIONS';
 const SET_RUNTIME_OPTIONS = 'tw/SET_RUNTIME_OPTIONS';
-const SET_USERNAME = 'tw/SET_USERNAME';
-const SET_CLOUD = 'tw/SET_CLOUD';
 const SET_HIGH_QUALITY_PEN = 'tw/SET_HIGH_QUALITY_PEN';
 const SET_WINDOW_FULLSCREEN = 'tw/SET_WINDOW_FULLSCREEN';
 const SET_DIMENSIONS = 'tw/SET_DIMENSIONS';
-const SET_AUTHOR = 'tw/SET_AUTHOR';
-const SET_DESCRIPTION = 'tw/SET_DESCRIPTION';
-const SET_EXTRA_PROJECT_INFO = 'tw/SET_EXTRA_PROJECT_INFO';
-const SET_REMIXED_PROJECT_INFO = 'tw/SET_REMIXED_PROJECT_INFO';
 const ADD_COMPILE_ERROR = 'tw/ADD_COMPILE_ERROR';
 const CLEAR_COMPILE_ERRORS = 'tw/CLEAR_COMPILE_ERRORS';
 const SET_FILE_HANDLE = 'tw/SET_FILE_HANDLE';
-const SET_USERNAME_INVALID = 'tw/SET_USERNAME_INVALID';
-const SET_USERNAME_LOGGED_IN = 'tw/SET_USERNAME_LOGGED_IN';
-const SET_HAS_CLOUD_VARIABLES = 'tw/SET_HAS_CLOUD_VARIABLES';
-const SET_CLOUD_HOST = 'tw/SET_CLOUD_HOST';
 
 export const initialState = {
     interpolation: false,
     framerate: 60, // PMDESKTOP_STAGE_PATCH: defaults of section 21
-    cloud: true,
-    username: '',
     highQualityPen: true,
     compilerOptions: {
         warpTimer: true
@@ -34,34 +22,8 @@ export const initialState = {
     },
     isWindowFullScreen: false,
     dimensions: [0, 0],
-    author: {
-        username: '',
-        thumbnail: ''
-    },
-    description: {
-        instructions: '',
-        credits: ''
-    },
-    extraProjectInfo: {
-        accepted: true,
-        isRemix: false,
-        remixId: '0',
-        tooLarge: false,
-        author: '',
-        releaseDate: new Date(),
-        isUpdated: false
-    },
-    remixedProjectInfo: {
-        loaded: false,
-        name: '',
-        author: ''
-    },
     compileErrors: [],
-    fileHandle: null,
-    usernameInvalid: false,
-    usernameLoggedIn: false,
-    hasCloudVariables: false,
-    cloudHost: ''
+    fileHandle: null
 };
 
 const reducer = function (state, action) {
@@ -83,14 +45,6 @@ const reducer = function (state, action) {
         return Object.assign({}, state, {
             runtimeOptions: action.runtimeOptions
         });
-    case SET_USERNAME:
-        return Object.assign({}, state, {
-            username: action.username
-        });
-    case SET_CLOUD:
-        return Object.assign({}, state, {
-            cloud: action.cloud
-        });
     case SET_HIGH_QUALITY_PEN:
         return Object.assign({}, state, {
             highQualityPen: action.highQualityPen
@@ -102,22 +56,6 @@ const reducer = function (state, action) {
     case SET_DIMENSIONS:
         return Object.assign({}, state, {
             dimensions: action.dimensions
-        });
-    case SET_AUTHOR:
-        return Object.assign({}, state, {
-            author: action.author
-        });
-    case SET_DESCRIPTION:
-        return Object.assign({}, state, {
-            description: action.description
-        });
-    case SET_EXTRA_PROJECT_INFO:
-        return Object.assign({}, state, {
-            extraProjectInfo: action.extraProjectInfo
-        });
-    case SET_REMIXED_PROJECT_INFO:
-        return Object.assign({}, state, {
-            remixedProjectInfo: action.remixedProjectInfo
         });
     case ADD_COMPILE_ERROR:
         return Object.assign({}, state, {
@@ -133,22 +71,6 @@ const reducer = function (state, action) {
     case SET_FILE_HANDLE:
         return Object.assign({}, state, {
             fileHandle: action.fileHandle
-        });
-    case SET_USERNAME_INVALID:
-        return Object.assign({}, state, {
-            usernameInvalid: action.usernameInvalid
-        });
-    case SET_USERNAME_LOGGED_IN:
-        return Object.assign({}, state, {
-            usernameLoggedIn: action.usernameLoggedIn
-        });
-    case SET_HAS_CLOUD_VARIABLES:
-        return Object.assign({}, state, {
-            hasCloudVariables: action.hasCloudVariables
-        });
-    case SET_CLOUD_HOST:
-        return Object.assign({}, state, {
-            cloudHost: action.cloudHost
         });
     default:
         return state;
@@ -183,20 +105,6 @@ const setRuntimeOptionsState = function (runtimeOptions) {
     };
 };
 
-const setUsername = function (username) {
-    return {
-        type: SET_USERNAME,
-        username: username
-    };
-};
-
-const setCloud = function (cloud) {
-    return {
-        type: SET_CLOUD,
-        cloud: cloud
-    };
-};
-
 const setHighQualityPenState = function (highQualityPen) {
     return {
         type: SET_HIGH_QUALITY_PEN,
@@ -215,34 +123,6 @@ const setDimensions = function (dimensions) {
     return {
         type: SET_DIMENSIONS,
         dimensions: dimensions
-    };
-};
-
-const setAuthor = function (author) {
-    return {
-        type: SET_AUTHOR,
-        author: author
-    };
-};
-
-const setDescription = function (description) {
-    return {
-        type: SET_DESCRIPTION,
-        description: description
-    };
-};
-
-const setExtraProjectInfo = function (extraProjectInfo) {
-    return {
-        type: SET_EXTRA_PROJECT_INFO,
-        extraProjectInfo: extraProjectInfo
-    };
-};
-
-const setRemixedProjectInfo = function (remixedProjectInfo) {
-    return {
-        type: SET_REMIXED_PROJECT_INFO,
-        remixedProjectInfo: remixedProjectInfo
     };
 };
 
@@ -266,34 +146,6 @@ const setFileHandle = function (fileHandle) {
     };
 };
 
-const setUsernameInvalid = function (usernameInvalid) {
-    return {
-        type: SET_USERNAME_INVALID,
-        usernameInvalid: usernameInvalid
-    };
-};
-
-const setUsernameLoggedIn = function (usernameLoggedIn) {
-    return {
-        type: SET_USERNAME_LOGGED_IN,
-        usernameLoggedIn: usernameLoggedIn
-    };
-};
-
-const setHasCloudVariables = function (hasCloudVariables) {
-    return {
-        type: SET_HAS_CLOUD_VARIABLES,
-        hasCloudVariables: hasCloudVariables
-    };
-};
-
-const setCloudHost = function (cloudHost) {
-    return {
-        type: SET_CLOUD_HOST,
-        cloudHost
-    };
-};
-
 export {
     reducer as default,
     initialState as twInitialState,
@@ -301,20 +153,10 @@ export {
     setInterpolationState,
     setCompilerOptionsState,
     setRuntimeOptionsState,
-    setUsername,
-    setCloud,
     setHighQualityPenState,
     setIsWindowFullScreen,
     setDimensions,
-    setAuthor,
-    setDescription,
-    setExtraProjectInfo,
-    setRemixedProjectInfo,
     addCompileError,
     clearCompileErrors,
-    setFileHandle,
-    setUsernameInvalid,
-    setUsernameLoggedIn,
-    setHasCloudVariables,
-    setCloudHost
+    setFileHandle
 };

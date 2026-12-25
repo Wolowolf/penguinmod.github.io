@@ -7,8 +7,6 @@ import AddonHooks from '../addons/hooks';
 
 import localesReducer, {initLocale, localesInitialState} from '../reducers/locales';
 
-import {setPlayer, setFullScreen} from '../reducers/mode.js';
-
 import locales from '@turbowarp/scratch-l10n';
 import {detectLocale} from './detect-locale';
 
@@ -47,30 +45,9 @@ const AppStateHOC = function (WrappedComponent, localesOnly) {
                 // importing unneeded code that will crash unsupported browsers.
                 const guiRedux = require('../reducers/gui');
                 const guiReducer = guiRedux.default;
-                const {
-                    guiInitialState,
-                    guiMiddleware,
-                    initFullScreen,
-                    initPlayer,
-                    initEmbedded,
-                    initTelemetryModal
-                } = guiRedux;
+                const {guiInitialState, guiMiddleware} = guiRedux;
                 const {ScratchPaintReducer} = require('./tw-scratch-paint');
 
-                let initializedGui = guiInitialState;
-                if (props.isFullScreen || props.isPlayerOnly) {
-                    if (props.isFullScreen) {
-                        initializedGui = initFullScreen(initializedGui);
-                    }
-                    if (props.isPlayerOnly) {
-                        initializedGui = initPlayer(initializedGui);
-                    }
-                } else if (props.showTelemetryModal) {
-                    initializedGui = initTelemetryModal(initializedGui);
-                }
-                if (props.isEmbedded) {
-                    initializedGui = initEmbedded(initializedGui);
-                }
                 reducers = {
                     locales: localesReducer,
                     scratchGui: guiReducer,
@@ -78,7 +55,7 @@ const AppStateHOC = function (WrappedComponent, localesOnly) {
                 };
                 initialState = {
                     locales: initializedLocales,
-                    scratchGui: initializedGui
+                    scratchGui: guiInitialState
                 };
                 enhancer = composeEnhancers(guiMiddleware);
             }
@@ -96,40 +73,18 @@ const AppStateHOC = function (WrappedComponent, localesOnly) {
             window.ReduxStore = this.store;
             AddonHooks.appStateStore = this.store;
         }
-        componentDidUpdate (prevProps) {
-            if (localesOnly) return;
-            if (prevProps.isPlayerOnly !== this.props.isPlayerOnly) {
-                this.store.dispatch(setPlayer(this.props.isPlayerOnly));
-            }
-            if (prevProps.isFullScreen !== this.props.isFullScreen) {
-                this.store.dispatch(setFullScreen(this.props.isFullScreen));
-            }
-        }
         render () {
-            const {
-                isFullScreen, // eslint-disable-line no-unused-vars
-                isPlayerOnly, // eslint-disable-line no-unused-vars
-                showTelemetryModal, // eslint-disable-line no-unused-vars
-                ...componentProps
-            } = this.props;
             return (
                 <Provider store={this.store}>
                     <ConnectedIntlProvider>
                         <WrappedComponent
-                            {...componentProps}
+                            {...this.props}
                         />
                     </ConnectedIntlProvider>
                 </Provider>
             );
         }
     }
-    AppStateWrapper.propTypes = {
-        isFullScreen: PropTypes.bool,
-        isPlayerOnly: PropTypes.bool,
-        isTelemetryEnabled: PropTypes.bool,
-        showTelemetryModal: PropTypes.bool,
-        isEmbedded: PropTypes.bool
-    };
     return AppStateWrapper;
 };
 

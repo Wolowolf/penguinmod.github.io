@@ -5,7 +5,6 @@ import {connect} from 'react-redux';
 import VM from 'scratch-vm';
 import SB3Downloader from './sb3-downloader.jsx';
 import AlertComponent from '../components/alerts/alert.jsx';
-import {manualUpdateProject} from '../reducers/project-state';
 import {activateTab, BLOCKS_TAB_INDEX} from '../reducers/editor-tab';
 import {setFullScreen} from '../reducers/mode';
 import {showScript} from '../lib/pm-script-activity.js';
@@ -40,10 +39,8 @@ class Alert extends React.Component {
             iconSpinner,
             iconURL,
             message,
-            onSaveNow,
             script,
-            showDownload,
-            showSaveNow
+            showDownload
         } = this.props;
         return (
             <SB3Downloader>{(_, downloadProject) => (
@@ -56,10 +53,8 @@ class Alert extends React.Component {
                     level={level}
                     message={message}
                     showDownload={showDownload}
-                    showSaveNow={showSaveNow}
                     onCloseAlert={this.handleOnCloseAlert}
                     onDownload={downloadProject}
-                    onSaveNow={onSaveNow}
                     onShowScript={script ? this.handleShowScript : null}
                 />
             )}</SB3Downloader>
@@ -75,9 +70,6 @@ const mapDispatchToProps = dispatch => ({
     onOpenCode: () => {
         dispatch(setFullScreen(false));
         dispatch(activateTab(BLOCKS_TAB_INDEX));
-    },
-    onSaveNow: () => {
-        dispatch(manualUpdateProject());
     }
 });
 
@@ -93,13 +85,11 @@ Alert.propTypes = {
     message: PropTypes.string,
     onCloseAlert: PropTypes.func.isRequired,
     onOpenCode: PropTypes.func,
-    onSaveNow: PropTypes.func,
     script: PropTypes.shape({
         target: PropTypes.string,
         block: PropTypes.string
     }),
     showDownload: PropTypes.bool,
-    showSaveNow: PropTypes.bool,
     vm: PropTypes.instanceOf(VM)
 };
 

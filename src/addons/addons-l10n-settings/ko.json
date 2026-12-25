@@ -63,8 +63,6 @@
     "editor-theme3/@settings-select-text-colorOnWhite": "흰 배경에서의 색",
     "editor-theme3/@settings-select-text-white": "하양",
     "editor-colored-context-menus/@name": "우클릭 메뉴 색상",
-    "variable-manager/@description": "변수 및 리스트를 쉽게 업데이트할 수 있도록 편집기의 \"소리\"탭 옆에 탭을 추가합니다.",
-    "variable-manager/@name": "변수 관리자",
     "editor-sounds/@name": "편집기 음향 효과",
     "block-switching/@name": "블럭 바꾸기",
     "block-switching/@settings-name-control": "제어 블럭",

@@ -15,15 +15,9 @@ import fullScreenIcon from './icon--fullscreen.svg';
 import largeStageIcon from './icon--large-stage.svg';
 import smallStageIcon from './icon--small-stage.svg';
 import unFullScreenIcon from './icon--unfullscreen.svg';
-import settingsIcon from './icon--settings.svg';
-
-// import popoutIcon from './icon--popout.svg';
-// import bringBackIcon from './icon--popin.svg';
-// import Popout from './popout.js';
 
 import styles from './stage-header.css';
 
-import FullscreenAPI from '../../lib/tw-fullscreen-api';
 import {FrameMeterToggle} from '../pm-profiler/pm-frame-meter.jsx';
 
 const messages = defineMessages({
@@ -51,64 +45,27 @@ const messages = defineMessages({
         defaultMessage: 'Full Screen Control',
         description: 'Button to enter/exit full screen mode',
         id: 'gui.stageHeader.fullscreenControl'
-    },
-    openSettingsMessage: {
-        defaultMessage: 'Open gameplay settings',
-        description: 'Button to open gameplay settings in embeds',
-        id: 'pm.openGameplay'
     }
 });
-
-const enableSettingsButton = new URLSearchParams(location.search).has('settings-button');
 
 const StageHeaderComponent = function (props) {
     const {
         customStageSize,
         isFullScreen,
-        isPlayerOnly,
         onKeyPress,
         onSetStageLarge,
         onSetStageSmall,
         onSetStageFull,
         onSetStageUnFull,
-        onOpenSettings,
-        isEmbedded,
         stageSizeMode,
         vm
     } = props;
 
     let header = null;
 
-    // const popoutWindowButton = <Button
-    //     className={styles.stageButton}
-    //     onClick={Popout.toggle}
-    // >
-    //     <img
-    //         alt={"Popout Window"}
-    //         className={styles.stageButtonIcon}
-    //         draggable={false}
-    //         src={popoutIcon}
-    //         title={"Popout Window"}
-    //     />
-    // </Button>
-
-    if (isFullScreen || isEmbedded) {
+    if (isFullScreen) {
         const stageDimensions = getStageDimensions(null, customStageSize, true);
-        const settingsButton = isEmbedded && enableSettingsButton ? (
-            <Button
-                className={styles.stageButton}
-                onClick={onOpenSettings}
-            >
-                <img
-                    alt={props.intl.formatMessage(messages.openSettingsMessage)}
-                    className={styles.stageButtonIcon}
-                    draggable={false}
-                    src={settingsIcon}
-                    title={props.intl.formatMessage(messages.openSettingsMessage)}
-                />
-            </Button>
-        ) : null;
-        const fullscreenButton = isFullScreen ? (
+        const fullscreenButton = (
             <Button
                 className={styles.stageButton}
                 onClick={onSetStageUnFull}
@@ -122,25 +79,10 @@ const StageHeaderComponent = function (props) {
                     title={props.intl.formatMessage(messages.fullscreenControl)}
                 />
             </Button>
-        ) : FullscreenAPI.available() ? (
-            <Button
-                className={styles.stageButton}
-                onClick={onSetStageFull}
-            >
-                <img
-                    alt={props.intl.formatMessage(messages.fullStageSizeMessage)}
-                    className={styles.stageButtonIcon}
-                    draggable={false}
-                    src={fullScreenIcon}
-                    title={props.intl.formatMessage(messages.fullscreenControl)}
-                />
-            </Button>
-        ) : null;
+        );
         header = (
             <Box
-                className={classNames(styles.stageHeaderWrapperOverlay, {
-                    [styles.embedded]: isEmbedded
-                })}
+                className={styles.stageHeaderWrapperOverlay}
             >
                 <Box
                     className={styles.stageMenuWrapper}
@@ -148,9 +90,7 @@ const StageHeaderComponent = function (props) {
                 >
                     <Controls vm={vm} />
                     <div className={styles.embedButtons}>
-                        {settingsButton}
                         <FrameMeterToggle />
-                        {/* {popoutWindowButton} */}
                         {fullscreenButton}
                     </div>
                 </Box>
@@ -169,7 +109,6 @@ const StageHeaderComponent = function (props) {
                     <div className={styles.stageSizeRow}>
                         {stageControls}
                         <div className={styles.embedButtons}>
-                            {/* {popoutWindowButton} */}
                             <FrameMeterToggle />
                             <Button
                                 className={styles.stageButton}
@@ -206,14 +145,11 @@ StageHeaderComponent.propTypes = {
         height: PropTypes.number
     }),
     isFullScreen: PropTypes.bool.isRequired,
-    isPlayerOnly: PropTypes.bool.isRequired,
     onKeyPress: PropTypes.func.isRequired,
     onSetStageFull: PropTypes.func.isRequired,
     onSetStageLarge: PropTypes.func.isRequired,
     onSetStageSmall: PropTypes.func.isRequired,
     onSetStageUnFull: PropTypes.func.isRequired,
-    onOpenSettings: PropTypes.func.isRequired,
-    isEmbedded: PropTypes.bool.isRequired,
     stageSizeMode: PropTypes.oneOf(Object.keys(STAGE_SIZE_MODES)),
     vm: PropTypes.instanceOf(VM).isRequired
 };

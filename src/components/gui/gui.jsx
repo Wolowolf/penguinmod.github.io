@@ -27,12 +27,8 @@ import Watermark from '../../containers/watermark.jsx';
 
 import Backpack from '../../containers/backpack.jsx';
 import BrowserModal from '../browser-modal/browser-modal.jsx';
-import TipsLibrary from '../../containers/tips-library.jsx';
-import Cards from '../../containers/cards.jsx';
 import Alerts from '../../containers/alerts.jsx';
 import DragLayer from '../../containers/drag-layer.jsx';
-import TelemetryModal from '../telemetry-modal/telemetry-modal.jsx';
-import TWUsernameModal from '../../containers/tw-username-modal.jsx';
 import TWSettingsModal from '../../containers/tw-settings-modal.jsx';
 import TWSecurityManager from '../../containers/tw-security-manager.jsx';
 import TWRestorePointManager from '../../containers/tw-restore-point-manager.jsx';
@@ -53,11 +49,6 @@ import soundsIcon from './icon--sounds.svg';
 import variablesIcon from './icon--variables.svg';
 import runOrderIcon from './icon--run-order.svg';
 
-const urlParams = new URLSearchParams(location.search);
-
-const IsLocal = String(window.location.href).startsWith(`http://localhost:`);
-const IsLiveTests = urlParams.has('livetests');
-
 const messages = defineMessages({
     addExtension: {
         id: 'gui.gui.addExtension',
@@ -66,100 +57,48 @@ const messages = defineMessages({
     }
 });
 
-const getFullscreenBackgroundColor = () => {
-    const params = new URLSearchParams(location.search);
-    if (params.has('fullscreen-background')) {
-        return params.get('fullscreen-background');
-    }
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        return '#111';
-    }
-    return 'white';
-};
-
-const fullscreenBackgroundColor = getFullscreenBackgroundColor();
-
 const GUIComponent = props => {
     const {
-        accountNavOpen,
         activeTabIndex,
         alertsVisible,
-        authorId,
-        authorThumbnailUrl,
-        authorUsername,
         basePath,
         backdropLibraryVisible,
         backpackHost,
         backpackVisible,
         blocksTabVisible,
-        cardsVisible,
-        canCreateNew,
-        canManageFiles,
-        canRemix,
-        canSave,
-        canCreateCopy,
-        canShare,
-        canUseCloud,
         children,
         costumeLibraryVisible,
         costumesTabVisible,
         customStageSize,
-        enableCommunity,
         intl,
         isCreating,
         isDark,
-        isEmbedded,
         isFullScreen,
-        isPlayerOnly,
-        isShared,
-        isWindowFullScreen,
-        isTelemetryEnabled,
         loading,
-        logo,
-        renderLogin,
-        onClickAbout,
-        onClickAccountNav,
-        onCloseAccountNav,
         onClickAddonSettings,
         onClickAppSettings,
+        onClickCredits,
         onClickNewWindow,
         onClickTheme,
         onClickPackager,
-        onLogOut,
-        onOpenRegistration,
-        onToggleLoginOpen,
         onActivateCostumesTab,
         onActivateSoundsTab,
         onActivateVariablesTab,
         onActivateRunOrderTab,
         onActivateTab,
         onCancelLoading,
-        onClickLogo,
         onExtensionButtonClick,
-        onProjectTelemetryEvent,
         onRequestCloseBackdropLibrary,
         onRequestCloseCostumeLibrary,
-        onRequestCloseTelemetryModal,
-        onSeeCommunity,
-        onShare,
-        onShowPrivacyPolicy,
         onStartSelectingFileUpload,
-        onTelemetryModalCancel,
-        onTelemetryModalOptIn,
-        onTelemetryModalOptOut,
-        showComingSoon,
         soundsTabVisible,
         variablesTabVisible,
         runOrderTabVisible,
         stageSizeMode,
         targetIsStage,
-        telemetryModalVisible,
-        tipsLibraryVisible,
-        usernameModalVisible,
         settingsModalVisible,
         fontsModalVisible,
         profilerModalVisible,
-        isPlayground,
         vm,
         ...componentProps
     } = omit(props, 'dispatch');
@@ -281,7 +220,6 @@ const GUIComponent = props => {
             <React.Fragment>
                 <TWSecurityManager />
                 <TWRestorePointManager />
-                {usernameModalVisible && <TWUsernameModal />}
                 {settingsModalVisible && <TWSettingsModal />}
                 {fontsModalVisible && <TWFontsModal />}
                 {profilerModalVisible && <PMProfilerModal vm={vm} />}
@@ -289,49 +227,12 @@ const GUIComponent = props => {
             </React.Fragment>
         );
 
-        return isPlayerOnly ? (
-            <React.Fragment>
-                {/* TW: When the window is fullscreen, use an element to display the background color */}
-                {/* The default color for transparency is inconsistent between browsers and there isn't an existing */}
-                {/* element for us to style that fills the entire screen. */}
-                {isWindowFullScreen ? (
-                    <div
-                        className={styles.fullscreenBackground}
-                        style={{
-                            backgroundColor: fullscreenBackgroundColor
-                        }}
-                    />
-                ) : null}
-                <StageWrapper
-                    isFullScreen={isFullScreen}
-                    isEmbedded={isEmbedded}
-                    isRendererSupported={isRendererSupported()}
-                    loading={loading}
-                    stageSize={STAGE_SIZE_MODES.large}
-                    vm={vm}
-                >
-                    {alertsVisible ? (
-                        <Alerts className={styles.alertsContainer} />
-                    ) : null}
-                </StageWrapper>
-                {alwaysEnabledModals}
-            </React.Fragment>
-        ) : (
+        return (
             <Box
                 className={styles.pageWrapper}
                 {...componentProps}
             >
                 {alwaysEnabledModals}
-                {telemetryModalVisible ? (
-                    <TelemetryModal
-                        isTelemetryEnabled={isTelemetryEnabled}
-                        onCancel={onTelemetryModalCancel}
-                        onOptIn={onTelemetryModalOptIn}
-                        onOptOut={onTelemetryModalOptOut}
-                        onRequestClose={onRequestCloseTelemetryModal}
-                        onShowPrivacyPolicy={onShowPrivacyPolicy}
-                    />
-                ) : null}
                 {loading ? (
                     <Loader
                         isFullScreen
@@ -341,19 +242,13 @@ const GUIComponent = props => {
                 {isCreating ? (
                     <Loader
                         isFullScreen
-                        messageId={isPlayground ? "pm.loader.playground" : "gui.loader.creating"}
+                        messageId="gui.loader.creating"
                         onCancel={onCancelLoading}
                     />
                 ) : null}
                 {isBrowserSupported() ? null : (
                     <BrowserModal />
                 )}
-                {tipsLibraryVisible ? (
-                    <TipsLibrary />
-                ) : null}
-                {cardsVisible ? (
-                    <Cards />
-                ) : null}
                 {alertsVisible ? (
                     <Alerts className={styles.alertsContainer} />
                 ) : null}
@@ -369,43 +264,17 @@ const GUIComponent = props => {
                         onRequestClose={onRequestCloseBackdropLibrary}
                     />
                 ) : null}
-                {(!isPlayground) ? (
-                    <MenuBar
-                        accountNavOpen={accountNavOpen}
-                        authorId={authorId}
-                        authorThumbnailUrl={authorThumbnailUrl}
-                        authorUsername={authorUsername}
-                        canCreateCopy={canCreateCopy}
-                        canCreateNew={canCreateNew}
-                        canManageFiles={canManageFiles}
-                        canRemix={canRemix}
-                        canSave={canSave}
-                        canShare={canShare}
-                        className={styles.menuBarPosition}
-                        enableCommunity={enableCommunity}
-                        isShared={isShared}
-                        logo={logo}
-                        renderLogin={renderLogin}
-                        showComingSoon={showComingSoon}
-                        onClickAbout={onClickAbout}
-                        onClickAccountNav={onClickAccountNav}
-                        onClickAddonSettings={onClickAddonSettings}
-                        onClickAppSettings={onClickAppSettings}
-                        onClickNewWindow={onClickNewWindow}
-                        onClickTheme={onClickTheme}
-                        onClickPackager={onClickPackager}
-                        onClickLogo={onClickLogo}
-                        onCloseAccountNav={onCloseAccountNav}
-                        onLogOut={onLogOut}
-                        onOpenRegistration={onOpenRegistration}
-                        onProjectTelemetryEvent={onProjectTelemetryEvent}
-                        onSeeCommunity={onSeeCommunity}
-                        onShare={onShare}
-                        onStartSelectingFileUpload={onStartSelectingFileUpload}
-                        onToggleLoginOpen={onToggleLoginOpen}
-                    />
-                ) : null}
-                <Box className={classNames(styles.bodyWrapper, isPlayground ? styles.bodyWrapperPlayground : null)}>
+                <MenuBar
+                    className={styles.menuBarPosition}
+                    onClickAddonSettings={onClickAddonSettings}
+                    onClickAppSettings={onClickAppSettings}
+                    onClickCredits={onClickCredits}
+                    onClickNewWindow={onClickNewWindow}
+                    onClickPackager={onClickPackager}
+                    onClickTheme={onClickTheme}
+                    onStartSelectingFileUpload={onStartSelectingFileUpload}
+                />
+                <Box className={styles.bodyWrapper}>
                     <Box className={styles.flexWrapper}>
                         <Box className={styles.editorWrapper}>
                             <Tabs
@@ -425,7 +294,6 @@ const GUIComponent = props => {
                                 <TabPanel className={tabClassNames.tabPanel}>
                                     <Box className={styles.blocksWrapper}>
                                         <Blocks
-                                            canUseCloud={canUseCloud}
                                             grow={1}
                                             isVisible={blocksTabVisible}
                                             options={{
@@ -493,24 +361,14 @@ const GUIComponent = props => {
 };
 
 GUIComponent.propTypes = {
-    accountNavOpen: PropTypes.bool,
     activeTabIndex: PropTypes.number,
     authorId: PropTypes.oneOfType([PropTypes.string, PropTypes.bool]), // can be false
-    authorThumbnailUrl: PropTypes.string,
     authorUsername: PropTypes.oneOfType([PropTypes.string, PropTypes.bool]), // can be false
     backdropLibraryVisible: PropTypes.bool,
     backpackHost: PropTypes.string,
     backpackVisible: PropTypes.bool,
     basePath: PropTypes.string,
     blocksTabVisible: PropTypes.bool,
-    canCreateCopy: PropTypes.bool,
-    canCreateNew: PropTypes.bool,
-    canManageFiles: PropTypes.bool,
-    canRemix: PropTypes.bool,
-    canSave: PropTypes.bool,
-    canShare: PropTypes.bool,
-    canUseCloud: PropTypes.bool,
-    cardsVisible: PropTypes.bool,
     children: PropTypes.node,
     costumeLibraryVisible: PropTypes.bool,
     costumesTabVisible: PropTypes.bool,
@@ -518,56 +376,33 @@ GUIComponent.propTypes = {
         width: PropTypes.number,
         height: PropTypes.number
     }),
-    enableCommunity: PropTypes.bool,
     intl: intlShape.isRequired,
     isCreating: PropTypes.bool,
     isDark: PropTypes.bool,
-    isEmbedded: PropTypes.bool,
     isFullScreen: PropTypes.bool,
-    isPlayerOnly: PropTypes.bool,
-    isShared: PropTypes.bool,
-    isWindowFullScreen: PropTypes.bool,
     loading: PropTypes.bool,
-    logo: PropTypes.string,
     onActivateCostumesTab: PropTypes.func,
     onActivateSoundsTab: PropTypes.func,
     onActivateVariablesTab: PropTypes.func,
     onActivateRunOrderTab: PropTypes.func,
     onActivateTab: PropTypes.func,
     onCancelLoading: PropTypes.func,
-    onClickAccountNav: PropTypes.func,
     onClickAddonSettings: PropTypes.func,
     onClickAppSettings: PropTypes.func,
+    onClickCredits: PropTypes.func,
     onClickNewWindow: PropTypes.func,
     onClickTheme: PropTypes.func,
     onClickPackager: PropTypes.func,
-    onClickLogo: PropTypes.func,
-    onCloseAccountNav: PropTypes.func,
     onExtensionButtonClick: PropTypes.func,
-    onLogOut: PropTypes.func,
-    onOpenRegistration: PropTypes.func,
     onRequestCloseBackdropLibrary: PropTypes.func,
     onRequestCloseCostumeLibrary: PropTypes.func,
-    onRequestCloseTelemetryModal: PropTypes.func,
-    onSeeCommunity: PropTypes.func,
-    onShare: PropTypes.func,
-    onShowPrivacyPolicy: PropTypes.func,
     onStartSelectingFileUpload: PropTypes.func,
     onTabSelect: PropTypes.func,
-    onTelemetryModalCancel: PropTypes.func,
-    onTelemetryModalOptIn: PropTypes.func,
-    onTelemetryModalOptOut: PropTypes.func,
-    onToggleLoginOpen: PropTypes.func,
-    renderLogin: PropTypes.func,
-    showComingSoon: PropTypes.bool,
     soundsTabVisible: PropTypes.bool,
     variablesTabVisible: PropTypes.bool,
     runOrderTabVisible: PropTypes.bool,
     stageSizeMode: PropTypes.oneOf(Object.keys(STAGE_SIZE_MODES)),
     targetIsStage: PropTypes.bool,
-    telemetryModalVisible: PropTypes.bool,
-    tipsLibraryVisible: PropTypes.bool,
-    usernameModalVisible: PropTypes.bool,
     settingsModalVisible: PropTypes.bool,
     fontsModalVisible: PropTypes.bool,
     profilerModalVisible: PropTypes.bool,
@@ -577,24 +412,13 @@ GUIComponent.defaultProps = {
     backpackHost: null,
     backpackVisible: false,
     basePath: './',
-    canCreateNew: false,
-    canManageFiles: true,
-    canRemix: false,
-    canSave: false,
-    canCreateCopy: false,
-    canShare: false,
-    canUseCloud: false,
-    enableCommunity: false,
     isCreating: false,
-    isShared: false,
     loading: false,
-    showComingSoon: false,
     stageSizeMode: STAGE_SIZE_MODES.large
 };
 
 const mapStateToProps = state => ({
     customStageSize: state.scratchGui.customStageSize,
-    isWindowFullScreen: state.scratchGui.tw.isWindowFullScreen,
     // This is the button's mode, as opposed to the actual current state
     stageSizeMode: state.scratchGui.stageSize.stageSize
 });

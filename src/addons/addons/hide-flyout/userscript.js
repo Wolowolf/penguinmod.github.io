@@ -202,8 +202,7 @@ export default async function ({ addon, console, msg }) {
   while (true) {
     flyOut = await addon.tab.waitForElement(".blocklyFlyout", {
       markAsSeen: true,
-      reduxEvents: ["scratch-gui/mode/SET_PLAYER", "scratch-gui/locales/SELECT_LOCALE", "fontsLoaded/SET_FONTS_LOADED"],
-      reduxCondition: (state) => !state.scratchGui.mode.isPlayerOnly,
+      reduxEvents: ["scratch-gui/locales/SELECT_LOCALE", "fontsLoaded/SET_FONTS_LOADED"],
     });
     scrollBar = document.querySelector(".blocklyFlyoutScrollbar");
     const injectionDiv = document.querySelector(".injectionDiv");

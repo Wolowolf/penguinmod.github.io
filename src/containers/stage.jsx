@@ -570,7 +570,6 @@ Stage.propTypes = {
     disableEditingTargetChange: PropTypes.bool,
     isColorPicking: PropTypes.bool,
     isFullScreen: PropTypes.bool.isRequired,
-    isPlayerOnly: PropTypes.bool,
     isWindowFullScreen: PropTypes.bool,
     dimensions: PropTypes.arrayOf(PropTypes.number),
     isStarted: PropTypes.bool,
@@ -591,20 +590,15 @@ const mapStateToProps = state => ({
     highQualityPen: state.scratchGui.tw.highQualityPen,
     customStageSize: state.scratchGui.customStageSize,
     stageBoxWidth: getEffectiveStageBoxWidth(state.scratchGui.stageSize.boxWidth),
-    disableEditingTargetChange: (
-        state.scratchGui.mode.isFullScreen ||
-        state.scratchGui.mode.isEmbedded ||
-        state.scratchGui.mode.isPlayerOnly
-    ),
+    disableEditingTargetChange: state.scratchGui.mode.isFullScreen,
     isColorPicking: state.scratchGui.colorPicker.active,
-    isFullScreen: state.scratchGui.mode.isFullScreen || state.scratchGui.mode.isEmbedded,
-    isPlayerOnly: state.scratchGui.mode.isPlayerOnly,
+    isFullScreen: state.scratchGui.mode.isFullScreen,
     isWindowFullScreen: state.scratchGui.tw.isWindowFullScreen,
     dimensions: state.scratchGui.tw.dimensions,
     isStarted: state.scratchGui.vmStatus.started,
     micIndicator: state.scratchGui.micIndicator,
-    // Do not use editor drag style in fullscreen or player mode.
-    useEditorDragStyle: !(state.scratchGui.mode.isFullScreen || state.scratchGui.mode.isPlayerOnly)
+    // Do not use editor drag style in fullscreen mode.
+    useEditorDragStyle: !state.scratchGui.mode.isFullScreen
 });
 
 const mapDispatchToProps = dispatch => ({

@@ -72,5 +72,5 @@ export default async function ({ addon, console, msg }) {
   });
   vm.runtime.on("targetWasRemoved", doCloneChecks);
 
-  addAfterStopButton(addon, countContainerContainer, 2, () => addon.tab.editorMode === "editor" || addon.tab.redux.state.scratchGui.mode.isEmbedded);
+  addAfterStopButton(addon, countContainerContainer, 2, () => addon.tab.editorMode === "editor");
 }

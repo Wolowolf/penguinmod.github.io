@@ -867,8 +867,7 @@ export default async function ({ addon, msg, console }) {
   while (true) {
     const root = await addon.tab.waitForElement("ul[class*=gui_tab-list_]", {
       markAsSeen: true,
-      reduxEvents: ["scratch-gui/mode/SET_PLAYER", "fontsLoaded/SET_FONTS_LOADED", "scratch-gui/locales/SELECT_LOCALE"],
-      reduxCondition: (state) => !state.scratchGui.mode.isPlayerOnly,
+      reduxEvents: ["fontsLoaded/SET_FONTS_LOADED", "scratch-gui/locales/SELECT_LOCALE"],
     });
     findBar.createDom(root);
   }
