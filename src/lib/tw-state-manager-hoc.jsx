@@ -28,11 +28,6 @@ const messages = defineMessages({
         defaultMessage: '"fps" URL parameter is invalid',
         description: 'Alert displayed when fps URL parameter is invalid',
         id: 'tw.invalidParameters.fps'
-    },
-    invalidClones: {
-        defaultMessage: '"clone" URL parameter is invalid',
-        description: 'Alert displayed when clones URL parameter is invalid',
-        id: 'tw.invalidParameters.clones'
     }
 });
 
@@ -358,29 +353,6 @@ const TWStateManager = function (WrappedComponent) {
                 this.props.vm.isLiveTest = false;
             }
 
-            if (urlParams.has('clones')) {
-                const clones = +urlParams.get('clones');
-                if (Number.isNaN(clones) || clones < 0) {
-                    alert(this.props.intl.formatMessage(messages.invalidClones));
-                } else {
-                    this.props.vm.setRuntimeOptions({
-                        maxClones: clones
-                    });
-                }
-            }
-
-            if (urlParams.has('limitless')) {
-                this.props.vm.setRuntimeOptions({
-                    miscLimits: false
-                });
-            }
-            
-            if (urlParams.has('optimize')) {
-                this.props.vm.setRuntimeOptions({
-                    dangerousOptimizations: true
-                });
-            }
-            
             if (urlParams.has('nooffscreen')) {
                 this.props.vm.setRuntimeOptions({
                     disableOffscreenRendering: true
@@ -476,24 +448,6 @@ const TWStateManager = function (WrappedComponent) {
                     // Leave ?stuck as-is when in editor
                 }
 
-                if (runtimeOptions.maxClones === 300) {
-                    searchParams.delete('clones');
-                } else {
-                    searchParams.set('clones', runtimeOptions.maxClones);
-                }
-
-                if (runtimeOptions.miscLimits) {
-                    searchParams.delete('limitless');
-                } else {
-                    searchParams.set('limitless', '');
-                }
-                
-                if (runtimeOptions.dangerousOptimizations) {
-                    searchParams.set('optimize', '');
-                } else {
-                    searchParams.delete('optimize');
-                }
-                
                 if (runtimeOptions.disableOffscreenRendering) {
                     searchParams.set('nooffscreen', '');
                 } else {
@@ -584,9 +538,6 @@ const TWStateManager = function (WrappedComponent) {
             warpTimer: PropTypes.bool
         }),
         runtimeOptions: PropTypes.shape({
-            miscLimits: PropTypes.bool,
-            dangerousOptimizations: PropTypes.bool,
-            maxClones: PropTypes.number,
             disableOffscreenRendering: PropTypes.bool
         }),
         highQualityPen: PropTypes.bool,

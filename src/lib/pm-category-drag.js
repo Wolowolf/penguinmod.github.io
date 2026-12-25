@@ -1,12 +1,9 @@
 // Category drag, part of the editor (was the addon "Draggable Categories in Block Palette" by SharkPool).
 // Hold a box of the category menu for half a second, then drag it up or down: the held box follows the
-// mouse and the others slide out of its way. The order is stored in a comment on the Stage (updated on
-// every save) and is forgotten when a project without such a comment is opened.
+// mouse and the others slide out of its way. The order is saved in the project (vm.runtime.categoryOrder, section 508).
 
-const COMMENT_TRAPPER_ID = '--Category_Order_ADDON-config';
 const ROW_SELECTOR = 'div[class*="scratchCategoryMenuRow"]';
 const TOOLBOX_SELECTOR = 'div[class*="blocklyToolboxDiv"]';
-const SOUP = '!#%()*+,-./:;=?@[]^_`{|}~ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
 const STYLE = `
 div[class="scratchCategoryMenuRow"][data-dragger="true"] > div {
@@ -19,14 +16,6 @@ div[class="scratchCategoryMenuRow"][data-dragger="true"] > div {
 
 const attached = new WeakSet();
 
-const genUID = () => {
-    const id = [];
-    for (let i = 0; i < 20; i++) {
-        id[i] = SOUP.charAt(Math.random() * SOUP.length);
-    }
-    return id.join('');
-};
-
 const extractCategoryID = classList => {
     for (const text of classList) {
         if (text.startsWith('scratchCategoryId-')) return text.replace('scratchCategoryId-', '');
@@ -38,7 +27,7 @@ const attachCategoryDrag = (ScratchBlocks, vm) => {
     if (attached.has(ScratchBlocks)) return;
     attached.add(ScratchBlocks);
 
-    let categoryOrdering;
+    let categoryOrdering; // undefined: the usual order
 
     const style = document.createElement('style');
     style.textContent = STYLE;
@@ -76,55 +65,6 @@ const attachCategoryDrag = (ScratchBlocks, vm) => {
         ogPopulate.call(this, ...args);
     };
 
-    // the order is returned as the text of the comment's data line, or undefined (or true / false when
-    // only the existence of the comment is asked)
-    const findOrderingComment = optParse => {
-        const stageTarget = vm.runtime.getTargetForStage();
-        if (!stageTarget) return undefined;
-
-        const comment = Object.values(stageTarget.comments).find(c => c.text.endsWith(COMMENT_TRAPPER_ID));
-        if (!comment) return optParse ? undefined : false;
-        if (!optParse) return true;
-
-        const dataLine = comment.text.split('\n').find(i => i.endsWith(COMMENT_TRAPPER_ID));
-        if (!dataLine) return undefined;
-        return dataLine.substr(0, dataLine.length - COMMENT_TRAPPER_ID.length);
-    };
-
-    // keeps the stored comment up to date
-    const updateOrderingComment = () => {
-        const stageTarget = vm.runtime.getTargetForStage();
-        if (!stageTarget) return;
-        for (const comment of Object.values(stageTarget.comments)) {
-            if (!comment.text.endsWith(COMMENT_TRAPPER_ID)) continue;
-            const lines = comment.text.split('\n');
-            const dataLine = lines.findIndex(line => line.endsWith(COMMENT_TRAPPER_ID));
-            lines[dataLine] = JSON.stringify(categoryOrdering) + COMMENT_TRAPPER_ID;
-            comment.text = lines.join('\n');
-            return;
-        }
-    };
-
-    const saveOrdering = () => {
-        if (findOrderingComment()) {
-            updateOrderingComment();
-            return;
-        }
-
-        const stageTarget = vm.runtime.getTargetForStage();
-        if (!stageTarget) return;
-
-        const text = `Configuration for 'Category Ordering'\nYou can move, resize, and minimize this comment, but don't edit it by hand. This comment can be deleted to remove the stored settings.\n${JSON.stringify(categoryOrdering)}${COMMENT_TRAPPER_ID}`;
-        stageTarget.createComment(genUID(), null, text, 50, 50, 350, 170, false);
-        vm.runtime.emitProjectChanged();
-    };
-
-    const ogSaveJSON = vm.toJSON;
-    vm.toJSON = function (...args) {
-        if (categoryOrdering !== undefined) saveOrdering();
-        return ogSaveJSON.call(this, ...args);
-    };
-
     const forceRefreshToolbox = () => {
         const workspace = ScratchBlocks.getMainWorkspace();
         const toolbox = workspace.getToolbox();
@@ -146,25 +86,13 @@ const attachCategoryDrag = (ScratchBlocks, vm) => {
             if (id) orderedIDs.push(id);
         }
         categoryOrdering = orderedIDs;
+        vm.runtime.categoryOrder = orderedIDs;
     };
 
     vm.runtime.on('PROJECT_LOADED', () => {
-        const storedOrder = findOrderingComment(true);
-        if (storedOrder) {
-            try {
-                categoryOrdering = JSON.parse(storedOrder);
-                setTimeout(forceRefreshToolbox, 100);
-            } catch {
-                // Blockly might not be available, wait until it is
-                vm.once('workspaceUpdate', () => {
-                    try {
-                        categoryOrdering = JSON.parse(storedOrder);
-                        setTimeout(forceRefreshToolbox, 100);
-                    } catch {
-                        // not a stored order
-                    }
-                });
-            }
+        if (vm.runtime.categoryOrder) {
+            categoryOrdering = vm.runtime.categoryOrder;
+            setTimeout(forceRefreshToolbox, 100);
             return;
         }
 

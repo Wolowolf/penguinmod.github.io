@@ -49,8 +49,6 @@ export default async function ({ addon, console, msg }) {
     lastChecked = v;
     if (v === 0) {
       countContainerContainer.dataset.count = "none";
-    } else if (v >= vm.runtime.runtimeOptions.maxClones) {
-      countContainerContainer.dataset.count = "full";
     } else {
       countContainerContainer.dataset.count = "";
     }

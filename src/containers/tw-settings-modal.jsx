@@ -19,44 +19,51 @@ class UsernameModal extends React.Component {
             'handleInterpolationChange',
             'handleWarpTimerChange',
             'handleStageSizeChange',
-            'handleStoreProjectOptions',
             'handleDisableOffscreenRenderingChange',
             'handleDisableDirectionClamping'
         ]);
+    }
+    // section 508: the settings are saved with the project, so it now has unsaved changes
+    markChanged () {
+        this.props.vm.runtime.emitProjectChanged();
     }
     handleFramerateChange (value) {
         const framerate = Number(value);
         // 1 to 250 times per second (the VM caps it at 250 too); anything else is ignored
         if (framerate >= 1) {
             this.props.vm.setFramerate(Math.min(250, framerate));
+            this.markChanged();
         }
     }
     handleFollowScreenChange (e) {
         this.props.vm.setFramerate(e.target.checked ? 0 : 30);
+        this.markChanged();
     }
     handleInterpolationChange (e) {
         this.props.vm.setInterpolation(e.target.checked);
+        this.markChanged();
     }
     handleDisableOffscreenRenderingChange (e) {
         this.props.vm.setRuntimeOptions({
             disableOffscreenRendering: e.target.checked
         });
+        this.markChanged();
     }
     handleDisableDirectionClamping (e) {
         this.props.vm.setRuntimeOptions({
             disableDirectionClamping: e.target.checked
         });
+        this.markChanged();
     }
     handleWarpTimerChange (e) {
         this.props.vm.setCompilerOptions({
             warpTimer: e.target.checked
         });
+        this.markChanged();
     }
     handleStageSizeChange (width, height) {
         this.props.vm.setStageSize(width, height);
-    }
-    handleStoreProjectOptions () {
-        this.props.vm.storeProjectOptions();
+        this.markChanged();
     }
     render () {
         const {
@@ -78,7 +85,6 @@ class UsernameModal extends React.Component {
                 onStageSizeChange={this.handleStageSizeChange}
                 stageWidth={this.props.customStageSize.width}
                 stageHeight={this.props.customStageSize.height}
-                onStoreProjectOptions={this.handleStoreProjectOptions}
                 {...props}
             />
         );
@@ -94,7 +100,9 @@ UsernameModal.propTypes = {
         setCompilerOptions: PropTypes.func,
         setRuntimeOptions: PropTypes.func,
         setStageSize: PropTypes.func,
-        storeProjectOptions: PropTypes.func
+        runtime: PropTypes.shape({
+            emitProjectChanged: PropTypes.func
+        })
     }),
     isEmbedded: PropTypes.bool,
     framerate: PropTypes.number,

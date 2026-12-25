@@ -29,9 +29,6 @@ export const initialState = {
         warpTimer: true
     },
     runtimeOptions: {
-        maxClones: Infinity,
-        miscLimits: false,
-        dangerousOptimizations: true,
         disableOffscreenRendering: true,
         disableDirectionClamping: false
     },

@@ -29,11 +29,6 @@
   display: none;
 }
 
-.clone-container-container[data-count="full"] {
-  /* the clone limit is reached: status colour (section 223) */
-  color: var(--warn-on-background);
-}
-
 .clone-count::after {
   content: attr(data-str);
 }
