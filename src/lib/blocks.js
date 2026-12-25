@@ -305,6 +305,15 @@ export default function (vm) {
         this.jsonInit(json);
     };
 
+    // Section 509: what "bounce off" can bounce off
+    ScratchBlocks.Blocks.motion_bounceoff_menu.init = function () {
+        const mouse = ScratchBlocks.ScratchMsgs.translate('MOTION_POINTTOWARDS_POINTER', 'mouse-pointer');
+        const json = jsonForMenuBlock('SPRITE', spriteMenu, motionColors, [
+            [mouse, '_mouse_']
+        ]);
+        this.jsonInit(json);
+    };
+
     ScratchBlocks.Blocks.motion_goto_menu.init = function () {
         const random = ScratchBlocks.ScratchMsgs.translate('MOTION_GOTO_RANDOM', 'random position');
         const mouse = ScratchBlocks.ScratchMsgs.translate('MOTION_GOTO_POINTER', 'mouse-pointer');

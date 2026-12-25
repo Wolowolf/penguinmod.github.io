@@ -131,15 +131,15 @@ const motion = function (isInitialSetup, isStage, targetId) {
             </value>
         </block>
         ${blockSeparator}
-        <block type="motion_ifonedgebounce"/>
         <block type="motion_ifonspritebounce">
             <value name="SPRITE">
-                <shadow type="motion_pointtowards_menu"></shadow>
+                <shadow type="motion_bounceoff_menu"></shadow>
             </value>
         </block>
+        <block type="motion_ifonedgebounce"/>
+        <block type="motion_move_sprite_to_scene_side"/>
         ${blockSeparator}
         <block type="motion_setrotationstyle"/>
-        <block type="motion_move_sprite_to_scene_side"/>
         ${blockSeparator}
         <block id="${targetId}_xposition" type="motion_xposition"/>
         <block id="${targetId}_yposition" type="motion_yposition"/>
