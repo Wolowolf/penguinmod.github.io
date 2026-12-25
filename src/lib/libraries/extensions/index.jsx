@@ -35,7 +35,7 @@ const extensions = [
         description: (
             <FormattedMessage
                 defaultMessage="Allows the camera to move around anywhere on the stage."
-                description="The description for the PenguinMod Camera extension."
+                description="The description for the Camera extension."
                 id="pm.extension.camera.description"
             />
         ),
@@ -226,7 +226,7 @@ const extensions = [
     {
         name: 'Boxed Physics',
         extensionId: 'P7BoxPhys',
-        description: 'Implements the Box2D physics engine into PenguinMod, adding joints, springs, etc. This is different from TurboWarp\'s implementation.',
+        description: 'Implements the Box2D physics engine into the editor, adding joints, springs, etc.',
         extDeveloper: 'pooiod7'
     },
     {

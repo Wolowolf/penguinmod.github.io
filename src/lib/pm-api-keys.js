@@ -2,6 +2,8 @@
 // (Pixabay, Europeana, Openverse). They are kept in this app's local storage on the user's PC, are
 // never put into projects, and can be changed or removed in the library.
 
+import {APP_NAME} from './brand.js';
+
 const STORE = 'pmdesktop:apiKeys';
 const OPENVERSE = 'https://api.openverse.org/v1/';
 
@@ -33,12 +35,12 @@ export const hasKey = source => {
 // ---- Openverse: register an app (with the user's email) and get access tokens -----------------
 
 export const registerOpenverse = async email => {
-    const name = `PenguinMod Desktop ${Math.random().toString(36)
+    const name = `${APP_NAME} ${Math.random().toString(36)
         .slice(2, 8)}`;
     const res = await fetch(`${OPENVERSE}auth_tokens/register/`, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({name, description: 'Asset library of a PenguinMod Desktop editor (personal use).', email})
+        body: JSON.stringify({name, description: `Asset library of a ${APP_NAME} editor (personal use).`, email})
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok || !json.client_id) {

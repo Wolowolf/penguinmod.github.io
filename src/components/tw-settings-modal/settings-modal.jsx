@@ -8,7 +8,6 @@ import Modal from '../../containers/modal.jsx';
 import FancyCheckbox from '../tw-fancy-checkbox/checkbox.jsx';
 import Input from '../forms/input.jsx';
 import BufferedInputHOC from 'scratch-paint/src/components/forms/buffered-input-hoc.jsx';
-import DocumentationLink from '../tw-documentation-link/documentation-link.jsx';
 import styles from './settings-modal.css';
 import {FramerateSetting, StageSizeSetting} from './pm-settings-parts.jsx'; // PMDESKTOP_STAGE_PATCH (section 21)
 
@@ -28,18 +27,6 @@ const messages = defineMessages({
         id: 'tw.settingsModal.help'
     }
 });
-
-const LearnMore = props => (
-    <React.Fragment>
-        {' '}
-        <DocumentationLink {...props}>
-            <FormattedMessage
-                defaultMessage="Learn more."
-                id="gui.alerts.cloudInfoLearnMore"
-            />
-        </DocumentationLink>
-    </React.Fragment>
-);
 
 class UnwrappedSetting extends React.Component {
     constructor(props) {
@@ -84,7 +71,6 @@ class UnwrappedSetting extends React.Component {
                 {this.state.helpVisible && (
                     <div className={styles.detail}>
                         {this.props.help}
-                        {this.props.slug && <LearnMore slug={this.props.slug} />}
                     </div>
                 )}
                 {this.props.secondary}
@@ -98,7 +84,6 @@ UnwrappedSetting.propTypes = {
     help: PropTypes.node,
     primary: PropTypes.node,
     secondary: PropTypes.node,
-    slug: PropTypes.string
 };
 const Setting = injectIntl(UnwrappedSetting);
 
@@ -160,7 +145,6 @@ const DisableOffscreenRendering = props => (
                 id="pm.settingsModal.oobRenderingHelp"
             />
         }
-        // slug="out-of-bounds-rendering"
     />
 );
 const DisableDirectionClamping = props => (
@@ -202,7 +186,6 @@ const WarpTimer = props => (
                 id="tw.settingsModal.warpTimerHelp"
             />
         }
-        slug="warp-timer"
     />
 );
 

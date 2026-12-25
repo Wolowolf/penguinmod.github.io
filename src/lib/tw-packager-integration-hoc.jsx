@@ -5,8 +5,8 @@ import log from './log';
 import {confirmPackaging} from './pm-credits.js'; // PMDESKTOP_STAGE_PATCH (section 16)
 import { getIsShowingProject } from '../reducers/project-state';
 
-const PACKAGER_URL = 'https://studio.penguinmod.com/PenguinMod-Packager';
-const PACKAGER_ORIGIN = "https://studio.penguinmod.com";
+// The app serves the packager at its own address (app/electron-main.js).
+const PACKAGER_URL = `${location.origin}/PenguinMod-Packager`;
 
 const PackagerIntegrationHOC = function (WrappedComponent) {
     class PackagerIntegrationComponent extends React.Component {
@@ -29,7 +29,7 @@ const PackagerIntegrationHOC = function (WrappedComponent) {
             }
         }
         handleMessage(e) {
-            if (e.origin !== PACKAGER_ORIGIN) {
+            if (e.origin !== location.origin) {
                 return;
             }
 

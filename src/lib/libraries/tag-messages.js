@@ -146,16 +146,6 @@ export default defineMessages({
         description: 'Tag for filtering a library by PenguinMod',
         id: 'pm.libraryTags.penguinmod'
     },
-    scratch: {
-        defaultMessage: 'Scratch',
-        description: 'Tag for filtering a library by Scratch',
-        id: 'pm.libraryTags.scratch'
-    },
-    turbowarp: {
-        defaultMessage: 'TurboWarp',
-        description: 'Tag for filtering a library by TurboWarp',
-        id: 'pm.libraryTags.turbowarp'
-    },
     programminglanguage: {
         defaultMessage: 'Programming Languages',
         description: 'Tag for filtering a library by programminglanguage',

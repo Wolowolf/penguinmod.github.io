@@ -41,8 +41,8 @@ const Credits = () => (
     <main className={styles.main}>
         <h1>Credits</h1>
         <p>
-            This app is based on PenguinMod, which is based on TurboWarp, which is based on Scratch. All three are
-            free software made by many people. Thank you to all of them. They did not make this app, do not support
+            2D Cure is based on PenguinMod, which is based on TurboWarp, which is based on Scratch. All three are
+            free software made by many people. Thank you to all of them. They did not make 2D Cure, do not support
             it and are not responsible for it.
         </p>
 

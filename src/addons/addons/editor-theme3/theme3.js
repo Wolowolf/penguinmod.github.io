@@ -11,11 +11,6 @@ const extensionsCategory = {
   settingId: "Pen-color",
   colorId: "pen",
 };
-const twCategory = {
-  id: null,
-  settingId: "tw-color",
-  colorId: "tw"
-};
 const categories = [
   {
     id: "motion",
@@ -68,7 +63,6 @@ const categories = [
     colorId: "more",
   },
   extensionsCategory,
-  twCategory,
 ];
 
 export default async function ({ addon, console }) {
@@ -185,12 +179,6 @@ export default async function ({ addon, console }) {
       colour = primaryColor(extensionsCategory);
       colourSecondary = secondaryColor(extensionsCategory);
       colourTertiary = tertiaryColor(extensionsCategory);
-    }
-    // TurboWarp Blocks
-    if (this.type.startsWith("tw_")) {
-      colour = primaryColor(twCategory);
-      colourSecondary = secondaryColor(twCategory);
-      colourTertiary = tertiaryColor(twCategory);
     }
     return oldBlockSetColour.call(this, colour, colourSecondary, colourTertiary);
   };

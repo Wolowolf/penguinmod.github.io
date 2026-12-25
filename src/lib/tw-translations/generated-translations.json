@@ -226,7 +226,7 @@
         "tw.blocks.openDocs": "Ouvrir la documentation",
         "tw.browserModal.desc": "Vérifiez que vous utilisez une version récente de Google Chrome, Mozilla Firefox, Micorsoft Edge ou Apple Safari.",
         "tw.footer.credits": "Crédits",
-        "tw.gui.crashMessage.description": "Nous sommes vraiment désolés, mais il semble que TurboWarp a crashé. Veuillez actualiser la page pour réessayer.",
+        "tw.gui.crashMessage.description": "Nous sommes vraiment désolés, mais il semble que 2D Cure a crashé. Veuillez actualiser la page pour réessayer.",
         "tw.gui.defaultProjectTitle": "Projet",
         "tw.loadError": "Impossible de charger le projet : {error}",
         "tw.loader.assets.known": "Téléchargement des assets ({complete}/{total}) ...",
@@ -917,7 +917,7 @@
         "tw.spriteSelectorItem.rename": "переименовать",
         "tw.stereo": "Стерео",
         "tw.stereoAlert": "Редактирование этого стерео звука необратимо преобразует его в моно звук.",
-        "tw.webglModal.description": "Похоже, ваш компьютер или браузер {webGlLink}. Эта технология нужна для работы TurboWarp. Попробуйте обновить драйвера и ваш браузер или перезагрузить компьютер."
+        "tw.webglModal.description": "Похоже, ваш компьютер или браузер {webGlLink}. Эта технология нужна для работы 2D Cure. Попробуйте обновить драйвера и ваш браузер или перезагрузить компьютер."
     },
     "sl": {
         "tw.alerts.creatingRestorePoint": "Ustvarjanje obnovitvene različice...",

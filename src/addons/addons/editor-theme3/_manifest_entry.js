@@ -255,14 +255,6 @@ const manifest = {
     },
     {
       "dynamic": true,
-      "name": "TurboWarp",
-      "id": "tw-color",
-      "type": "color",
-      "default": "#ff4c4c",
-      "allowTransparency": true
-    },
-    {
-      "dynamic": true,
       "name": "Block inputs",
       "id": "input-color",
       "type": "color",
@@ -368,7 +360,6 @@ const manifest = {
         "data-lists-color": "#993300",
         "custom-color": "#99004d",
         "Pen-color": "#064734",
-        "tw-color": "#660000",
         "sa-color": "#166966",
         "comment-color": "#423f24",
         "input-color": "#202020",

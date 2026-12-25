@@ -14,6 +14,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import {APP_NAME} from '../../lib/brand.js';
 import React from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
@@ -52,7 +53,7 @@ if (locale !== 'en') {
 
 // Desktop fork: addons.html?app lists the always-on addons (manifest appSetting) as App Settings; the plain page lists the rest
 const isAppPage = new URLSearchParams(location.search).has('app');
-document.title = `${isAppPage ? settingsTranslations.appTitle : settingsTranslations.title} - PenguinMod`;
+document.title = `${isAppPage ? settingsTranslations.appTitle : settingsTranslations.title} - ${APP_NAME}`;
 
 let _throttleTimeout;
 const postThrottledSettingsChange = store => {
