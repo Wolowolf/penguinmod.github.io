@@ -7,6 +7,7 @@ import patchLazyPalette from './pm-lazy-palette.js';
 import patchCollapse from './pm-collapse.js';
 import patchRunOrder from './pm-run-order.js';
 import patchWholePixels from './pm-whole-pixels.js';
+import patchDropTarget from './pm-drop-target.js';
 
 /**
  * Connect scratch blocks with the vm
@@ -32,6 +33,8 @@ export default function (vm) {
     patchRunOrder(ScratchBlocks);
     // Desktop fork (section 475): straight block edges on whole screen pixels
     patchWholePixels(ScratchBlocks);
+    // Desktop fork (section 514)
+    patchDropTarget(ScratchBlocks);
 
     // PMDESKTOP_STAGE_PATCH: give every category menu entry its colour as a CSS variable
     const pmCategory = ScratchBlocks.Toolbox && ScratchBlocks.Toolbox.Category;

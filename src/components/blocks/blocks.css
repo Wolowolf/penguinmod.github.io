@@ -73,6 +73,29 @@
     z-index: $z-index-drag-layer; /* make blocks match gui drag layer */
 }
 
+/* Desktop fork (section 514): where a dragged block will land (pm-drop-target.js); over the dragged block */
+.blocks :global(.pmDropMark) {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    overflow: hidden;
+    z-index: $z-index-drag-layer;
+    pointer-events: none;
+}
+
+.blocks :global(.pmDropMark) path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+}
+
+.blocks :global(.pmDropMarkEdge) {
+    stroke: $text-on-accent;
+}
+
+.blocks :global(.pmDropMarkLine) {
+    stroke: $ui-accent;
+}
+
 /*
     Shrink category font to fit "My Blocks" for now.
     Probably will need different solutions for language support later, so

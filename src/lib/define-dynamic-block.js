@@ -104,7 +104,6 @@ const defineDynamicBlock = (ScratchBlocks, categoryInfo, extendedOpcode) => ({
             return `%${++argCount}`;
         });
         this.interpolate_(scratchBlocksStyleText, Object.values(args));
-        if (this.isInsertionMarker()) return;
         for (const name in args) {
             if (args[name].type.startsWith('field_')) continue;
             const arg = blockInfo.arguments[name];

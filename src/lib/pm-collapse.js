@@ -1037,7 +1037,7 @@ export default function patchCollapse (ScratchBlocks) {
         block.pmHandle_ = null;
     };
     const drawOverlay = block => {
-        if (block.isInFlyout || block.isInsertionMarker()) return;
+        if (block.isInFlyout) return;
         const root = block.getSvgRoot();
         const scale = block.workspace.scale || 1;
         const handleWidth = Math.max(HANDLE_WIDTH, 16 / scale); // at least 16 screen pixels for fingers

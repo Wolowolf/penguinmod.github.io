@@ -166,7 +166,7 @@ export default async function ({addon}) {
     // labels and pictures, once per block, just before it is drawn the first time
     const originalInitSvg = Blockly.BlockSvg.prototype.initSvg;
     Blockly.BlockSvg.prototype.initSvg = function () {
-        if (!this.isInsertionMarker() && english() && !isOwnText(this.type)) {
+        if (english() && !isOwnText(this.type)) {
             const type = this.type;
             let first = true; // no text or value before
             let afterValue = false;

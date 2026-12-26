@@ -888,8 +888,6 @@ Blocks.propTypes = {
             toolboxSelected: PropTypes.string,
             scrollbar: PropTypes.string,
             scrollbarHover: PropTypes.string,
-            insertionMarker: PropTypes.string,
-            insertionMarkerOpacity: PropTypes.number,
             fieldShadow: PropTypes.string
         }),
         comments: PropTypes.bool,
@@ -925,8 +923,6 @@ Blocks.defaultOptions = {
         toolboxSelected: '#E9EEF2',
         scrollbar: '#CECDCE',
         scrollbarHover: '#CECDCE',
-        insertionMarker: '#000000',
-        insertionMarkerOpacity: 1,
         fieldShadow: 'rgba(255, 255, 255, 0.3)'
     },
     comments: true,
