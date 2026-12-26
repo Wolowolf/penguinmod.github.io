@@ -1,7 +1,9 @@
 /**
- * Desktop fork (sections 514, 516, 518): where a dragged block will land.
- * - a reporter goes into the free input the cursor covers, or is just beside. Anywhere else on a reporter that sits in
- *   an input, it replaces that reporter. Everywhere else nothing is marked.
+ * Desktop fork (sections 514, 516, 518, 519, 520): where a dragged block will land.
+ * - a reporter goes into the free input the cursor covers; on any other part of a reporter that sits in an input it
+ *   replaces that reporter; else the closest input or reporter within a margin around it. On the rest of a block's
+ *   line the closest input counts that the dragged reporter covers (or its margin). A marked one stays marked a little
+ *   further out. Everywhere else nothing is marked.
  * - a command goes into the gap nearest to its own top edge, wherever it is held: with that edge on the
  *   upper half of a block above it, on the lower half below it. Every bar of a C block is split the same way:
  *   upper half = the gap above the bar, lower half = the gap below it. The cursor picks the script (left and right),
@@ -12,10 +14,15 @@
  * and nothing connects.
  *
  * Positions come from the connections' own numbers (block units), so no layout is read from the page for each block.
+ * Each step of the search runs only when the one before it found nothing, and only on scripts near the cursor.
  */
-const STICKY = 2; // screen pixels past a border before the target changes, so a shaking hand does not switch it
-const STICKY_SHARE = 0.1; // but never more than this share of a row, or far out it covers most of a target
-const MARGIN = 4; // screen pixels left and right of a free input that still count as the input
+// screen pixels past a border before the target changes, so a shaking hand does not switch it, and at most this
+// share of a row, or far out it covers most of a target
+const STICKY = [2, 0.1];
+// around an input or a reporter in one: screen pixels, and at most this share of a row (far out rows are small)
+const MARGIN_X = [12, 1];
+const MARGIN_Y = [6, 0.5];
+const HOLD = [8, 0.5]; // how much further out it stays marked
 
 /**
  * @param {ScratchBlocks} B - the scratch-blocks library
@@ -39,6 +46,12 @@ export default function (B) {
         const height = B.BlockSvg.INPUT_SHAPE_HEIGHT;
         return {x: c.x_, y: c.y_ - (height / 2), width: input.renderWidth, height};
     };
+    const grow = (box, dx, dy) =>
+        ({x: box.x - dx, y: box.y - dy, width: box.width + (2 * dx), height: box.height + (2 * dy)});
+    const outsideX = (p, box) => Math.max(box.x - p.x, p.x - box.x - box.width, 0);
+    const outsideY = (p, box) => Math.max(box.y - p.y, p.y - box.y - box.height, 0);
+    const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width &&
+        a.y < b.y + b.height && b.y < a.y + a.height;
     const shown = input => input.isVisible() && input.connection && !input.connection.hidden_;
     const valuesOf = block => block.inputList.filter(i => i.type === INPUT && shown(i));
     // a mouth holding a shadow is the label of a "define" block
@@ -75,17 +88,51 @@ export default function (B) {
         }
         return null;
     };
-    const inputFor = (output, block, p) => {
-        const fits = connection => output.isConnectionAllowed(connection, Infinity);
-        const free = valuesOf(block).filter(i => !realBlockIn(i));
-        const covered = free.find(i => inside(p, boxOfInput(i)));
-        if (covered) return fits(covered.connection) ? covered.connection : null;
-        const own = block.outputConnection && block.outputConnection.targetConnection;
-        if (own && fits(own)) return own;
-        const margin = MARGIN / block.workspace.scale;
-        const beside = side => free.find(i => inside({x: p.x + (side * margin), y: p.y}, boxOfInput(i)));
-        const near = beside(1) || beside(-1);
-        return near && fits(near.connection) ? near.connection : null;
+    const pluggedInto = block => (block.outputConnection && block.outputConnection.targetConnection) || null;
+    // what the cursor is on: a free input (closest: null when it does not fit) or a reporter that will be replaced
+    const coveredIn = (block, p, fits) => {
+        for (const input of valuesOf(block)) {
+            if (realBlockIn(input)) continue;
+            const box = boxOfInput(input);
+            if (inside(p, box)) return {closest: fits(input.connection) ? input.connection : null, box, direct: true};
+        }
+        const own = pluggedInto(block);
+        return own && fits(own) ? {closest: own, box: boxOfBlock(block), direct: true} : null;
+    };
+    // the closest input (free or filled) whose margin the cursor is in; inside a reporter only if it cannot be replaced
+    const nearestIn = (block, p, margin, fits, best) => {
+        for (let last; block; block = last.getNextBlock()) {
+            last = lastDrawnWith(block);
+            if (p.y >= bottomOf(last) + margin.y) continue;
+            if (p.y < positionOf(block).y - margin.y) break;
+            for (const input of valuesOf(block)) {
+                const box = boxOfInput(input);
+                if (!inside(p, grow(box, margin.x, margin.y))) continue;
+                const distance = Math.hypot(outsideX(p, box), outsideY(p, box));
+                if (best && distance >= best.distance) continue;
+                const reporter = realBlockIn(input);
+                if (fits(input.connection)) best = {closest: input.connection, box, distance};
+                else if (reporter) best = nearestIn(reporter, p, margin, fits, best);
+            }
+            for (const mouth of mouthsOf(block)) {
+                if (!realBlockIn(mouth) || p.y < mouth.connection.y_ - margin.y ||
+                    p.y >= mouthBottom(mouth) + margin.y) continue;
+                best = nearestIn(realBlockIn(mouth), p, margin, fits, best);
+            }
+        }
+        return best;
+    };
+    // the cursor is on the rest of the line: the closest input there that the dragged reporter covers
+    const coveredOnLine = (block, p, margin, fits, dragged) => {
+        let best = null;
+        for (const input of valuesOf(block)) {
+            const box = boxOfInput(input);
+            const distance = outsideX(p, box);
+            if (outsideY(p, box) > box.height / 2 || (best && distance >= best.distance) ||
+                !overlap(dragged, grow(box, margin.x, margin.y)) || !fits(input.connection)) continue;
+            best = {closest: input.connection, box, distance};
+        }
+        return best;
     };
 
     // ---- commands: a gap is the connection above it and the one below it (either can be missing) ----
@@ -149,6 +196,8 @@ export default function (B) {
             this.target_ = null; // {local, closest, wraps, replaces}
             this.wouldDelete_ = false;
             this.mark_ = null;
+            this.at_ = null; // the cursor's place (block units) at the last search
+            this.fits_ = connection => block.outputConnection.isConnectionAllowed(connection, Infinity);
         }
 
         dispose () {
@@ -175,16 +224,16 @@ export default function (B) {
             this.wouldDelete_ = !!deleteArea && !block.getParent() && block.isDeletable();
             let target = null;
             if (!deleteArea && this.workspace_.isInsideBlocksArea(e)) {
-                const p = this.aim_(e, delta);
-                const scripts = this.scripts_();
-                target = this.find_(scripts, p, delta);
-                const now = this.target_;
-                if (now && !this.same_(target, now)) {
-                    const d = Math.min(STICKY / this.workspace_.scale, STICKY_SHARE * B.BlockSvg.MIN_BLOCK_Y);
-                    const near = [[d, 0], [-d, 0], [0, d], [0, -d]].some(([x, y]) =>
-                        this.same_(this.find_(scripts, {x: p.x + x, y: p.y + y}, delta), now));
-                    if (near) target = now;
+                const p = this.cursor_(e);
+                // the same place again, e.g. when the button is released: what is marked stays
+                if (this.at_ && this.at_.x === p.x && this.at_.y === p.y) {
+                    this.placeMark_();
+                    return;
                 }
+                this.at_ = p;
+                target = block.outputConnection ? this.findInput_(p, delta) : this.findCommand_(p, delta);
+            } else {
+                this.at_ = null;
             }
             if (this.same_(target, this.target_)) {
                 this.placeMark_();
@@ -224,48 +273,99 @@ export default function (B) {
             return {x: (p.x - origin.x) / ws.scale, y: (p.y - origin.y) / ws.scale};
         }
 
-        // the point that is looked up: the cursor, for a command at the height of its top edge
-        aim_ (e, delta) {
-            const p = this.cursor_(e);
-            const corner = this.block_.previousConnection;
-            if (corner) p.y = corner.y_ + delta.y;
-            return p;
+        // a distance in block units: screen pixels, but at most a share of a row
+        reach_ ([pixels, share]) {
+            return Math.min(pixels / this.workspace_.scale, share * B.BlockSvg.MIN_BLOCK_Y);
         }
 
         // ---- the search ----
-        scripts_ () {
-            const {NOTCH_WIDTH} = B.BlockSvg;
-            return this.workspace_.getTopBlocks(false)
-                .filter(top => top !== this.block_ && top.rendered)
-                .map(top => {
-                    const s = {top, ...positionOf(top), ...top.getHeightWidth()};
-                    s.bottom = top.outputConnection ? s.y + s.height : bottomOf(this.lastOf_(top));
-                    s.left = s.x - NOTCH_WIDTH;
-                    s.right = s.x + s.width + NOTCH_WIDTH;
-                    return s;
-                });
+        // the scripts around a point; a script's size is only asked for when its corner allows it
+        near_ (p, dx, dy) {
+            const list = [];
+            for (const top of this.workspace_.getTopBlocks(false)) {
+                if (top === this.block_ || !top.rendered) continue;
+                const {x, y} = positionOf(top);
+                if (p.x < x - dx || p.y < y - dy) continue;
+                const {width, height} = top.getHeightWidth();
+                if (p.x < x + width + dx && p.y < y + height + dy) list.push({top, x, y, width, height});
+            }
+            return list;
         }
 
-        find_ (scripts, p, delta) {
-            return this.block_.outputConnection ? this.findInput_(scripts, p) : this.findGap_(scripts, p, delta);
+        findInput_ (p, delta) {
+            const now = this.target_;
+            const next = this.searchInput_(p, delta);
+            if (now && !(next && next.closest === now.closest) && this.holds_(now, next, p)) return now;
+            return next && next.closest ? {...next, local: this.block_.outputConnection} : null;
         }
 
-        findInput_ (scripts, p) {
-            const output = this.block_.outputConnection;
-            const block = topMost(scripts.filter(s => inside(p, s))
+        searchInput_ (p, delta) {
+            const margin = {x: this.reach_(MARGIN_X), y: this.reach_(MARGIN_Y)};
+            const scripts = this.near_(p, margin.x, margin.y);
+            if (!scripts.length) return null;
+            const under = topMost(scripts.filter(s => inside(p, s))
                 .map(s => blockAt(s.top, p))
                 .filter(Boolean));
-            const closest = block && inputFor(output, block, p);
-            return closest && {local: output, closest};
+            const covered = under && coveredIn(under, p, this.fits_);
+            if (covered) return covered;
+            const root = under && under.getRootBlock();
+            let best = null;
+            for (const s of scripts) {
+                if (!root || s.top === root) best = nearestIn(s.top, p, margin, this.fits_, best);
+            }
+            if (best || !under) return best;
+            const {x, y} = positionOf(this.block_);
+            const dragged = {...boxOfBlock(this.block_), x: x + delta.x, y: y + delta.y};
+            return coveredOnLine(under, p, margin, this.fits_, dragged);
         }
 
-        findGap_ (scripts, p, delta) {
+        // does the marked input stay marked although the search found something else (or nothing)?
+        holds_ (now, next, p) {
+            const d = this.reach_(STICKY);
+            const block = now.closest.getSourceBlock();
+            if (next && next.direct) {
+                // on a free input of the reporter that would be replaced
+                const inner = now.closest.targetBlock();
+                if (next.closest && inner && next.closest.getSourceBlock() === inner) {
+                    return !inside(p, grow(next.box, -d, -d));
+                }
+                return inside(p, grow(now.box, d, d));
+            }
+            // an input inside a replaceable reporter has no margin
+            const own = pluggedInto(block);
+            const bare = own && this.fits_(own);
+            const x = bare ? 0 : this.reach_(MARGIN_X);
+            const y = bare ? 0 : this.reach_(MARGIN_Y);
+            if (next) {
+                return Math.hypot(outsideX(p, now.box), outsideY(p, now.box)) < next.distance + d &&
+                    inside(p, grow(now.box, x + d, y + d));
+            }
+            const hold = this.reach_(HOLD);
+            return inside(p, grow(now.box, x + hold, y + hold));
+        }
+
+        // a command: looked up at the cursor, but at the height of its own top edge
+        findCommand_ (cursor, delta) {
+            const corner = this.block_.previousConnection;
+            const p = {x: cursor.x, y: corner ? corner.y_ + delta.y : cursor.y};
+            const now = this.target_;
+            const next = this.findGap_(p, delta);
+            if (!now || this.same_(next, now)) return next;
+            const d = this.reach_(STICKY);
+            return [[d, 0], [-d, 0], [0, d], [0, -d]].some(([x, y]) =>
+                this.same_(this.findGap_({x: p.x + x, y: p.y + y}, delta), now)) ? now : next;
+        }
+
+        findGap_ (p, delta) {
             const block = this.block_;
-            const {MIN_BLOCK_Y} = B.BlockSvg;
+            const {MIN_BLOCK_Y, NOTCH_WIDTH} = B.BlockSvg;
             const last = block.lastConnectionInStack();
             const at = point => {
-                const beside = scripts.filter(s => point.x >= s.left && point.x < s.right);
-                const on = beside.filter(s => point.y >= s.y && point.y < s.bottom);
+                const scripts = this.near_(point, NOTCH_WIDTH, MIN_BLOCK_Y);
+                for (const s of scripts) {
+                    s.bottom = s.top.outputConnection ? s.y + s.height : bottomOf(this.lastOf_(s.top));
+                }
+                const on = scripts.filter(s => point.y >= s.y && point.y < s.bottom);
                 if (on.length) {
                     const top = topMost(on.map(s => s.top));
                     return {gap: this.gapIn_(top, point)};
@@ -273,7 +373,7 @@ export default function (B) {
                 // just above or below a script
                 let near = null;
                 let distance = MIN_BLOCK_Y;
-                for (const s of beside) {
+                for (const s of scripts) {
                     if (s.top.outputConnection) continue;
                     const d = Math.max(s.y - point.y, point.y - s.bottom);
                     if (d < distance) {
@@ -291,8 +391,8 @@ export default function (B) {
             if (!found && last) {
                 // the dragged stack's lower end meets the top of a script
                 const end = {x: last.x_ + delta.x, y: last.y_ + delta.y};
-                const s = scripts.find(o => o.top.previousConnection && end.x >= o.left && end.x < o.right &&
-                    Math.abs(end.y - o.y) < MIN_BLOCK_Y / 2);
+                const s = this.near_(end, NOTCH_WIDTH, MIN_BLOCK_Y / 2)
+                    .find(o => o.top.previousConnection && Math.abs(end.y - o.y) < MIN_BLOCK_Y / 2);
                 if (s) found = {gap: {upper: null, lower: s.top.previousConnection}};
             }
             return found && found.gap && this.fit_(found.gap);
@@ -358,7 +458,7 @@ export default function (B) {
 
         hide_ () {
             if (this.mark_) this.mark_.remove();
-            this.mark_ = this.lines_ = null;
+            this.mark_ = this.lines_ = this.view_ = null;
         }
 
         placeMark_ () {
@@ -367,8 +467,12 @@ export default function (B) {
             const ws = this.workspace_;
             const {NOTCH_WIDTH, NOTCH_HEIGHT} = B.BlockSvg;
             const ratio = window.devicePixelRatio || 1;
-            const area = ws.getParentSvg().getBoundingClientRect();
             const origin = B.utils.getRelativeXY(ws.getCanvas());
+            // measured again only when the code area moved, zoomed or changed its size
+            const view = [origin.x, origin.y, ws.scale, ratio, window.innerWidth, window.innerHeight].join();
+            if (this.view_ === view) return;
+            this.view_ = view;
+            const area = ws.getParentSvg().getBoundingClientRect();
             const palette = ws.deleteAreaToolbox_;
             // not over the palette
             const left = palette ? Math.max(0, palette.left + palette.width - area.left) : 0;
@@ -381,8 +485,12 @@ export default function (B) {
             const y = units => snap(area.top + origin.y + (units * ws.scale)) - own.top;
             let d;
             let transform = '';
-            if (replaces || local.type === B.OUTPUT_VALUE) {
-                const inner = replaces || closest.targetBlock();
+            if (replaces) {
+                // a plain box around the old end block and everything in it
+                const box = boxOfBlock(replaces);
+                d = `M ${x(box.x)} ${y(box.y)} H ${x(box.x + box.width)} V ${y(box.y + box.height)} H ${x(box.x)} Z`;
+            } else if (local.type === B.OUTPUT_VALUE) {
+                const inner = closest.targetBlock();
                 const input = inner ? null : closest.getSourceBlock().getInputWithConnection(closest);
                 const box = inner ? positionOf(inner) : boxOfInput(input);
                 d = (inner ? inner.svgPath_ : input.outlinePath).getAttribute('d');
@@ -401,7 +509,7 @@ export default function (B) {
                 const path = this.lines_[i];
                 path.setAttribute('d', d);
                 path.setAttribute('transform', transform);
-                path.setAttribute('shape-rendering', transform ? 'auto' : 'crispEdges'); // a bar is only straight lines
+                path.setAttribute('shape-rendering', transform ? 'auto' : 'crispEdges'); // bar and box: straight lines
                 path.style.strokeWidth = `${width / ratio}px`;
             });
         }
