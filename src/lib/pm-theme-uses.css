@@ -105,14 +105,14 @@ rect {
     padding: var(--pm-menu-pad);
     border-width: 0;
 }
-/* block drop-down menus: no strip around them, items as in the menus above; the chosen item is
+/* block drop-down menus: no strip around them, items with half the space of the menus above; the chosen item is
    filled with a darker shade of the block's colour than a pointed-at one (the check mark needed 28 px of
    room on the left; section 444: an outline lay right beside the menu's border, two lines) */
 .blocklyDropDownDiv:has(.blocklyDropdownMenu) {
     padding: 0;
 }
 .blocklyDropDownDiv .blocklyDropdownMenu .goog-menuitem {
-    padding: var(--pm-menu-pad);
+    padding: calc(var(--pm-menu-pad) / 2);
     min-height: 0;
     border-width: 0;
 }

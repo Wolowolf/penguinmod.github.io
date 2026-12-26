@@ -11,8 +11,6 @@ export default async function ({ addon, console, msg }) {
     "RENAME_BROADCAST_MESSAGE_ID",
   ];
 
-  const MIN_ITEMS_FOR_SEARCH = 8;
-
   const canUseAsGlobalVariableName = (name, type) => {
     return !vm.runtime.getAllVarNamesOfType(type).includes(name);
   };
@@ -50,19 +48,21 @@ export default async function ({ addon, console, msg }) {
   // Contains DOM and addon state
   let items = [];
   let searchedItems = [];
+  // Section 524: where the list goes ({above}), set while a block menu is being shown
+  let placement = null;
   // Tracks internal Scratch state
   let currentDropdownOptions = [];
   let resultOfLastGetOptions = [];
 
   const oldDropDownDivShow = Blockly.DropDownDiv.show;
   Blockly.DropDownDiv.show = function (...args) {
-    blocklyDropdownMenu = document.querySelector(".blocklyDropdownMenu");
+    blocklyDropdownMenu = Blockly.DropDownDiv.getContentDiv().querySelector(".blocklyDropdownMenu");
     if (!blocklyDropdownMenu) {
       return oldDropDownDivShow.call(this, ...args);
     }
 
     // The search bar always exists (its empty value hides the "create variable" items),
-    // but it is only shown when the dropdown has enough items to need it.
+    // but it is only shown when the list does not fit on the screen.
     searchBar = document.createElement("input");
     searchBar.type = "text";
     searchBar.addEventListener("input", updateSearch);
@@ -76,20 +76,43 @@ export default async function ({ addon, console, msg }) {
         text: element.textContent,
       }));
     currentDropdownOptions = resultOfLastGetOptions;
-    const visibleItemCount = currentDropdownOptions.filter(
-      (option) => !Object.prototype.hasOwnProperty.call(ADDON_ITEMS, option[1])
-    ).length;
-    const showSearch = visibleItemCount >= MIN_ITEMS_FOR_SEARCH;
-    if (showSearch) {
-      blocklyDropdownMenu.focus = () => {}; // no-op focus() so it can't steal it from the search bar
-      blocklyDropdownMenu.insertBefore(searchBar, blocklyDropdownMenu.firstChild);
-    }
     updateSearch();
 
-    // Call the original show method after adding everything so that it can perform the correct size calculations
-    const ret = oldDropDownDivShow.call(this, ...args);
-
+    // Below the field when everything fits there, otherwise on the side with more room; only a list
+    // that is too long for that side too gets a scrollbar and the search bar.
     blocklyDropDownContent = Blockly.DropDownDiv.getContentDiv();
+    const div = Blockly.DropDownDiv.DIV_;
+    const fieldBottom = args[2];
+    const fieldTop = args[4];
+    div.style.display = "block";
+    blocklyDropDownContent.style.maxHeight = "none";
+    const listHeight = div.getBoundingClientRect().height;
+    const borders = listHeight - blocklyDropDownContent.getBoundingClientRect().height;
+    const roomBelow = window.innerHeight - fieldBottom;
+    const roomAbove = Math.min(fieldTop, window.innerHeight) - getTopEdge();
+    const above = listHeight > roomBelow && roomAbove > roomBelow;
+    const room = Math.max(0, above ? roomAbove : roomBelow);
+    const showSearch = listHeight > room;
+    const keepFocus = Blockly.DropDownDiv.pmKeepFocus; // opened by hovering while typing elsewhere
+    if (showSearch || keepFocus) {
+      blocklyDropdownMenu.focus = () => {}; // no-op focus() so it can't steal it from the search bar
+    }
+    if (showSearch) {
+      const firstItem = searchedItems.find(({ score }) => score >= 0);
+      if (firstItem) searchBar.style.height = `${firstItem.item.element.getBoundingClientRect().height}px`;
+      blocklyDropDownContent.style.maxHeight = `${Math.max(0, room - borders)}px`;
+      blocklyDropdownMenu.insertBefore(searchBar, blocklyDropdownMenu.firstChild);
+    }
+
+    // Call the original show method after adding everything so that it can perform the correct size calculations
+    placement = { above };
+    let ret;
+    try {
+      ret = oldDropDownDivShow.call(this, ...args);
+    } finally {
+      placement = null;
+    }
+
     if (showSearch) {
       // Lock the size of the dropdown
       blocklyDropDownContent.style.width = getComputedStyle(blocklyDropDownContent).width;
@@ -97,10 +120,33 @@ export default async function ({ addon, console, msg }) {
 
       // This is really strange, but if you don't reinsert the search bar into the DOM then focus() doesn't work
       blocklyDropdownMenu.insertBefore(searchBar, blocklyDropdownMenu.firstChild);
-      searchBar.focus();
+      if (!keepFocus) searchBar.focus();
     }
 
     return ret;
+  };
+
+  // The window's own bar at the top (menus, window buttons, dragging the window) stays free.
+  function getTopEdge() {
+    const bar = document.querySelector('[class*="menu-bar_menu-bar_"]');
+    return bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+  }
+
+  const oldGetPositionMetrics = Blockly.DropDownDiv.getPositionMetrics;
+  Blockly.DropDownDiv.getPositionMetrics = function (primaryX, primaryY, secondaryX, secondaryY) {
+    const metrics = oldGetPositionMetrics.call(this, primaryX, primaryY, secondaryX, secondaryY);
+    if (placement) {
+      const y = placement.above
+        ? secondaryY - Blockly.DropDownDiv.DIV_.getBoundingClientRect().height
+        : primaryY;
+      // whole screen pixels, or the four border lines come out blurred or uneven
+      // (up or down: towards the field, so there is no gap between them)
+      const scale = window.devicePixelRatio;
+      metrics.initialX = metrics.finalX = Math.round(metrics.finalX * scale) / scale;
+      metrics.initialY = metrics.finalY = (placement.above ? Math.ceil(y * scale) : Math.floor(y * scale)) / scale;
+      metrics.arrowAtTop = !placement.above;
+    }
+    return metrics;
   };
 
   const oldDropDownDivClearContent = Blockly.DropDownDiv.clearContent;
@@ -109,6 +155,7 @@ export default async function ({ addon, console, msg }) {
     items = [];
     searchedItems = [];
     Blockly.DropDownDiv.content_.style.height = "";
+    Blockly.DropDownDiv.content_.style.maxHeight = "";
   };
 
   const oldFieldDropdownGetOptions = Blockly.FieldDropdown.prototype.getOptions;

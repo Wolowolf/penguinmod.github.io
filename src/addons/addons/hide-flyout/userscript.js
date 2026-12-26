@@ -4,9 +4,11 @@ export default async function ({ addon, console, msg }) {
   let lockIcon = null;
   let flyOut = null;
   let scrollBar = null;
+  let paletteParts = []; // what keeps the palette open while the mouse is on it
   let toggle = false;
   let flyoutLock = false;
   let closeOnMouseUp = false;
+  let menuHold = false; // section 524: the mouse went from the palette into a list opened by one of its blocks
   let scrollAnimation = true;
 
   const SVG_NS = "http://www.w3.org/2000/svg";
@@ -62,6 +64,7 @@ export default async function ({ addon, console, msg }) {
         removeTransition();
       }, speed * 1000);
     }
+    menuHold = false;
     closeOnMouseUp = false; // only close if the mouseup event happens outside the flyout
   }
 
@@ -70,6 +73,10 @@ export default async function ({ addon, console, msg }) {
     if (e && e.buttons) {
       // dragging a block or scrollbar
       closeOnMouseUp = true;
+      return;
+    }
+    if (e && Blockly.DropDownDiv.DIV_?.contains(e.relatedTarget)) {
+      menuHold = true;
       return;
     }
     setTransition(speed);
@@ -111,6 +118,21 @@ export default async function ({ addon, console, msg }) {
           break;
       }
     });
+
+    // the list is gone: the palette closes too, unless the mouse is back on it
+    const releaseMenuHold = () => {
+      if (!menuHold) return;
+      menuHold = false;
+      if (!paletteParts.some((element) => element.matches(":hover"))) onmouseleave();
+    };
+    for (const name of ["hide", "hideWithoutAnimation"]) {
+      const oldHide = Blockly.DropDownDiv[name];
+      Blockly.DropDownDiv[name] = function (...args) {
+        const result = oldHide.apply(this, args);
+        releaseMenuHold();
+        return result;
+      };
+    }
 
     document.body.addEventListener("mouseup", () => {
       if (closeOnMouseUp) {
@@ -239,7 +261,8 @@ export default async function ({ addon, console, msg }) {
     const toolbox = document.querySelector(".blocklyToolboxDiv");
     const addExtensionButton = document.querySelector("[class^=gui_extension-button-container_]");
 
-    for (let element of [toolbox, addExtensionButton, flyOut, scrollBar]) {
+    paletteParts = [toolbox, addExtensionButton, flyOut, scrollBar];
+    for (let element of paletteParts) {
       element.onmouseenter = (e) => {
         if (getToggleSetting() !== "category") onmouseenter(e);
       };
