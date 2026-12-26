@@ -14,6 +14,7 @@
  * Positions come from the connections' own numbers (block units), so no layout is read from the page for each block.
  */
 const STICKY = 2; // screen pixels past a border before the target changes, so a shaking hand does not switch it
+const STICKY_SHARE = 0.1; // but never more than this share of a row, or far out it covers most of a target
 const MARGIN = 4; // screen pixels left and right of a free input that still count as the input
 
 /**
@@ -179,7 +180,7 @@ export default function (B) {
                 target = this.find_(scripts, p, delta);
                 const now = this.target_;
                 if (now && !this.same_(target, now)) {
-                    const d = STICKY / this.workspace_.scale;
+                    const d = Math.min(STICKY / this.workspace_.scale, STICKY_SHARE * B.BlockSvg.MIN_BLOCK_Y);
                     const near = [[d, 0], [-d, 0], [0, d], [0, -d]].some(([x, y]) =>
                         this.same_(this.find_(scripts, {x: p.x + x, y: p.y + y}, delta), now));
                     if (near) target = now;
