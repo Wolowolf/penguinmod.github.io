@@ -1,9 +1,10 @@
 /**
- * Desktop fork (sections 514, 516, 518, 519, 520, 521): where a dragged block will land.
+ * Desktop fork (sections 514, 516, 518, 519, 520, 521, 522): where a dragged block will land.
  * - a reporter goes into the free input the cursor covers; on any other part of a reporter that sits in an input it
  *   replaces that reporter; else the closest input or reporter within a margin around it. On the rest of a block's
- *   line the closest input counts that the dragged reporter covers (or its margin). A marked one stays marked a little
- *   further out. Everywhere else nothing is marked.
+ *   line the closest input counts that the dragged reporter covers (or its margin). Everywhere else, also beside a
+ *   script, the free input closest to the cursor counts that the dragged reporter covers any part of. A marked one
+ *   stays marked a little further out.
  * - a command goes into the gap nearest to its own top edge, wherever it is held: with that edge on the
  *   upper half of a block above it, on the lower half below it. Every bar of a C block is split the same way:
  *   upper half = the gap above the bar, lower half = the gap below it. The cursor picks the script (left and right),
@@ -132,6 +133,30 @@ export default function (B) {
             if (outsideY(p, box) > box.height / 2 || (best && distance >= best.distance) ||
                 !overlap(dragged, grow(box, margin.x, margin.y)) || !fits(input.connection)) continue;
             best = {closest: input.connection, box, distance};
+        }
+        return best;
+    };
+
+    // the cursor points at nothing: the free input closest to it that the dragged reporter covers any part of
+    const coveredFree = (block, p, fits, dragged, best) => {
+        for (let last; block; block = last.getNextBlock()) {
+            last = lastDrawnWith(block);
+            if (dragged.y >= bottomOf(last)) continue;
+            if (dragged.y + dragged.height <= positionOf(block).y) break;
+            for (const input of valuesOf(block)) {
+                const box = boxOfInput(input);
+                if (!overlap(dragged, box)) continue;
+                if (realBlockIn(input)) {
+                    best = coveredFree(realBlockIn(input), p, fits, dragged, best);
+                    continue;
+                }
+                const distance = Math.hypot(outsideX(p, box), outsideY(p, box));
+                if ((best && distance >= best.distance) || !fits(input.connection)) continue;
+                best = {closest: input.connection, box, distance, covers: true};
+            }
+            for (const mouth of mouthsOf(block)) {
+                if (realBlockIn(mouth)) best = coveredFree(realBlockIn(mouth), p, fits, dragged, best);
+            }
         }
         return best;
     };
@@ -289,14 +314,14 @@ export default function (B) {
 
         // ---- the search ----
         // the scripts around a point; a script's size is only asked for when its corner allows it
-        near_ (p, dx, dy) {
+        near_ (p, dx, dy, area = {...p, width: 0, height: 0}) {
             const list = [];
             for (const top of this.workspace_.getTopBlocks(false)) {
                 if (top === this.block_ || !top.rendered) continue;
                 const {x, y} = positionOf(top);
-                if (p.x < x - dx || p.y < y - dy) continue;
+                if (area.x + area.width < x - dx || area.y + area.height < y - dy) continue;
                 const {width, height} = top.getHeightWidth();
-                if (p.x < x + width + dx && p.y < y + height + dy) list.push({top, x, y, width, height});
+                if (area.x < x + width + dx && area.y < y + height + dy) list.push({top, x, y, width, height});
             }
             return list;
         }
@@ -304,14 +329,27 @@ export default function (B) {
         findInput_ (p, delta) {
             const now = this.target_;
             const next = this.searchInput_(p, delta);
-            if (now && !(next && next.closest === now.closest) && this.holds_(now, next, p)) return now;
+            if (now && !(next && next.closest === now.closest) && this.holds_(now, next, p, delta)) return now;
             return next && next.closest ? {...next, local: this.block_.outputConnection} : null;
         }
 
+        // where the dragged block is drawn
+        dragged_ (delta) {
+            const {x, y} = positionOf(this.block_);
+            return {...boxOfBlock(this.block_), x: x + delta.x, y: y + delta.y};
+        }
+
         searchInput_ (p, delta) {
+            const found = this.pointedInput_(p, delta);
+            if (found) return found;
+            const dragged = this.dragged_(delta);
+            return this.near_(p, 0, 0, dragged)
+                .reduce((best, s) => coveredFree(s.top, p, this.fits_, dragged, best), null);
+        }
+
+        pointedInput_ (p, delta) {
             const margin = {x: this.reach_(MARGIN_X), y: this.reach_(MARGIN_Y)};
             const scripts = this.near_(p, margin.x, margin.y);
-            if (!scripts.length) return null;
             const under = topMost(scripts.filter(s => inside(p, s))
                 .map(s => blockAt(s.top, p))
                 .filter(Boolean));
@@ -323,14 +361,16 @@ export default function (B) {
                 if (!root || s.top === root) best = nearestIn(s.top, p, margin, this.fits_, best);
             }
             if (best || !under) return best;
-            const {x, y} = positionOf(this.block_);
-            const dragged = {...boxOfBlock(this.block_), x: x + delta.x, y: y + delta.y};
-            return coveredOnLine(under, p, margin, this.fits_, dragged);
+            return coveredOnLine(under, p, margin, this.fits_, this.dragged_(delta));
         }
 
         // does the marked input stay marked although the search found something else (or nothing)?
-        holds_ (now, next, p) {
+        holds_ (now, next, p, delta) {
             const d = this.reach_(STICKY);
+            if (now.covers && (!next || next.covers)) {
+                return overlap(this.dragged_(delta), grow(now.box, d, d)) &&
+                    (!next || Math.hypot(outsideX(p, now.box), outsideY(p, now.box)) < next.distance + d);
+            }
             const block = now.closest.getSourceBlock();
             if (next && next.direct) {
                 // on a free input of the reporter that would be replaced
