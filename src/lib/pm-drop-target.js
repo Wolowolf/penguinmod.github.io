@@ -1,5 +1,5 @@
 /**
- * Desktop fork (sections 514, 516, 518, 519, 520): where a dragged block will land.
+ * Desktop fork (sections 514, 516, 518, 519, 520, 521): where a dragged block will land.
  * - a reporter goes into the free input the cursor covers; on any other part of a reporter that sits in an input it
  *   replaces that reporter; else the closest input or reporter within a margin around it. On the rest of a block's
  *   line the closest input counts that the dragged reporter covers (or its margin). A marked one stays marked a little
@@ -8,7 +8,8 @@
  *   upper half of a block above it, on the lower half below it. Every bar of a C block is split the same way:
  *   upper half = the gap above the bar, lower half = the gap below it. The cursor picks the script (left and right),
  *   the command's own corner when the cursor is beside every script. A hat goes by the cursor alone.
- * - an end block (nothing fits below it) dropped on another end block replaces it.
+ * - an end block (nothing fits below it) dropped on another end block replaces it, and so does a hat dropped on a hat
+ *   that has blocks below it.
  * Nothing in the scripts moves while aiming: an input or a block that will be replaced gets an outline, a gap gets a
  * bar, and a C block that will wrap the blocks below gets the bar around them. Where nothing fits, nothing is marked
  * and nothing connects.
@@ -247,14 +248,22 @@ export default function (B) {
         /** Drop: connect to what is marked. */
         applyConnections () {
             if (!this.target_) return;
-            const {local, closest} = this.target_;
+            const {local, closest, replaces} = this.target_;
             const block = this.block_;
+            const oldHat = replaces && !replaces.previousConnection ? replaces : null;
             this.hide_();
             // on top of a script: the script stays where it is, the dropped block goes to it
-            if (local.isSuperior() && !closest.targetConnection) {
+            if (local.isSuperior() && (oldHat || !closest.targetConnection)) {
                 block.moveBy(closest.x_ - local.x_, closest.y_ - local.y_);
             }
             local.connect(closest);
+            if (oldHat) {
+                // loose, a bit to the right above the script
+                const {MIN_BLOCK_Y} = B.BlockSvg;
+                const from = positionOf(oldHat);
+                const to = positionOf(block);
+                oldHat.moveBy(to.x - from.x + (2 * MIN_BLOCK_Y), to.y - from.y - oldHat.height - (2 * MIN_BLOCK_Y));
+            }
             if (!block.rendered) return;
             B.BlockAnimations.connectionUiEffect((local.isSuperior() ? closest : local).getSourceBlock());
             const root = block.getRootBlock();
@@ -411,13 +420,15 @@ export default function (B) {
             }
             // a hat only fits on top: anywhere on the first block means there
             if (!this.block_.previousConnection && p.y < bottomOf(lastDrawnWith(top))) {
-                return {upper: null, lower: top.previousConnection};
+                if (top.previousConnection) return {upper: null, lower: top.previousConnection};
+                const next = top.getNextBlock();
+                return next && {upper: null, lower: next.previousConnection, hat: top};
             }
             return gapInStack(top, null, p);
         }
 
         // how the dragged stack fits into a gap, or null
-        fit_ ({upper, lower, end}) {
+        fit_ ({upper, lower, end, hat}) {
             const block = this.block_;
             const above = block.previousConnection;
             const last = block.lastConnectionInStack();
@@ -426,6 +437,8 @@ export default function (B) {
                 lower = end.previousConnection;
                 upper = lower.targetConnection;
             }
+            // a hat on a hat: the blocks below the old one go to the end of the dragged stack
+            if (hat) return last && last.checkType_(lower) ? {local: last, closest: lower, replaces: hat} : null;
             const mouth = mouthsOf(block)[0];
             const allowed = (local, closest, wraps) =>
                 (local.isConnectionAllowed(closest, Infinity) ? {local, closest, wraps} : null);
@@ -485,10 +498,22 @@ export default function (B) {
             const y = units => snap(area.top + origin.y + (units * ws.scale)) - own.top;
             let d;
             let transform = '';
+            let sloped = false;
             if (replaces) {
-                // a plain box around the old end block and everything in it
+                // a plain box around the old block and everything in it; on a hat with the hat's own top
                 const box = boxOfBlock(replaces);
-                d = `M ${x(box.x)} ${y(box.y)} H ${x(box.x + box.width)} V ${y(box.y + box.height)} H ${x(box.x)} Z`;
+                let top = box.y;
+                let peak = '';
+                if (!replaces.previousConnection) {
+                    const drawn = replaces.svgPath_.getBBox();
+                    box.width = Math.max(box.width, drawn.width);
+                    sloped = /^m 0, ?0 l/.test(replaces.svgPath_.getAttribute('d'));
+                    if (sloped) peak = `L ${x(box.x + (drawn.width / 2))} ${y(box.y + drawn.y)} `;
+                    else top += drawn.y;
+                }
+                const right = x(box.x + box.width);
+                const bottom = y(bottomOf(replaces));
+                d = `M ${x(box.x)} ${y(top)} ${peak}L ${right} ${y(top)} V ${bottom} H ${x(box.x)} Z`;
             } else if (local.type === B.OUTPUT_VALUE) {
                 const inner = closest.targetBlock();
                 const input = inner ? null : closest.getSourceBlock().getInputWithConnection(closest);
@@ -509,7 +534,8 @@ export default function (B) {
                 const path = this.lines_[i];
                 path.setAttribute('d', d);
                 path.setAttribute('transform', transform);
-                path.setAttribute('shape-rendering', transform ? 'auto' : 'crispEdges'); // bar and box: straight lines
+                // bar and box are only straight lines
+                path.setAttribute('shape-rendering', transform || sloped ? 'auto' : 'crispEdges');
                 path.style.strokeWidth = `${width / ratio}px`;
             });
         }
