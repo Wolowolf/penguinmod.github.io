@@ -31,16 +31,10 @@ import {connect} from 'react-redux';
 import {updateToolbox} from '../reducers/toolbox';
 import {activateColorPicker} from '../reducers/color-picker';
 import {
-    closeExtensionLibrary,
-    openSoundRecorder
+    closeExtensionLibrary
 } from '../reducers/modals';
 import {activateCustomProcedures, deactivateCustomProcedures} from '../reducers/custom-procedures';
 import {updateMetrics} from '../reducers/workspace-metrics';
-
-import {
-    activateTab,
-    SOUNDS_TAB_INDEX
-} from '../reducers/editor-tab';
 
 // TW: Strings we add to scratch-blocks are localized here
 const messages = defineMessages({
@@ -112,7 +106,6 @@ class Blocks extends React.Component {
             'handleCategorySelected',
             'handleDrop',
             'handleStatusButtonUpdate',
-            'handleOpenSoundRecorder',
             'handlePromptStart',
             'handleCustomPrompt',
             'handleCreateCustomPromptUtility',
@@ -139,7 +132,6 @@ class Blocks extends React.Component {
         ]);
         this.ScratchBlocks.prompt = this.handlePromptStart;
         this.ScratchBlocks.customPrompt = this.handleCustomPrompt;
-        this.ScratchBlocks.recordSoundCallback = this.handleOpenSoundRecorder;
 
         this.state = {
             prompt: null,
@@ -687,9 +679,6 @@ class Blocks extends React.Component {
     handleStatusButtonUpdate () {
         this.ScratchBlocks.refreshStatusButtons(this.workspace);
     }
-    handleOpenSoundRecorder () {
-        this.props.onOpenSoundRecorder();
-    }
 
     /*
      * Pass along information about proposed name and variable options (scope)
@@ -789,7 +778,6 @@ class Blocks extends React.Component {
             vm,
             isVisible,
             onActivateColorPicker,
-            onOpenSoundRecorder,
             updateToolboxState,
             onActivateCustomProcedures,
             onRequestCloseExtensionLibrary,
@@ -871,7 +859,6 @@ Blocks.propTypes = {
     messages: PropTypes.objectOf(PropTypes.string),
     onActivateColorPicker: PropTypes.func,
     onActivateCustomProcedures: PropTypes.func,
-    onOpenSoundRecorder: PropTypes.func,
     onRequestCloseCustomProcedures: PropTypes.func,
     onRequestCloseExtensionLibrary: PropTypes.func,
     options: PropTypes.shape({
@@ -954,10 +941,6 @@ const mapStateToProps = state => ({
 const mapDispatchToProps = dispatch => ({
     onActivateColorPicker: callback => dispatch(activateColorPicker(callback)),
     onActivateCustomProcedures: (data, callback) => dispatch(activateCustomProcedures(data, callback)),
-    onOpenSoundRecorder: () => {
-        dispatch(activateTab(SOUNDS_TAB_INDEX));
-        dispatch(openSoundRecorder());
-    },
     onRequestCloseExtensionLibrary: () => {
         dispatch(closeExtensionLibrary());
     },

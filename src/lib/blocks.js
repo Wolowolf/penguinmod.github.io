@@ -187,15 +187,10 @@ export default function (vm) {
     };
 
     const soundsMenu = function () {
-        let menu = [['', '']];
         if (vm.editingTarget && vm.editingTarget.sprite.sounds.length > 0) {
-            menu = vm.editingTarget.sprite.sounds.map(sound => [sound.name, sound.name]);
+            return vm.editingTarget.sprite.sounds.map(sound => [sound.name, sound.name]);
         }
-        menu.push([
-            ScratchBlocks.ScratchMsgs.translate('SOUND_RECORD', 'record...'),
-            ScratchBlocks.recordSoundCallback
-        ]);
-        return menu;
+        return [['', '']];
     };
 
     const costumesMenu = function () {

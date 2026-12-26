@@ -196,9 +196,6 @@ export class BlockInputColour extends BlockInput {
  */
 export class BlockInputEnum extends BlockInput {
   static INVALID_VALUES = [
-    "DELETE_VARIABLE_ID",
-    "RENAME_VARIABLE_ID",
-    "NEW_BROADCAST_MESSAGE_ID",
     "NEW_BROADCAST_MESSAGE_ID",
     // editor-searchable-dropdowns compatibility
     "createGlobalVariable",
@@ -206,8 +203,6 @@ export class BlockInputEnum extends BlockInput {
     "createGlobalList",
     "createLocalList",
     "createBroadcast",
-    // rename-broadcasts compatibility
-    "RENAME_BROADCAST_MESSAGE_ID",
   ];
 
   /**

@@ -119,6 +119,12 @@ rect {
 .blocklyDropDownDiv .blocklyDropdownMenu .goog-menuitem-checkbox {
     display: none;
 }
+/* section 525: entries that are no choice ("New message", what an empty menu says) */
+.blocklyDropDownDiv .blocklyDropdownMenu .pmMenuEmphasized {
+    font-weight: 800; /* every entry is bold (700): the heaviest cut of the font */
+    text-decoration: underline;
+    text-decoration-thickness: var(--pm-hairline);
+}
 .blocklyDropDownDiv .blocklyDropdownMenu .goog-option-selected {
     background-color: rgba(0, 0, 0, 0.35);
 }
