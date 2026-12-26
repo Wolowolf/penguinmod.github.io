@@ -105,13 +105,16 @@ class Stage extends React.Component {
         this.resizeRenderer();
         // section 412: the canvas gets exactly the screen pixels it is shown on, so it is never resampled (blurred).
         // Also catches display scale and zoom changes; fires after layout, before paint.
+        // section 517: watches the stage's box (same size as the canvas, border included), not the canvas: a border
+        // set by "set canvas border" is inside the canvas's box, so it resized the picture a moment later and undid
+        // "set canvas render size".
         this.pixelObserver = new ResizeObserver(entries => {
             const box = entries[entries.length - 1].devicePixelContentBoxSize[0];
             if (!box.inlineSize || !box.blockSize) return;
             this.devicePixels = [box.inlineSize, box.blockSize];
             this.resizeRenderer();
         });
-        this.pixelObserver.observe(this.canvas, {box: 'device-pixel-content-box'});
+        this.pixelObserver.observe(this.canvas.parentElement.parentElement, {box: 'device-pixel-content-box'});
         this.props.vm.runtime.addListener('QUESTION', this.questionListener);
     }
     shouldComponentUpdate (nextProps, nextState) {
