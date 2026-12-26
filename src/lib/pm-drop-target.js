@@ -1,10 +1,10 @@
 /**
- * Desktop fork (sections 514, 516, 518, 519, 520, 521, 522): where a dragged block will land.
+ * Desktop fork (sections 514, 516, 518, 519, 520, 521, 522, 523): where a dragged block will land.
  * - a reporter goes into the free input the cursor covers; on any other part of a reporter that sits in an input it
- *   replaces that reporter; else the closest input or reporter within a margin around it. On the rest of a block's
- *   line the closest input counts that the dragged reporter covers (or its margin). Everywhere else, also beside a
- *   script, the free input closest to the cursor counts that the dragged reporter covers any part of. A marked one
- *   stays marked a little further out.
+ *   replaces that reporter. On the rest of a block's line the closest input counts that the dragged reporter covers
+ *   (or its margin); only then the margins of the lines above and below. Everywhere else, also beside a script, the
+ *   free input closest to the cursor counts that the dragged reporter covers any part of. A marked one stays marked a
+ *   little further out.
  * - a command goes into the gap nearest to its own top edge, wherever it is held: with that edge on the
  *   upper half of a block above it, on the lower half below it. Every bar of a C block is split the same way:
  *   upper half = the gap above the bar, lower half = the gap below it. The cursor picks the script (left and right),
@@ -127,12 +127,15 @@ export default function (B) {
     // the cursor is on the rest of the line: the closest input there that the dragged reporter covers
     const coveredOnLine = (block, p, margin, fits, dragged) => {
         let best = null;
-        for (const input of valuesOf(block)) {
-            const box = boxOfInput(input);
-            const distance = outsideX(p, box);
-            if (outsideY(p, box) > box.height / 2 || (best && distance >= best.distance) ||
-                !overlap(dragged, grow(box, margin.x, margin.y)) || !fits(input.connection)) continue;
-            best = {closest: input.connection, box, distance};
+        // from a reporter that cannot be replaced outwards to its command
+        for (; block && !best; block = pluggedInto(block) && block.getParent()) {
+            for (const input of valuesOf(block)) {
+                const box = boxOfInput(input);
+                const distance = outsideX(p, box);
+                if (outsideY(p, box) > box.height / 2 || (best && distance >= best.distance) ||
+                    !overlap(dragged, grow(box, margin.x, margin.y)) || !fits(input.connection)) continue;
+                best = {closest: input.connection, box, distance, line: block};
+            }
         }
         return best;
     };
@@ -353,15 +356,15 @@ export default function (B) {
             const under = topMost(scripts.filter(s => inside(p, s))
                 .map(s => blockAt(s.top, p))
                 .filter(Boolean));
-            const covered = under && coveredIn(under, p, this.fits_);
+            const covered = under && (coveredIn(under, p, this.fits_) ||
+                coveredOnLine(under, p, margin, this.fits_, this.dragged_(delta)));
             if (covered) return covered;
             const root = under && under.getRootBlock();
             let best = null;
             for (const s of scripts) {
                 if (!root || s.top === root) best = nearestIn(s.top, p, margin, this.fits_, best);
             }
-            if (best || !under) return best;
-            return coveredOnLine(under, p, margin, this.fits_, this.dragged_(delta));
+            return best;
         }
 
         // does the marked input stay marked although the search found something else (or nothing)?
@@ -379,6 +382,11 @@ export default function (B) {
                     return !inside(p, grow(next.box, -d, -d));
                 }
                 return inside(p, grow(now.box, d, d));
+            }
+            if (next && next.line) {
+                // the cursor's own line goes before the margin of another one
+                return next.line === block ? outsideX(p, now.box) < next.distance + d :
+                    inside(p, grow(now.box, d, d));
             }
             // an input inside a replaceable reporter has no margin
             const own = pluggedInto(block);
