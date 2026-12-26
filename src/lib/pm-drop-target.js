@@ -1,18 +1,19 @@
 /**
- * Desktop fork (section 514): where a dragged block will land. What is under the cursor decides, not the dragged
- * block's own corner:
- * - a reporter goes into the input under the cursor (the innermost one); on a block's text into the nearest free input
- *   of that line that fits; a reporter that is already there is replaced only when the cursor is on it and it has no
- *   free input that fits.
- * - a command goes above the block under the cursor (its upper half) or below it (its lower half). Every bar of a
- *   C block is split the same way: upper half = the gap above the bar, lower half = the gap below it.
- * - only when the cursor is on no script does the dragged block's own left end (reporter) or corner (command) count.
+ * Desktop fork (sections 514, 516): where a dragged block will land.
+ * - a reporter goes into the free input under the cursor (the innermost one). Anywhere else on a reporter that sits in
+ *   an input (its words, its two ends) it replaces that reporter. On a command's text it goes into the nearest input
+ *   of that line that fits, a free one first. With the cursor on no script its own left end counts.
+ * - a command goes into the gap nearest to its own top edge, wherever it is held: with that edge on the
+ *   upper half of a block above it, on the lower half below it. Every bar of a C block is split the same way:
+ *   upper half = the gap above the bar, lower half = the gap below it. The cursor picks the script (left and right),
+ *   the command's own corner when the cursor is beside every script. A hat goes by the cursor alone.
  * Nothing in the scripts moves while aiming: a reporter's target gets an outline, a gap gets a bar, and a C block that
  * will wrap the blocks below gets the bar around them. Where nothing fits, nothing is marked and nothing connects.
  *
  * Positions come from the connections' own numbers (block units), so no layout is read from the page for each block.
  */
-const STICKY = 3; // screen pixels past a border before the target changes, so a shaking hand does not switch it
+const STICKY = 2; // screen pixels past a border before the target changes, so a shaking hand does not switch it
+const END = 12; // screen pixels at each end of a reporter that mean the reporter itself, also over its outer inputs
 
 /**
  * @param {ScratchBlocks} B - the scratch-blocks library
@@ -72,24 +73,36 @@ export default function (B) {
         }
         return null;
     };
-    const inputFor = (output, block, p) => {
-        const free = valuesOf(block).filter(i => !realBlockIn(i));
-        const pointed = free.find(i => inside(p, boxOfInput(i)));
-        const fits = connection => output.isConnectionAllowed(connection, Infinity);
-        if (pointed) return fits(pointed.connection) ? pointed.connection : null;
+    // at most a third of the input, so the input itself stays easy to hit
+    const onEnd = (block, input, p) => {
+        const reach = END / block.workspace.scale;
+        const whole = boxOfBlock(block);
+        const box = boxOfInput(input);
+        return p.x < Math.min(whole.x + reach, box.x + (box.width / 3)) ||
+            p.x >= Math.max(whole.x + whole.width - reach, box.x + (box.width * 2 / 3));
+    };
+    const nearestInput = (inputs, p) => {
         let best = null;
         let distance = Infinity;
-        for (const input of free) {
+        for (const input of inputs) {
             const box = boxOfInput(input);
             const above = Math.max(box.y - p.y, p.y - box.y - box.height);
             const beside = Math.max(box.x - p.x, p.x - box.x - box.width);
-            if (above > box.height / 2 || beside >= distance || !fits(input.connection)) continue;
+            if (above > box.height / 2 || beside >= distance) continue;
             best = input.connection;
             distance = beside;
         }
-        if (best) return best;
+        return best;
+    };
+    const inputFor = (output, block, p) => {
+        const fits = connection => output.isConnectionAllowed(connection, Infinity);
+        const free = valuesOf(block).filter(i => !realBlockIn(i));
+        const pointed = free.find(i => inside(p, boxOfInput(i)));
         const own = block.outputConnection && block.outputConnection.targetConnection;
-        return own && fits(own) ? own : null;
+        if (own && fits(own) && !(pointed && fits(pointed.connection) && !onEnd(block, pointed, p))) return own;
+        if (pointed) return fits(pointed.connection) ? pointed.connection : null;
+        return nearestInput(free.filter(i => fits(i.connection)), p) ||
+            nearestInput(valuesOf(block).filter(i => fits(i.connection)), p);
     };
 
     // ---- commands: a gap is the connection above it and the one below it (either can be missing) ----
@@ -175,7 +188,7 @@ export default function (B) {
             this.wouldDelete_ = !!deleteArea && !block.getParent() && block.isDeletable();
             let target = null;
             if (!deleteArea && this.workspace_.isInsideBlocksArea(e)) {
-                const p = this.cursor_(e);
+                const p = this.aim_(e, delta);
                 const scripts = this.scripts_();
                 target = this.find_(scripts, p, delta);
                 const now = this.target_;
@@ -222,6 +235,14 @@ export default function (B) {
             const p = B.utils.mouseToSvg(e, ws.getParentSvg(), ws.getInverseScreenCTM());
             const origin = B.utils.getRelativeXY(ws.getCanvas());
             return {x: (p.x - origin.x) / ws.scale, y: (p.y - origin.y) / ws.scale};
+        }
+
+        // the point that is looked up: the cursor, for a command at the height of its top edge
+        aim_ (e, delta) {
+            const p = this.cursor_(e);
+            const corner = this.block_.previousConnection;
+            if (corner) p.y = corner.y_ + delta.y;
+            return p;
         }
 
         // ---- the search ----
@@ -288,7 +309,7 @@ export default function (B) {
             let found = at(p);
             const corner = block.previousConnection;
             if (!found && corner) {
-                found = at({x: corner.x_ + delta.x, y: corner.y_ + delta.y});
+                found = at({x: corner.x_ + delta.x, y: p.y});
             }
             if (!found && last) {
                 // the dragged stack's lower end meets the top of a script
