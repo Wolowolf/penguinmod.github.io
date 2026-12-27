@@ -556,6 +556,40 @@ class Blocks extends React.Component {
                 });
 
                 this.ScratchBlocks.defineBlocksWithJsonArray(staticBlocksJson, true);
+                // Section 526: keep the preposition in sync on menu changes, undo and XML load.
+                if (staticBlocksJson.some(json => json.type === 'pmCamera_zoom')) {
+                    const {Events} = this.ScratchBlocks;
+                    const definition = this.ScratchBlocks.Blocks.pmCamera_zoom;
+                    const init = definition.init;
+                    definition.init = function () {
+                        init.call(this);
+                        const operation = this.getField('OP');
+                        const setValue = operation.setValue.bind(operation);
+                        let custom = false;
+                        operation.setValue = value => {
+                            const previous = operation.getValue();
+                            // One undo should restore both the menu and the default number.
+                            const group = !Events.getGroup() && Events.isEnabled() && Events.recordUndo;
+                            if (group) Events.setGroup(true);
+                            try {
+                                setValue(value);
+                                if (previous === value) return;
+                                const change = value === 'change';
+                                // Symbols mode splits the camera label after init.
+                                const row = this.getInput('ZOOM').fieldRow;
+                                const label = row[row.length - 1];
+                                label.setText(label.getText().replace(/ (to|by)$/, change ? ' by' : ' to'));
+                                const number = this.getInputTargetBlock('ZOOM');
+                                if (!Events.recordUndo || !number || !number.isShadow() || custom) return;
+                                const current = number.getFieldValue('NUM');
+                                custom = String(current) !== (change ? '100' : '10');
+                                if (!custom) number.setFieldValue(change ? '10' : '100', 'NUM');
+                            } finally {
+                                if (group) Events.setGroup(false);
+                            }
+                        };
+                    };
+                }
                 // Desktop fork (section 278): an extension's modular blocks and their single blocks (blockInfo
                 // `modular`; the VM's runtime.js _convertBlockForScratchBlocks made the settings) come from the
                 // same maker as the operator ones (section 277).
