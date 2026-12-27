@@ -105,26 +105,82 @@ rect {
     padding: var(--pm-menu-pad);
     border-width: 0;
 }
-/* block drop-down menus: no strip around them, items with half the space of the menus above; the chosen item is
+/* block drop-down menus: no strip around them, rows with the height, text size and indent of
+   the field they belong to (section 527); the chosen item is
    filled with a darker shade of the block's colour than a pointed-at one (the check mark needed 28 px of
    room on the left; section 444: an outline lay right beside the menu's border, two lines) */
 .blocklyDropDownDiv:has(.blocklyDropdownMenu) {
     padding: 0;
+    min-height: 0; /* one small row at a low zoom */
 }
 .blocklyDropDownDiv .blocklyDropdownMenu .goog-menuitem {
-    padding: calc(var(--pm-menu-pad) / 2);
+    /* the list's border is inside its width, like the head's: the text stays in line with the field's */
+    padding: 0 max(0px, var(--pm-row-pad) - var(--pm-hairline));
     min-height: 0;
+    height: var(--pm-row-height);
+    /* the font's box is higher than its letters: no scrollbar from the last row, room for a g's tail */
+    overflow: clip;
+    overflow-clip-margin: calc(var(--pm-row-height) * 0.1);
     border-width: 0;
+    font: var(--pm-row-font);
+    line-height: var(--pm-row-height);
+}
+.blocklyDropDownDiv .blocklyDropdownMenu .goog-menuitem-content {
+    font: inherit;
+}
+.blocklyDropDownDiv .blocklyDropdownMenu {
+    padding-bottom: round(up, calc(var(--pm-row-height) * 0.05), var(--pm-hairline));
+}
+.blocklyDropDownDiv .blocklyDropdownMenu .goog-menuitem:has(img) {
+    height: auto;
+}
+.blocklyDropDownDiv .blocklyDropdownMenu img {
+    zoom: var(--pm-row-scale);
+    vertical-align: middle;
+}
+/* section 527: the chosen entry, over the field: one box with the list under (or above) it */
+.pmListHead {
+    position: absolute;
+    left: calc(-1 * var(--pm-hairline));
+    right: calc(-1 * var(--pm-hairline));
+    box-sizing: border-box;
+    overflow: clip;
+    overflow-clip-margin: calc(var(--pm-row-height) * 0.1);
+    border: var(--pm-hairline) solid;
+    border-color: inherit;
+    background-color: inherit;
+    pointer-events: none;
+}
+.pmListBelow,
+.pmListAbove > .pmListHead {
+    border-top-width: 0;
+}
+.pmListAbove,
+.pmListBelow > .pmListHead {
+    border-bottom-width: 0;
+}
+.pmListHead > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.pmListHead > div {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    pointer-events: auto;
 }
 .blocklyDropDownDiv .blocklyDropdownMenu .goog-menuitem-checkbox {
     display: none;
 }
 /* section 525: entries that are no choice ("New message", what an empty menu says) */
 .blocklyDropDownDiv .blocklyDropdownMenu .pmMenuEmphasized {
-    font-weight: 800; /* every entry is bold (700): the heaviest cut of the font */
+    font-weight: 800; /* the heaviest cut of the font */
     text-decoration: underline;
     text-decoration-thickness: var(--pm-hairline);
 }
+.pmListHead > svg,
 .blocklyDropDownDiv .blocklyDropdownMenu .goog-option-selected {
     background-color: rgba(0, 0, 0, 0.35);
 }

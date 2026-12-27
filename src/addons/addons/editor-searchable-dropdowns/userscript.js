@@ -1,4 +1,6 @@
 /* eslint-disable */
+import { SEARCH_ONLY } from "../../../lib/pm-menu-choices.js";
+
 export default async function ({ addon, console, msg }) {
   const Blockly = await addon.tab.traps.getBlockly();
   const vm = addon.tab.traps.vm;
@@ -46,6 +48,9 @@ export default async function ({ addon, console, msg }) {
   let searchedItems = [];
   // Section 524: where the list goes ({above}), set while a block menu is being shown
   let placement = null;
+  // Section 527: the chosen entry; it is the list's head (over the field), not one of the rows
+  let currentItem = null;
+  let head = null;
   // Tracks internal Scratch state
   let currentDropdownOptions = [];
   let resultOfLastGetOptions = [];
@@ -56,6 +61,12 @@ export default async function ({ addon, console, msg }) {
     if (!blocklyDropdownMenu) {
       return oldDropDownDivShow.call(this, ...args);
     }
+
+    const div = Blockly.DropDownDiv.DIV_;
+    const field = args[0];
+    const row = matchField(field, div);
+    args = [field, row.left, row.bottom, row.left, row.top, args[5]];
+    currentItem = blocklyDropdownMenu.contains(field.selectedItem?.getElement()) ? field.selectedItem : null;
 
     // The search bar always exists (its empty value hides the "create variable" items),
     // but it is only shown when the list does not fit on the screen.
@@ -77,28 +88,30 @@ export default async function ({ addon, console, msg }) {
     // Below the field when everything fits there, otherwise on the side with more room; only a list
     // that is too long for that side too gets a scrollbar and the search bar.
     blocklyDropDownContent = Blockly.DropDownDiv.getContentDiv();
-    const div = Blockly.DropDownDiv.DIV_;
     const fieldBottom = args[2];
     const fieldTop = args[4];
     div.style.display = "block";
+    div.classList.add("pmListBelow"); // measured with the border it will have
     blocklyDropDownContent.style.maxHeight = "none";
     const listHeight = div.getBoundingClientRect().height;
     const borders = listHeight - blocklyDropDownContent.getBoundingClientRect().height;
     const roomBelow = window.innerHeight - fieldBottom;
     const roomAbove = Math.min(fieldTop, window.innerHeight) - getTopEdge();
     const above = listHeight > roomBelow && roomAbove > roomBelow;
-    const room = Math.max(0, above ? roomAbove : roomBelow);
+    // whole screen pixels: a list as high as the room ends exactly at the field
+    const scale = window.devicePixelRatio;
+    const room = Math.floor(Math.max(0, above ? roomAbove : roomBelow) * scale + 0.01) / scale;
     const showSearch = listHeight > room;
     const keepFocus = Blockly.DropDownDiv.pmKeepFocus; // opened by hovering while typing elsewhere
     if (showSearch || keepFocus) {
       blocklyDropdownMenu.focus = () => {}; // no-op focus() so it can't steal it from the search bar
     }
     if (showSearch) {
-      const firstItem = searchedItems.find(({ score }) => score >= 0);
-      if (firstItem) searchBar.style.height = `${firstItem.item.element.getBoundingClientRect().height}px`;
       blocklyDropDownContent.style.maxHeight = `${Math.max(0, room - borders)}px`;
       blocklyDropdownMenu.insertBefore(searchBar, blocklyDropdownMenu.firstChild);
     }
+
+    if (above) div.classList.replace("pmListBelow", "pmListAbove");
 
     // Call the original show method after adding everything so that it can perform the correct size calculations
     placement = { above };
@@ -108,6 +121,7 @@ export default async function ({ addon, console, msg }) {
     } finally {
       placement = null;
     }
+    addHead(field, div, row);
 
     if (showSearch) {
       // Lock the size of the dropdown
@@ -121,6 +135,74 @@ export default async function ({ addon, console, msg }) {
 
     return ret;
   };
+
+  const snap = (value) => Math.round(value * window.devicePixelRatio) / window.devicePixelRatio;
+
+  // Section 527: the list's rows are as high as the field, with its text size and indent, at any zoom.
+  // Returns the field's box on the screen.
+  function matchField(field, div) {
+    const box = (field.box_ || field.sourceBlock_.svgPath_).getBoundingClientRect();
+    const left = snap(box.left);
+    const top = snap(box.top);
+    const row = { left, top, right: snap(box.right), bottom: snap(box.bottom) };
+    const text = field.textElement_;
+    const font = getComputedStyle(text);
+    const scale = text.getScreenCTM().a;
+    const first = Math.min(
+      ...[text.textContent && text, field.pmIcon_].filter(Boolean).map((e) => e.getBoundingClientRect().left)
+    );
+    const style = {
+      "--pm-row-height": `${row.bottom - top}px`,
+      "--pm-row-font": `${font.fontWeight} ${parseFloat(font.fontSize) * scale}px ${font.fontFamily}`,
+      "--pm-row-pad": `${Number.isFinite(first) ? Math.max(0, first - left) : 0}px`,
+      "--pm-row-scale": scale,
+    };
+    for (const name in style) div.style.setProperty(name, style[name]);
+    div.style.boxSizing = "border-box";
+    div.style.minWidth = `${row.right - left}px`;
+    return row;
+  }
+
+  // Section 527: the chosen entry over the field, as wide as the list. The mouse goes through it to the
+  // field (dragging the block, clicking), except beside the field, where other blocks are.
+  function addHead(field, div, row) {
+    head = document.createElement("div");
+    head.className = "pmListHead";
+    div.appendChild(head);
+    const list = div.getBoundingClientRect();
+    // (clientTop and clientLeft are rounded to whole CSS pixels)
+    const border = (element, side) => parseFloat(getComputedStyle(element)[`border${side}Width`]);
+    head.style.top = `${row.top - list.top - border(div, "Top")}px`;
+    head.style.height = `${row.bottom - row.top}px`;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    const at = field.textElement_.getScreenCTM();
+    const inner = head.getBoundingClientRect();
+    group.setAttribute(
+      "transform",
+      `matrix(${at.a} 0 0 ${at.d} ${at.e - inner.left - border(head, "Left")} ${at.f - inner.top - border(head, "Top")})`
+    );
+    for (const element of [field.pmIcon_, field.textElement_]) {
+      if (!element) continue;
+      const copy = element.cloneNode(true);
+      const style = getComputedStyle(element);
+      for (const name of ["fill", "font", "text-anchor", "dominant-baseline"]) {
+        copy.style.setProperty(name, style.getPropertyValue(name), "important");
+      }
+      group.appendChild(copy);
+    }
+    svg.appendChild(group);
+    head.appendChild(svg);
+    for (const [side, width] of [["left", row.left - list.left], ["right", list.right - row.right]]) {
+      if (width <= 0) continue;
+      const beside = document.createElement("div");
+      beside.style[side] = 0;
+      beside.style.width = `${width}px`;
+      beside.addEventListener("mousedown", (e) => e.preventDefault());
+      beside.addEventListener("click", () => Blockly.DropDownDiv.hide());
+      head.appendChild(beside);
+    }
+  }
 
   // The window's own bar at the top (menus, window buttons, dragging the window) stays free.
   function getTopEdge() {
@@ -136,10 +218,10 @@ export default async function ({ addon, console, msg }) {
         ? secondaryY - Blockly.DropDownDiv.DIV_.getBoundingClientRect().height
         : primaryY;
       // whole screen pixels, or the four border lines come out blurred or uneven
-      // (up or down: towards the field, so there is no gap between them)
+      // (up or down: towards the field, so there is no gap between them; 0.1: rounding errors)
       const scale = window.devicePixelRatio;
       metrics.initialX = metrics.finalX = Math.round(metrics.finalX * scale) / scale;
-      metrics.initialY = metrics.finalY = (placement.above ? Math.ceil(y * scale) : Math.floor(y * scale)) / scale;
+      metrics.initialY = metrics.finalY = (placement.above ? Math.ceil(y * scale - 0.1) : Math.floor(y * scale + 0.1)) / scale;
       metrics.arrowAtTop = !placement.above;
     }
     return metrics;
@@ -150,6 +232,14 @@ export default async function ({ addon, console, msg }) {
     oldDropDownDivClearContent.call(this);
     items = [];
     searchedItems = [];
+    currentItem = null;
+    if (head) {
+      head.remove();
+      head = null;
+      const div = Blockly.DropDownDiv.DIV_;
+      div.classList.remove("pmListAbove", "pmListBelow");
+      div.style.minWidth = div.style.boxSizing = "";
+    }
     Blockly.DropDownDiv.content_.style.height = "";
     Blockly.DropDownDiv.content_.style.maxHeight = "";
   };
@@ -253,6 +343,7 @@ export default async function ({ addon, console, msg }) {
       // Higher numbers will appear first
       const option = currentDropdownOptions[index];
       const optionId = option[1];
+      if (!query && item.element === currentItem?.getElement()) return -1;
       if (SCRATCH_ITEMS_TO_HIDE.includes(optionId)) {
         return query ? -1 : 0;
       } else if (Object.prototype.hasOwnProperty.call(ADDON_ITEMS, optionId)) {
@@ -309,6 +400,7 @@ export default async function ({ addon, console, msg }) {
     for (const { item, score } of searchedItems) {
       item.element.hidden = score < 0;
     }
+    currentItem?.setVisible(searchBar.value.trim() !== "", true); // the menu's own arrow keys skip it
   }
 
   function handleKeyDownEvent(event) {
@@ -386,6 +478,6 @@ export default async function ({ addon, console, msg }) {
   function getMenuItemMessage(message) {
     // Format used internally by Scratch:
     // [human readable name, internal name]
-    return [msg(message, { name: searchBar?.value.trim() || "" }), message];
+    return [msg(message, { name: searchBar?.value.trim() || "" }), message, SEARCH_ONLY];
   }
 }

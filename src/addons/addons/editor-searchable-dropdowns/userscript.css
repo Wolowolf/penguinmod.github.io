@@ -1,20 +1,19 @@
 .u-dropdown-searchbar {
-  /* the menu's width comes from its items (width 0); the bar is a row like them: as wide, and as high
-     (its height is set when the menu opens) */
+  /* the menu's width comes from its items (width 0); the bar is a row like them: as wide, and as high */
   display: block;
   width: 0;
   min-width: 100%;
+  height: var(--pm-row-height);
   margin: 0;
   box-sizing: border-box;
   /* based on styles for the title input */
   color: white;
   background-color: hsla(0, 100%, 100%, 0.25);
   border: var(--pm-hairline) solid var(--ui-edge, #c6cdd6);
-  padding: 0 calc(var(--pm-menu-pad) / 2 - var(--pm-hairline));
+  padding: 0 max(0px, var(--pm-row-pad) - var(--pm-hairline));
   outline: none;
   transition: 0.25s ease-out;
-  font-size: 13px;
-  font-weight: bold;
+  font: var(--pm-row-font);
 }
 .u-dropdown-searchbar:hover {
   background-color: hsla(0, 100%, 100%, 0.5);

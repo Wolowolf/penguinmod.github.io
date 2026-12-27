@@ -1,9 +1,12 @@
+import {hasChoice} from './pm-menu-choices.js';
+
 /**
  * Block menus open while the mouse is on them (section 524).
  * - Resting on or moving over a menu field opens its list; the list closes as soon as the mouse is on
  *   neither the field nor the list.
  * - A click on the field closes the open list; it opens again with another click, or when the mouse
  *   leaves the field and comes back.
+ * - A list with nothing else to choose does not open (section 527).
  * Only for a real mouse: touch and pen open and close menus by tapping.
  * @param {object} B ScratchBlocks
  */
@@ -52,6 +55,11 @@ export default function patchMenuHover (B) {
         const field = openMenu();
         if (field && !isOnMenu(field, event)) Drop.hideWithoutAnimation();
     }, true);
+    // the list lies over the field (section 527): fading out, it would cover the newly chosen text
+    const hide = Drop.hide;
+    Drop.hide = function (...args) {
+        return this.owner_ instanceof Dropdown ? this.hideWithoutAnimation() : hide.apply(this, args);
+    };
     window.addEventListener('pointerdown', () => {
         pressedOpen = openMenu();
     }, true);
@@ -82,7 +90,7 @@ export default function patchMenuHover (B) {
             }
             if (!mayOpen(this)) return;
             visited = this;
-            if (this.dropDownOpen_) return;
+            if (this.dropDownOpen_ || !hasChoice(this)) return;
             // whoever is typing somewhere keeps the keyboard
             Drop.pmKeepFocus = isTextBox(document.activeElement);
             B.Tooltip.hide();
@@ -102,6 +110,10 @@ export default function patchMenuHover (B) {
         if (this.startField_ instanceof Dropdown && this.startField_ === pressedOpen) {
             pressedOpen = null;
             closeMenu();
+            this.bringBlockToFront_();
+            return;
+        }
+        if (this.startField_ instanceof Dropdown && !hasChoice(this.startField_)) {
             this.bringBlockToFront_();
             return;
         }

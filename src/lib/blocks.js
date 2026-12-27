@@ -9,6 +9,7 @@ import patchRunOrder from './pm-run-order.js';
 import patchWholePixels from './pm-whole-pixels.js';
 import patchDropTarget from './pm-drop-target.js';
 import patchMenuHover from './pm-menu-hover.js';
+import patchMenuChoices from './pm-menu-choices.js';
 
 /**
  * Connect scratch blocks with the vm
@@ -37,6 +38,7 @@ export default function (vm) {
     // Desktop fork (section 514)
     patchDropTarget(ScratchBlocks);
     patchMenuHover(ScratchBlocks); // section 524
+    patchMenuChoices(ScratchBlocks, vm); // section 527
 
     // PMDESKTOP_STAGE_PATCH: give every category menu entry its colour as a CSS variable
     const pmCategory = ScratchBlocks.Toolbox && ScratchBlocks.Toolbox.Category;
