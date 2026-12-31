@@ -1,12 +1,14 @@
 import {nestMath, readOperators} from 'scratch-vm/src/util/expandable-blocks';
 import {statusStopOn} from './pm-theme-colors.js';
+import makeHintQueue from './pm-hint-queue.js';
+import {checkFor, checkMessage, rulesFor} from './pm-input-checks.js';
 
 // Section 530. Limits apply to the operand, never to the result of a relative change.
 // Unlisted inputs have no known fixed correction. Pickers and menus own their choices.
 const limits = new Map();
 const range = (min, max = Infinity, mode = 'limit') => ({
     min, max, mode,
-    hint: max === Infinity ? `≥${min}` : `${min}-${max}`
+    hint: max === Infinity ? `≥${min}` : min < 0 ? `${min} to ${max}` : `${min}-${max}`
 });
 const percent = range(0, 100);
 const positive = range(0);
@@ -111,7 +113,7 @@ const menus = new Map([
     ['pen_setPenColorParamTo', ['COLOR_PARAM', pen]]
 ]);
 
-const ruleFor = (block, name) => {
+const fixedRule = (block, name) => {
     const menu = menus.get(block.type);
     if (menu && name === (menu[2] || 'VALUE')) {
         const [key, choices] = menu;
@@ -126,6 +128,7 @@ const ruleFor = (block, name) => {
 
 const rounded = new Set(['round', 'ignore', 'false', 'frames', 'empty']);
 const convert = (rule, n) => {
+    if (rule.mode === 'letter') return n | 0;
     if (rule.mode === 'ceil') return Math.ceil(n);
     if (rounded.has(rule.mode)) return Math.round(n);
     if (rule.mode.startsWith('cell') || rule.mode === 'quota') return Math.floor(n);
@@ -133,6 +136,7 @@ const convert = (rule, n) => {
     return n;
 };
 const normalize = (rule, n) => {
+    if (rule.mode === 'letter') return Math.max(1, Math.min(rule.max, Math.trunc(n)));
     if (rule.mode === 'close' && n < 3000) return n <= 2000 ? 1000 : 3000;
     n = convert(rule, n);
     return Math.max(rule.min, Math.min(rule.max, n));
@@ -205,8 +209,28 @@ const outside = new Map([
     ['ignore', 'ignored'], ['cell', 'ignored'], ['cellZero', 'returns 0'], ['empty', 'returns empty text'],
     ['false', 'returns false'], ['cellFalse', 'returns false'], ['nan', 'gives NaN'], ['error', 'range error']
 ]);
+const isEmpty = b => {
+    if (b.isShadow()) return b.inputList[0].fieldRow[0].getValue() === '';
+    let hasInput = false;
+    for (const input of b.inputList) {
+        const c = input.connection;
+        if (!c || !c.getInputTypeShape_ || !c.targetConnection) continue;
+        const child = c.targetBlock();
+        if (!child.isShadow()) return false;
+        hasInput = true;
+        const field = child.inputList[0]?.fieldRow[0];
+        if (field && field.getValue() !== '' && child.type !== 'checkbox') return false;
+        if (child.type === 'checkbox' && field?.getValue() === 'TRUE') return false;
+    }
+    return hasInput;
+};
 const warning = (b, rule) => {
-    if (!rule) return '';
+    if (!rule || rule.mode === 'live') return '';
+    if (isEmpty(b)) {
+        const root = b.getRootBlock();
+        if (root.outputConnection || root.previousConnection) return '';
+    } else if (b.isShadow() && rule.mode !== 'format') return '';
+    if (rule.mode === 'condition' || rule.mode === 'format') return checkMessage(b, rule, infer);
     const result = infer(b, {left: 64});
     if (!result) return '';
     const [lo, hi] = result;
@@ -221,9 +245,10 @@ const warning = (b, rule) => {
     if (!low && !high) {
         const n = convert(rule, lo);
         if (!exact || n === lo) return '';
-        const verb = rule.mode === 'error' || rule.mode === 'truncate' ? 'truncated' : 'rounded';
+        const verb = ['error', 'truncate', 'letter'].includes(rule.mode) ? 'truncated' : 'rounded';
         return `${prefix}${verb} to ${n}`;
     }
+    if (rule.mode === 'letter') return `${prefix}returns empty text`;
     if (rule.mode === 'fps' && low) return `${prefix}raised to 1`;
     if (rule.mode === 'quota' && high) return `${prefix}size error`;
     if (rule.mode === 'frames' && low) return `${prefix}ignored`;
@@ -233,33 +258,211 @@ const warning = (b, rule) => {
 
 const numeric = new Set(['math_number', 'math_positive_number', 'math_whole_number', 'math_integer',
     'text', 'math_angle', 'note']);
+// Section 531. Dependent limits that can change while a script runs are display-only.
+// The list index is a mixed socket ("last" etc.) with an editable number shadow.
+const lists = new Set(['data_deleteoflist', 'data_insertatlist', 'data_replaceitemoflist',
+    'data_itemoflist', 'data_itemexistslist']);
+const frames = ['pmAnimation_setFrame', 'pmAnimation_removeFrame', 'pmAnimation_frameCostume',
+    'pmAnimation_setFrameLength'];
+const dependent = new Map([
+    ['operator_letter_of', 'LETTER'], ['operator_constrainnumber', 'inp'],
+    ['looks_changeeffectby', 'CHANGE'], ['sound_changeeffectby', 'VALUE'],
+    ['sound_changevolumeby', 'VOLUME'], ['jgPrism_dataUriOfCostume', 'INDEX'],
+    ['lmsSoundExpanded_changeProjectVolume', 'VALUE'], ['pen_changePenSizeBy', 'SIZE'],
+    ['pen_changePenColorParamBy', 'VALUE'],
+    ...Array.from(lists, type => [type, 'INDEX']), ...frames.map(type => [type, 'FRAME'])
+]);
+const live = (min, max) => max < min ? {hint: 'empty', mode: 'live'} : range(min, max, 'live');
+const literal = (block, name) => {
+    const b = block.getInputTargetBlock(name);
+    if (b && b.isShadow()) {
+        const row = b.inputList[0];
+        if (row && row.fieldRow.length) return row.fieldRow[0].getValue();
+    }
+};
+const variableOf = (b, target) => {
+    if (target && b && b.type === 'data_variable') return target.lookupVariableById(b.getFieldValue('VARIABLE'));
+};
+const bound = (block, name, target, depend) => {
+    const b = block.getInputTargetBlock(name);
+    if (!b || (b.isShadow() && !String(literal(block, name)).trim())) return;
+    const variable = variableOf(b, target);
+    if (variable) {
+        depend(variable, 'value');
+        return {value: Number(variable.value), live: true};
+    }
+    const values = infer(b, {left: 64});
+    if (values && values[0] === values[1]) return {value: values[0]};
+};
+const ignore = () => {};
+const dependentRule = (block, target, depend = ignore) => {
+    const type = block.type;
+    if (type === 'operator_constrainnumber') {
+        const min = bound(block, 'min', target, depend);
+        const max = bound(block, 'max', target, depend);
+        if (min && max && Number.isFinite(min.value) && Number.isFinite(max.value) && min.value <= max.value) {
+            return range(min.value, max.value, min.live || max.live ? 'live' : 'limit');
+        }
+        return;
+    }
+    if (type === 'operator_letter_of') {
+        const text = literal(block, 'STRING');
+        if (typeof text === 'string') return text.length ? range(1, text.length, 'letter') : live(1, 0);
+        const variable = variableOf(block.getInputTargetBlock('STRING'), target);
+        if (variable) {
+            depend(variable, 'value');
+            return live(1, String(variable.value).length);
+        }
+        return;
+    }
+    if (!target) return;
+    if (lists.has(type)) {
+        const list = target.lookupVariableById(block.getFieldValue('LIST'));
+        if (list && list.type === 'list') {
+            depend(list, '_value');
+            depend(list, '_monitorUpToDate');
+            return live(1, list.pmGetValue().length + (type === 'data_insertatlist' ? 1 : 0));
+        }
+        return;
+    }
+    if (type === 'jgPrism_dataUriOfCostume') {
+        depend(target.sprite, 'costumes_');
+        depend(target.sprite, 'addCostumeAt', true);
+        depend(target.sprite, 'deleteCostumeAt', true);
+        return live(1, target.getCostumes().length);
+    }
+    if (frames.includes(type)) {
+        depend(target.sprite, 'pmAnimations');
+        const animations = target.sprite.pmAnimations;
+        let name = literal(block, 'NAME');
+        if (type === 'pmAnimation_setFrame') {
+            const extension = target.runtime.ext_pmAnimation;
+            if (extension) {
+                depend(extension._players, 'set', true, target);
+                depend(extension._players, 'delete', true, target);
+            }
+            const player = extension && extension._players.get(target);
+            depend(player, 'anim');
+            depend(player, 'name');
+            if (player && player.anim) name = player.name;
+        }
+        if (name === undefined) return;
+        depend(animations, 'set', true, name);
+        depend(animations, 'delete', true, name);
+        depend(animations, 'clear', true);
+        const anim = animations && animations.get(name);
+        if (anim) {
+            depend(anim, 'frames');
+            depend(anim.frames, 'push', true);
+            depend(anim.frames, 'splice', true);
+            return live(1, anim.frames.length);
+        }
+        return;
+    }
+    const key = String(block.getFieldValue('EFFECT')).toLowerCase();
+    let rule;
+    let current;
+    if (type === 'pen_changePenSizeBy' || type === 'pen_changePenColorParamBy') {
+        depend(target, 'setCustomState', true, 'Scratch.pen');
+        const state = target.getCustomState('Scratch.pen');
+        if (type === 'pen_changePenSizeBy') {
+            if (state) depend(state.penAttributes, 'diameter');
+            return live(-(state ? state.penAttributes.diameter : 1), Infinity);
+        }
+        const param = String(block.getFieldValue('COLOR_PARAM')).toLowerCase();
+        rule = pen.get(param);
+        if (rule) depend(state, param);
+        current = state ? state[param] : param === 'transparency' ? 0 : 100;
+    } else if (type === 'lmsSoundExpanded_changeProjectVolume') {
+        depend(target.runtime, 'audioEngine');
+        const audio = target.runtime.audioEngine;
+        if (!audio || !audio.inputNode) return;
+        rule = percent;
+        depend(audio.inputNode.gain, 'value');
+        current = audio.inputNode.gain.value * 100;
+    } else if (type === 'sound_changevolumeby') {
+        depend(target, 'volume');
+        rule = percent;
+        current = target.volume;
+    } else if (type === 'looks_changeeffectby') {
+        rule = effects.get(key);
+        if (rule) {
+            depend(target, 'effects');
+            depend(target.effects, key);
+        }
+        current = target.effects[key];
+    } else if (type === 'sound_changeeffectby') {
+        rule = sound.get(key);
+        const state = target.getCustomState('Scratch.sound');
+        depend(target, 'setCustomState', true, 'Scratch.sound');
+        if (rule && state) depend(state.effects, key);
+        current = state ? state.effects[key] : 0;
+    }
+    if (rule && Number.isFinite(current)) {
+        // Avoid exposing binary rounding noise in a display-only hint.
+        return live(Number((rule.min - current).toFixed(6)), Number((rule.max - current).toFixed(6)));
+    }
+};
 const socket = b => {
     if (!b || !b.outputConnection) return;
     const c = b.outputConnection.targetConnection;
-    if (c && c.getInputTypeShape_() === 2) return c;
-};
-const ruleOf = b => {
-    const c = socket(b);
-    return c && ruleFor(c.sourceBlock_, c.inputName_);
+    if (c && (c.getInputTypeShape_() === 2 || (c.inputName_ === 'INDEX' && lists.has(c.sourceBlock_.type)))) return c;
 };
 
-export default function patchRoundInputs (B) {
+// Equal-width edits can leave the parent's layout cached. Recheck the affected
+// ancestors even then, including an expression nested in a min/max input.
+export const attachLimitUpdates = (B, workspace) => {
+    workspace.addChangeListener(event => {
+        if (event.type !== B.Events.CHANGE && event.type !== B.Events.MOVE) return;
+        let b = workspace.getBlockById(event.blockId);
+        // Moving a stack under a hat can change the warnings deep inside it.
+        if (b && !b.isInFlyout && event.type === B.Events.MOVE &&
+            event.oldParentId !== event.newParentId && !b.outputConnection) {
+            for (const child of b.getDescendants().reverse()) {
+                if (child.rendered && child.outputConnection && child.pmLastRule && isEmpty(child)) child.render();
+            }
+        }
+        while (b) {
+            if (b.rendered && dependent.has(b.type)) b.render();
+            const c = b.outputConnection && b.outputConnection.targetConnection;
+            if (c && b.rendered && !b.isShadow() && checkFor(c, c.getInputTypeShape_())) b.render();
+            b = b.getParent();
+        }
+    });
+};
+
+export default function patchRoundInputs (B, vm) {
     const proto = B.FieldTextInput.prototype;
     if (proto.pmRound) return;
     proto.pmRound = true;
+    const ruleFor = (block, name, displayOnly = false, depend) => {
+        const fixed = fixedRule(block, name);
+        if (dependent.get(block.type) !== name) return fixed;
+        if (depend) depend(vm, 'editingTarget');
+        const rule = dependentRule(block, vm.editingTarget, depend);
+        if (!rule || (!displayOnly && rule.mode === 'live')) return fixed;
+        return rule;
+    };
+    const ruleOf = (b, displayOnly) => {
+        const c = b.outputConnection && b.outputConnection.targetConnection;
+        if (!c) return;
+        const other = checkFor(c, c.getInputTypeShape_());
+        if (other) return other;
+        return ruleFor(c.sourceBlock_, c.inputName_, displayOnly);
+    };
     const note = range(0, B.FieldNote.MAX_NOTE);
-    const fieldRule = f => {
+    const fieldRule = (f, displayOnly = true) => {
         const b = f.sourceBlock_;
         if (!b || !numeric.has(b.type) || !b.isShadow()) return;
-        return b.type === 'note' ? note : ruleOf(b);
+        return b.type === 'note' ? note : ruleOf(b, displayOnly);
     };
 
     // Only the toolbox creates new defaults. Leave loaded scripts, pasted blocks and edits alone.
     // Clear the stored shadow as well so pulling out a reporter restores a blank input.
     const fill = function (connection, type, value, field) {
-        const round = type === 'math_number' || connection.getInputTypeShape_() === 2;
-        return B.Blocks[this.type].fillInBlock.call(this, connection, type, round ? '' : value,
-            round && !field ? 'NUM' : field);
+        const editable = numeric.has(type);
+        return B.Blocks[this.type].fillInBlock.call(this, connection, type, editable ? '' : value,
+            editable && !field ? (type === 'text' ? 'TEXT' : 'NUM') : field);
     };
     const build = B.Xml.domToBlockHeadless_;
     B.Xml.domToBlockHeadless_ = function (xml, workspace) {
@@ -272,7 +475,7 @@ export default function patchRoundInputs (B) {
                 if (input.type !== B.INPUT_VALUE) continue;
                 const c = input.connection;
                 const child = c.targetBlock();
-                if (!child || !numeric.has(child.type) || !child.isShadow() || !socket(child)) continue;
+                if (!child || !numeric.has(child.type) || !child.isShadow()) continue;
                 const f = child.inputList[0].fieldRow[0];
                 if (!(f instanceof B.FieldTextInput)) continue;
                 f.setText('');
@@ -287,9 +490,38 @@ export default function patchRoundInputs (B) {
         return block;
     };
 
+    const trackedRule = (field, c) => queue.track(field, depend =>
+        ruleFor(c.sourceBlock_, c.inputName_, true, depend));
+    const queue = makeHintQueue(field => {
+        const child = field.sourceBlock_;
+        const c = socket(child);
+        if (!c || !child.workspace || field.text_) return queue.unwatch(field);
+        const rule = trackedRule(field, c);
+        const hint = rule ? rule.hint : '';
+        if (hint === field.pmHint) return;
+        const html = B.FieldTextInput.htmlInput_;
+        if (html && B.WidgetDiv.owner_ === field) {
+            html.placeholder = hint;
+            html.classList.toggle('pmRangeInput', Boolean(hint));
+        }
+        field.forceRerender();
+    });
+    const dispose = proto.dispose;
+    proto.dispose = function (...args) {
+        queue.unwatch(this);
+        return dispose.apply(this, args);
+    };
     const display = proto.getDisplayText_;
     proto.getDisplayText_ = function () {
-        const rule = !this.text_ && fieldRule(this);
+        const c = !this.text_ && socket(this.sourceBlock_);
+        let rule;
+        if (c && dependent.has(c.sourceBlock_.type) && dependent.get(c.sourceBlock_.type) === c.inputName_) {
+            rule = trackedRule(this, c);
+            this.pmHint = rule ? rule.hint : '';
+        } else {
+            queue.unwatch(this);
+            rule = !this.text_ && fieldRule(this);
+        }
         if (this.textElement_) this.textElement_.style.opacity = rule ? '0.58' : '';
         return rule ? rule.hint : display.call(this);
     };
@@ -308,8 +540,8 @@ export default function patchRoundInputs (B) {
     const save = proto.maybeSaveEdit_;
     proto.maybeSaveEdit_ = function (...args) {
         const html = B.FieldTextInput.htmlInput_;
-        const rule = fieldRule(this);
-        if (html && rule && html.value !== '') {
+        const rule = fieldRule(this, false);
+        if (html && rule && rule.mode !== 'format' && rule.mode !== 'condition' && html.value !== '') {
             const n = Number(html.value);
             const next = normalize(rule, n);
             if (!html.value.trim() || !Number.isFinite(next)) html.value = '';
@@ -323,10 +555,46 @@ export default function patchRoundInputs (B) {
         return validate.call(this, value);
     };
 
+    // Only the warning symbol bypasses Blockly's normal tooltip delay.
+    let tip;
+    let anchor;
+    const hideTip = () => {
+        if (tip) tip.remove();
+        anchor = null;
+    };
+    const showTip = event => {
+        event.stopImmediatePropagation();
+        const el = event.currentTarget;
+        if (anchor === el) return;
+        B.Tooltip.hide();
+        if (!tip) {
+            tip = document.createElement('div');
+            tip.setAttribute('role', 'tooltip');
+            tip.className = 'pm-input-warning';
+            tip.style.color = statusStopOn('#000000');
+        }
+        anchor = el;
+        tip.textContent = el.tooltip;
+        document.body.appendChild(tip);
+        const box = el.getBoundingClientRect();
+        tip.style.left = `${Math.max(0, Math.min(box.left, window.innerWidth - tip.offsetWidth))}px`;
+        tip.style.top = `${box.bottom + tip.offsetHeight > window.innerHeight ?
+            Math.max(0, box.top - tip.offsetHeight) : box.bottom}px`;
+    };
+    const stopTooltip = event => event.stopImmediatePropagation();
+    window.addEventListener('blur', hideTip);
+    window.addEventListener('pointerdown', hideTip, true);
+    // Removing a block with the keyboard does not send mouseout to the label.
+    const disposeBlock = B.BlockSvg.prototype.dispose;
+    B.BlockSvg.prototype.dispose = function (...args) {
+        if (anchor && this.pmRangeLabel?.textElement_ === anchor) hideTip();
+        return disposeBlock.apply(this, args);
+    };
     // A non-serialised label participates in normal block layout, including nested reporters.
     const mark = (block, message) => {
         let label = block.pmRangeLabel;
         if (!message) {
+            if (anchor === label.textElement_) hideTip();
             label.dispose();
             block.pmRangeLabel = null;
             return;
@@ -335,24 +603,30 @@ export default function patchRoundInputs (B) {
             label = block.pmRangeLabel = new B.FieldLabel('ⓘ');
             label.setSourceBlock(block);
             label.init();
+            label.textElement_.addEventListener('mouseover', showTip, true);
+            label.textElement_.addEventListener('mousemove', stopTooltip, true);
+            label.textElement_.addEventListener('mouseout', hideTip);
             label.row = new B.Input(B.DUMMY_INPUT, '', block, null);
             label.row.fieldRow.push(label);
         }
         const el = label.textElement_;
         el.tooltip = message;
+        if (anchor === el) tip.textContent = message;
         el.style.setProperty('fill', statusStopOn(block.getColour()), 'important');
         el.style.pointerEvents = 'all';
     };
     const refresh = (child, rule) => {
         if (!child || !child.rendered || child.pmLastRule === rule) return;
+        if (rule && child.pmLastRule && rule.mode === child.pmLastRule.mode &&
+            rule.hint === child.pmLastRule.hint) return;
         child.pmLastRule = rule;
         if (child.isShadow()) child.inputList[0].fieldRow[0].size_.width = 0;
         child.render(false);
     };
     const compute = B.BlockSvg.prototype.renderCompute_;
     B.BlockSvg.prototype.renderCompute_ = function (...args) {
-        if (this.outputConnection && !this.isShadow() && !this.isInFlyout) {
-            this.pmLastRule = ruleOf(this);
+        if (this.outputConnection && !this.isInFlyout && (!this.isShadow() || numeric.has(this.type))) {
+            this.pmLastRule = ruleOf(this, this.isShadow());
             const msg = warning(this, this.pmLastRule);
             if (msg || this.pmRangeLabel) mark(this, msg);
         }
@@ -363,9 +637,28 @@ export default function patchRoundInputs (B) {
             const name = menu[2] || 'VALUE';
             refresh(this.getInputTargetBlock(name), ruleFor(this, name));
         }
+        const name = dependent.get(this.type);
+        if (name) {
+            const child = this.getInputTargetBlock(name);
+            if (child) {
+                const field = child.isShadow() && child.inputList[0].fieldRow[0];
+                const rule = field && !field.text_ ? trackedRule(field, this.getInput(name).connection) :
+                    ruleFor(this, name, child.isShadow());
+                refresh(child, rule);
+            }
+        }
+        const formats = rulesFor(this.type);
+        if (formats && !this.isInFlyout) {
+            for (const [key, format] of formats) {
+                const child = this.getInputTargetBlock(key);
+                if (child && (!child.isShadow() || child.type === 'text')) refresh(child, format);
+            }
+        }
         const rules = limits.get(this.type);
         if (rules && !this.isInFlyout) {
-            for (const [name, rule] of rules) refresh(this.getInputTargetBlock(name), rule);
+            for (const [key, rule] of rules) {
+                if (key !== name) refresh(this.getInputTargetBlock(key), rule);
+            }
         }
         if (!this.pmRangeLabel) return compute.apply(this, args);
         // Keep the extra row out of the XML, mutations and connection logic.

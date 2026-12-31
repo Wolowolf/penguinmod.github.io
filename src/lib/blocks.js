@@ -26,7 +26,7 @@ export default function (vm) {
     patchBlockCulling(ScratchBlocks);
     // Desktop fork (section 331): typing in a field draws its block at most once per frame
     patchFieldTyping(ScratchBlocks);
-    patchRoundInputs(ScratchBlocks);
+    patchRoundInputs(ScratchBlocks, vm);
     // Desktop fork (section 331): remembered text widths are measured again when fonts load or styles change
     patchTextWidths(ScratchBlocks);
     // Desktop fork (section 332): the palette builds the categories near its visible part, keeps unchanged ones
