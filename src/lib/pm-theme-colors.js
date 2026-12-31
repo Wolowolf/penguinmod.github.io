@@ -327,7 +327,10 @@ const themeColorsCSS = get => {
     return customCSS(values('light'), values('dark'));
 };
 
+const statusStopOn = background => toHex(ensureContrast(parse(STATUS_COLORS.stop), [parse(background)], MIN_STATUS));
+
 export {
+    statusStopOn,
     THEME_COLORS,
     installThemeColors,
     customCSS,

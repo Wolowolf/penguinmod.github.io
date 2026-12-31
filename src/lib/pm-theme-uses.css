@@ -369,3 +369,8 @@ select option:checked {
 .pmErrorComment .scratchCommentTextarea {
     color: var(--text-primary);
 }
+/* Section 530. Keep the range in the field's ink while the HTML editor is open. */
+.blocklyHtmlInput.pmRangeInput::placeholder {
+    color: currentColor;
+    opacity: 0.58;
+}

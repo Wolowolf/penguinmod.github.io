@@ -2,6 +2,7 @@ import LazyScratchBlocks from './tw-lazy-scratch-blocks';
 import patchZoomButtons from './pm-zoom-buttons.js';
 import patchBlockCulling from './pm-block-culling.js';
 import patchFieldTyping from './pm-field-typing.js';
+import patchRoundInputs from './pm-round-inputs.js';
 import patchTextWidths from './pm-text-widths.js';
 import patchLazyPalette from './pm-lazy-palette.js';
 import patchCollapse from './pm-collapse.js';
@@ -25,6 +26,7 @@ export default function (vm) {
     patchBlockCulling(ScratchBlocks);
     // Desktop fork (section 331): typing in a field draws its block at most once per frame
     patchFieldTyping(ScratchBlocks);
+    patchRoundInputs(ScratchBlocks);
     // Desktop fork (section 331): remembered text widths are measured again when fonts load or styles change
     patchTextWidths(ScratchBlocks);
     // Desktop fork (section 332): the palette builds the categories near its visible part, keeps unchanged ones
