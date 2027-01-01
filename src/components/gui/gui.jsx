@@ -44,7 +44,7 @@ import {isRendererSupported, isBrowserSupported} from '../../lib/tw-environment-
 
 import styles from './gui.css';
 import codeIcon from './icon--code.svg';
-import costumesIcon from './icon--costumes.svg';
+import costumesIcon from '../action-menu/icon--paint.svg';
 import soundsIcon from './icon--sounds.svg';
 import variablesIcon from './icon--variables.svg';
 import runOrderIcon from './icon--run-order.svg';

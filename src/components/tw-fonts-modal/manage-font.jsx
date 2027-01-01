@@ -5,7 +5,7 @@ import bindAll from 'lodash.bindall';
 import {formatBytes} from '../../lib/tw-bytes-utils';
 import downloadBlob from 'scratch-vm/src/web-shared/download-blob';
 import styles from './fonts-modal.css';
-import deleteIcon from './delete.svg';
+import deleteIcon from '../tw-restore-point-modal/delete.svg';
 import exportIcon from './export.svg';
 
 const messages = defineMessages({

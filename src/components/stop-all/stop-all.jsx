@@ -13,7 +13,7 @@ const StopAllComponent = function (props) {
         ...componentProps
     } = props;
     return (
-        <svg
+        <button
             className={classNames(
                 className,
                 styles.stopAll,
@@ -21,18 +21,12 @@ const StopAllComponent = function (props) {
                     [styles.isActive]: active
                 }
             )}
-            viewBox="0 0 20 20"
+            type="button"
+            title={title}
+            aria-label={title}
             onClick={onClick}
             {...componentProps}
-        >
-            <title>{title}</title>
-            <rect
-                x="3"
-                y="3"
-                width="14"
-                height="14"
-            />
-        </svg>
+        />
     );
 };
 

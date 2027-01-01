@@ -2,7 +2,7 @@
 const manifest = {
   "noTranslations": true,
   "name": "Muted project player mode",
-  "description": "Ctrl/Cmd+click the green flag to mute or unmute the project.",
+  "description": "Ctrl/Cmd+click the Play button to mute or unmute the project.",
   "credits": [
     {
       "name": "TheColaber"

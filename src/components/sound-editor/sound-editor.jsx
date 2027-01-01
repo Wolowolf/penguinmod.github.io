@@ -31,9 +31,9 @@ import lowpassIcon from './icon--lowpass.svg';
 import reverseIcon from './icon--reverse.svg';
 import fadeOutIcon from './icon--fade-out.svg';
 import fadeInIcon from './icon--fade-in.svg';
-import muteIcon from './icon--mute.svg';
+import muteIcon from '../sprite-selector-item/icon--speaker-muted.svg';
 
-import deleteIcon from './icon--delete.svg';
+import deleteIcon from '../delete-button/icon--delete.svg';
 import copyIcon from './icon--copy.svg';
 import pasteIcon from './icon--paste.svg';
 import copyToNewIcon from './icon--copy-to-new.svg';
@@ -347,7 +347,7 @@ const SoundEditor = props => (
                     onClick={props.onSofter}
                 />
                 <IconButton
-                    className={classNames(styles.effectButton, styles.flipInRtl)}
+                    className={styles.effectButton}
                     img={muteIcon}
                     title={<FormattedMessage {...messages.mute} />}
                     onClick={props.onMute}

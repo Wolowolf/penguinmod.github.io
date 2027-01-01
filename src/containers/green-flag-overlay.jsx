@@ -5,7 +5,6 @@ import PropTypes from 'prop-types';
 import {connect} from 'react-redux';
 import VM from 'scratch-vm';
 import Box from 'scratch-paint/src/components/box/box.jsx';
-import greenFlag from '../components/stage-header/stagecontrols/flag.svg';
 
 class GreenFlagOverlay extends React.Component {
     constructor (props) {
@@ -26,12 +25,7 @@ class GreenFlagOverlay extends React.Component {
                 className={this.props.wrapperClass}
                 onClick={this.handleClick}
             >
-                <div className={this.props.className}>
-                    <img
-                        draggable={false}
-                        src={greenFlag}
-                    />
-                </div>
+                <div className={this.props.className} />
             </Box>
 
         );

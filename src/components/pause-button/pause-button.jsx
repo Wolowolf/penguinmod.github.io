@@ -14,43 +14,24 @@ const PauseButtonComponent = function (props) {
         ...componentProps
     } = props;
     return (
-        <svg
+        <button
             className={classNames(
                 className,
                 styles.pauseBtn,
                 {
-                    [styles.isRunning]: running
+                    [styles.isRunning]: running,
+                    [styles.isPaused]: paused
                 }
             )}
-            viewBox="0 0 20 20"
+            type="button"
+            title={title}
+            aria-label={title}
+            disabled={!running && !paused}
             onClick={onClick}
             // tw: also fire click when opening context menu (right click on all systems and alt+click on chromebooks)
             onContextMenu={onClick}
             {...componentProps}
-        >
-            <title>{title}</title>
-            {paused ? (
-                <polygon
-                    className={styles.hollow}
-                    points="4,5 4,15 12.66,10"
-                />
-            ) : (
-                <React.Fragment>
-                    <rect
-                        x="3"
-                        y="2"
-                        width="5"
-                        height="16"
-                    />
-                    <rect
-                        x="12"
-                        y="2"
-                        width="5"
-                        height="16"
-                    />
-                </React.Fragment>
-            )}
-        </svg>
+        />
     );
 };
 PauseButtonComponent.propTypes = {

@@ -140,6 +140,14 @@
     text-align: center;
 }
 
+.record-stop {
+    display: inline-block;
+    width: 52px;
+    height: 52px;
+    background-color: var(--stop-on-panel);
+    mask: url("../play-button/icon--stop.svg") center / contain no-repeat;
+}
+
 .record-button {
     overflow: visible;
 }

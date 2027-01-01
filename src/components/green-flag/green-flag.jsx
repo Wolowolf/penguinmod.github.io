@@ -13,7 +13,7 @@ const GreenFlagComponent = function (props) {
         ...componentProps
     } = props;
     return (
-        <svg
+        <button
             className={classNames(
                 className,
                 styles.greenFlag,
@@ -21,13 +21,12 @@ const GreenFlagComponent = function (props) {
                     [styles.isActive]: active
                 }
             )}
-            viewBox="0 0 20 20"
+            type="button"
+            title={title}
+            aria-label={title}
             onClick={onClick}
             {...componentProps}
-        >
-            <title>{title}</title>
-            <polygon points="3.07,2 3.07,18 16.93,10" />
-        </svg>
+        />
     );
 };
 GreenFlagComponent.propTypes = {

@@ -21,6 +21,11 @@ const messages = defineMessages({
         defaultMessage: 'Pause',
         description: 'Pause button title'
     },
+    resumeTitle: {
+        id: 'pm.controls.resume',
+        defaultMessage: 'Resume',
+        description: 'Resume button title'
+    },
     stopTitle: {
         id: 'gui.controls.stop',
         defaultMessage: 'Stop',
@@ -54,7 +59,7 @@ const Controls = function (props) {
             <PauseButton
                 running={active && !paused}
                 paused={paused}
-                title={intl.formatMessage(messages.pauseTitle)}
+                title={intl.formatMessage(paused ? messages.resumeTitle : messages.pauseTitle)}
                 onClick={onPauseButtonClick}
             />
             <StopAll

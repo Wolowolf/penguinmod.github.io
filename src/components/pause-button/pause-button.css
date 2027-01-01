@@ -1,20 +1,18 @@
 .pause-btn {
-    width: 2rem;
-    height: 2rem;
-    padding: 0.375rem;
-    user-select: none;
-    cursor: pointer;
-    fill: var(--text-disabled); /* section 222: nothing runs, so nothing can be paused = disabled ink */
-    --pm-disabled: 1; /* the contrast guard leaves disabled things weak */
+    composes: playback-control from "../controls/controls.css";
+    --playback-icon: url("../play-button/icon--pause.svg");
+}
+
+.pause-btn:disabled {
+    color: var(--text-disabled);
+    cursor: default;
 }
 
 .pause-btn.is-running {
-    --pm-disabled: 0;
-    fill: var(--pause-on-background, #ffbf00); /* section 223: status colour with 3:1 on the frame it sits on */
+    color: var(--pause-on-background);
 }
 
-.pause-btn .hollow {
-    fill: none;
-    stroke: var(--pause-on-background, #ffbf00);
-    stroke-width: 3;
+.pause-btn.is-paused {
+    color: var(--pause-on-background);
+    --playback-icon: url("../play-button/icon--resume.svg");
 }

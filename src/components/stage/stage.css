@@ -126,16 +126,13 @@ stage doesn't "spill" out from under its rounded corners. instead, shift these o
     justify-content: center;
     align-items: center;
     background: rgba(0,0,0,0.25);
-    border-radius: 0.5rem;
     pointer-events: all;
     cursor: pointer;
 }
 
 .green-flag-overlay {
     padding: 1rem;
-    border-radius: 100%;
-    background: rgba(255,255,255,0.75);
-    border: 3px solid $ui-white;
+    background: $ui-surface;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -144,9 +141,12 @@ stage doesn't "spill" out from under its rounded corners. instead, shift these o
     height: 5rem;
 }
 
-.green-flag-overlay > img {
+.green-flag-overlay::before {
+    content: "";
     width: 100%;
-    object-fit: contain;
+    height: 100%;
+    background-color: var(--go-on-surface);
+    mask: url("../play-button/icon--play.svg") center / contain no-repeat;
 }
 
 

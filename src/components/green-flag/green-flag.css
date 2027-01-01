@@ -1,12 +1,8 @@
 .green-flag {
-    width: 2rem;
-    height: 2rem;
-    padding: 0.375rem;
-    user-select: none;
-    cursor: pointer;
-    fill: var(--text-primary); /* section 222: usable and idle = full ink; its status colour when active */
+    composes: playback-control from "../controls/controls.css";
+    --playback-icon: url("../play-button/icon--play.svg");
 }
 
 .green-flag.is-active {
-    fill: var(--go-on-background, #2fbf4f); /* section 223: status colour with 3:1 on the frame it sits on */
+    color: var(--go-on-background);
 }

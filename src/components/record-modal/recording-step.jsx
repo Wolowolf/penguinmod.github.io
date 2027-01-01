@@ -6,7 +6,6 @@ import Meter from '../meter/meter.jsx';
 import Waveform from '../waveform/waveform.jsx';
 
 import styles from './record-modal.css';
-import stopIcon from './icon--stop-recording.svg';
 
 const messages = defineMessages({
     beginRecord: {
@@ -67,9 +66,9 @@ const RecordingStep = props => (
                 onClick={props.recording ? props.onStopRecording : props.onRecord}
             >
                 {props.recording ? (
-                    <img
-                        draggable={false}
-                        src={stopIcon}
+                    <span
+                        aria-hidden="true"
+                        className={styles.recordStop}
                     />
                 ) : (
                     <svg

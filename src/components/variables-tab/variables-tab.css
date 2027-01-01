@@ -35,7 +35,7 @@
 }
 
 .search-bar {
-    background-image: url("./icon--search.svg");
+    background-image: url("../action-menu/icon--search.svg");
     width: 25%;
     margin-bottom: 4px;
     padding: 8px;
